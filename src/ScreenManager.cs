@@ -44,7 +44,7 @@ namespace IngameComputer
             capi.Event.LeaveWorld += Dispose;
 
             MeshData m = QuadMeshUtil.GetQuad();
-            m.Uv = new float[] { 1, 1, 0, 1, 0, 0, 1, 0 };
+            m.Uv = new float[] { 0, 1, 1, 1, 1, 0, 0, 0 }; // u flipped vs. the sign renderer: pages showed mirrored
             m.Rgba = new byte[16];
             m.Rgba.Fill((byte)255);
             quad = capi.Render.UploadMesh(m);

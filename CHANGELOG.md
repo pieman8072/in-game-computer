@@ -2,6 +2,12 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.5] - 2026-12-02
+
+### Fixed
+- **Pages still froze in game on Windows.** Chromium thought its screen was hidden behind the game window and stopped drawing it, so clicks, typing and videos didn't show until a new page loaded. It now always draws.
+- **Mirrored picture on the computer in the world.** The page on the monitor was flipped left to right.
+
 ## [1.0.4] - 2026-12-02
 
 ### Fixed

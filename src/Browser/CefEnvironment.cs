@@ -384,7 +384,13 @@ namespace IngameComputer.Browser
             // Videos and music start without needing a click first (it's a screen in a game world).
             cl.AppendSwitch("autoplay-policy", "no-user-gesture-required");
             // CEF 120 crashes on some YouTube pages without this (chromiumembedded/cef#3643, same fix as CefGlue).
-            cl.AppendSwitch("disable-features", "FirstPartySets");
+            // CalculateNativeWinOcclusion: Chromium decides an off-screen browser is "covered" while a full-screen game
+            // window is in front and stops painting it (pages froze in game on Windows, only navigation repainted).
+            cl.AppendSwitch("disable-features", "FirstPartySets,CalculateNativeWinOcclusion");
+            // Never slow a page down for being "in the background": it is always on a screen in the world.
+            cl.AppendSwitch("disable-backgrounding-occluded-windows");
+            cl.AppendSwitch("disable-renderer-backgrounding");
+            cl.AppendSwitch("disable-background-timer-throttling");
             cl.AppendSwitch("disable-extensions");
             cl.AppendSwitch("no-first-run");
             // Not "enable-begin-frame-scheduling": without an external frame clock Chromium then only repaints on

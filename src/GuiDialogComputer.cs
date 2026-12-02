@@ -105,10 +105,21 @@ namespace IngameComputer
         }
 
         /// <summary>Keep the address bar, title and status line up to date.</summary>
+        private long openedMs = Environment.TickCount64, framesAtOpen = -1;
+        private bool loggedFrames;
+
         private void Refresh()
         {
             if (!IsOpened()) return;
             var s = Session;
+            // One line for bug reports: is the page still being repainted while the window is open?
+            if (s != null && framesAtOpen < 0) { framesAtOpen = s.Browser.FramesPainted; openedMs = Environment.TickCount64; }
+            if (s != null && !loggedFrames && Environment.TickCount64 - openedMs > 10000)
+            {
+                loggedFrames = true;
+                capi.Logger.Notification("[ingamecomputer] Page repainted {0} times in the first 10 s of the window (input events sent {1})",
+                    s.Browser.FramesPainted - framesAtOpen, s.Browser.InputSent);
+            }
             string status;
             if (!manager.Cfg.EnableBrowser) status = Lang.Get("ingamecomputer:status-disabled");
             else if (CefEnvironment.State != EngineState.Ready) status = CefEnvironment.StatusText();

@@ -6,7 +6,7 @@
     <RootNamespace>IngameComputer</RootNamespace>
     <ModId>ingamecomputer</ModId>
     <!-- Keep in step with modinfo.json "version" and the top CHANGELOG.md section (CI checks all three). -->
-    <Version>1.0.4</Version>
+    <Version>1.0.5</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
