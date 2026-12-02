@@ -2,6 +2,12 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.11] - 2026-12-03
+
+### Changed
+- Firefox mode now claims the current Firefox version (worked out from the date) instead of a fixed, ageing one, so sites don't see an out-of-date browser.
+- `.igc useragent` on its own now also says what the running browser claims to be, so you can tell whether a restart is still needed.
+
 ## [1.0.10] - 2026-12-02
 
 ### Added

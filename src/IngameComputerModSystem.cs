@@ -54,7 +54,12 @@ namespace IngameComputer
                         var cfg = ClientSettings;
                         string now = string.Equals(cfg.UserAgent, "firefox", StringComparison.OrdinalIgnoreCase) ? "firefox" : "normal";
                         if (args.Parsers[0].IsMissing)
-                            return TextCommandResult.Success($"The browser's user agent is '{now}'. Use .igc useragent firefox or .igc useragent normal");
+                        {
+                            string running = Browser.CefEnvironment.State != Browser.EngineState.Ready ? "the browser hasn't started yet"
+                                : Browser.CefEnvironment.FirefoxMode ? "the running browser says it is Firefox " + Browser.CefEnvironment.FirefoxVersion
+                                : "the running browser says it is Chrome";
+                            return TextCommandResult.Success($"Saved setting: '{now}' ({running}). Use .igc useragent firefox or .igc useragent normal, then restart the game.");
+                        }
                         string mode = (string)args[0];
                         cfg.UserAgent = mode == "firefox" ? "firefox" : "";
                         capi.StoreModConfig(cfg, ModId + "-client.json");

@@ -48,9 +48,28 @@ namespace IngameComputer.Browser
         /// </summary>
         public static string UserAgentMode = "";
         public static bool FirefoxMode => string.Equals(UserAgentMode?.Trim(), "firefox", StringComparison.OrdinalIgnoreCase);
-        public static string FirefoxUserAgent => IsWindows
-            ? "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0"
-            : "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0";
+        /// <summary>
+        /// Current Firefox release, worked out from today's date (146 came out 2025-12-09, a new one every 4 weeks), so
+        /// the browser never looks out of date to sites (Google refuses old browsers too).
+        /// </summary>
+        public static int FirefoxVersion
+        {
+            get
+            {
+                int days = (int)(DateTime.UtcNow - new DateTime(2025, 12, 9, 0, 0, 0, DateTimeKind.Utc)).TotalDays;
+                return 146 + Math.Max(0, days) / 28;
+            }
+        }
+        public static string FirefoxUserAgent
+        {
+            get
+            {
+                string v = FirefoxVersion + ".0";
+                return IsWindows
+                    ? $"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{v}) Gecko/20100101 Firefox/{v}"
+                    : $"Mozilla/5.0 (X11; Linux x86_64; rv:{v}) Gecko/20100101 Firefox/{v}";
+            }
+        }
 
         public static string Rid
         {
