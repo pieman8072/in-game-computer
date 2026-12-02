@@ -162,7 +162,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: cefdata/cef-${{ env.CEF_VERSION }}-${{ matrix.rid }}
-          key: cef-${{ env.CEF_VERSION }}-${{ matrix.rid }}-v1
+          key: cef-${{ env.CEF_VERSION }}-${{ matrix.rid }}-v2
 
       - name: Install Chromium's Linux libraries and a virtual display
         if: runner.os == 'Linux'
