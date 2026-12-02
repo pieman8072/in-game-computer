@@ -44,6 +44,9 @@ namespace IngameComputer.Browser
         public int InputSent, InputDropped;
         /// <summary>Called on a CEF thread when the browser exists (for logging).</summary>
         public event Action Created;
+        /// <summary>The page's renderer process died (reason), on a CEF thread. The browser reloads itself.</summary>
+        public event Action<string> RendererGone;
+        public volatile int RendererRestarts;
         public bool IsCreated => browser != null;
 
         public WebBrowser(string url, int width, int height, int frameRate, bool captureAudio)
@@ -181,6 +184,7 @@ namespace IngameComputer.Browser
             if (disposed) return;
             disposed = true;
             AddressChanged = null;
+            RendererGone = null;
             var b = browser;
             browser = null;
             try { b?.GetHost().CloseBrowser(true); } catch { }
@@ -207,6 +211,7 @@ namespace IngameComputer.Browser
             private readonly Dialogs dialogs;
             private readonly Menu menu;
             private readonly AudioHandler audio;
+            private readonly Requests requests;
 
             public Client(WebBrowser owner)
             {
@@ -218,6 +223,7 @@ namespace IngameComputer.Browser
                 dialogs = new Dialogs();
                 menu = new Menu();
                 audio = owner.Audio != null ? new AudioHandler(owner.Audio) : null;
+                requests = new Requests(owner);
             }
 
             protected override CefRenderHandler GetRenderHandler() => render;
@@ -227,6 +233,27 @@ namespace IngameComputer.Browser
             protected override CefJSDialogHandler GetJSDialogHandler() => dialogs;
             protected override CefContextMenuHandler GetContextMenuHandler() => menu;
             protected override CefAudioHandler GetAudioHandler() => audio;
+            protected override CefRequestHandler GetRequestHandler() => requests;
+        }
+
+        /// <summary>
+        /// If the page's renderer process dies (Chromium can shut one down that another screen was sharing), the page
+        /// would freeze on its last picture: reload it so it comes back.
+        /// </summary>
+        private sealed class Requests : CefRequestHandler
+        {
+            private readonly WebBrowser o;
+            public Requests(WebBrowser o) { this.o = o; }
+
+            protected override CefResourceRequestHandler GetResourceRequestHandler(CefBrowser browser, CefFrame frame, CefRequest request,
+                bool isNavigation, bool isDownload, string requestInitiator, ref bool disableDefaultHandling) => null;
+
+            protected override void OnRenderProcessTerminated(CefBrowser browser, CefTerminationStatus status)
+            {
+                o.RendererRestarts++;
+                try { o.RendererGone?.Invoke(status.ToString()); } catch { }
+                if (!o.disposed && o.RendererRestarts <= 20) browser.Reload();
+            }
         }
 
         private sealed class RenderHandler : CefRenderHandler

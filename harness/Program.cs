@@ -165,6 +165,26 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             b.LoadUrl("https://does-not-exist.invalid/");
             Check("unreachable site shows an error page", Wait(() => b.LastError != null && b.Address.StartsWith("data:"), 20), $"address '{b.Address}' error {b.LastError}");
 
+            // Two screens on the same site, one switched off: the other must keep drawing (in game a page froze
+            // after another browser on the same site was closed).
+            {
+                string page2 = "data:text/html;charset=utf-8," + Uri.EscapeDataString("<html><head><title>p2</title></head><body><input id=i autofocus oninput=\"document.title='T:'+this.value\" style='font-size:30px'></body></html>");
+                var a1 = new WebBrowser("https://example.com/", 640, 360, 30, false);
+                var a2 = new WebBrowser("https://example.com/", 640, 360, 30, false);
+                Wait(() => a1.Title == "Example Domain" && a2.Title == "Example Domain", 30);
+                a1.Dispose();
+                System.Threading.Thread.Sleep(2000);
+                a2.LoadUrl(page2);
+                Wait(() => a2.Title == "p2", 10);
+                long f = a2.FramesPainted;
+                Click(a2, 50, 20);
+                a2.Focus(true);
+                KeyMap.Type(a2, "xyz");
+                Check("a screen keeps drawing after another screen on the same site was closed",
+                    Wait(() => a2.Title == "T:xyz" && a2.FramesPainted > f + 2, 10), $"title '{a2.Title}', frames {f} -> {a2.FramesPainted}, renderer restarts {a2.RendererRestarts}");
+                a2.Dispose();
+            }
+
             // Several screens at once (MaxActiveScreens).
             using var b2 = new WebBrowser("about:blank", 640, 360, 15, captureAudio: false);
             Check("a second browser runs alongside", Wait(() => b2.IsCreated && b2.FramesPainted > 0, 20), $"{b2.FramesPainted} frames");

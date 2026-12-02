@@ -34,6 +34,7 @@ namespace IngameComputer
             bool worldSound = manager.InWorldSound;
             requestedUrl = string.IsNullOrEmpty(be.Url) ? "about:blank" : be.Url;
             Browser = new WebBrowser(requestedUrl, w, h, cfg.FrameRate, worldSound);
+            Browser.RendererGone += why => capi.Logger.Warning("[ingamecomputer] The page renderer for the computer at {0} stopped ({1}); reloading the page", Pos, why);
             Browser.Created += () => capi.Logger.Notification("[ingamecomputer] Browser for the computer at {0} is ready ({1}x{2})", Pos, w, h);
             Browser.AddressChanged += url => capi.Event.EnqueueMainThreadTask(() =>
             {

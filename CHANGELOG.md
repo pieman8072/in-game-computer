@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.7] - 2026-12-02
+
+### Fixed
+- **Pages still froze in game.** A computer's page could restart a few seconds after you came near it, and the second start froze on its first picture. The page no longer restarts when the game briefly reloads the area, and if the browser part that draws a page ever stops, the page reloads by itself (and says so in the client log).
+
 ## [1.0.6] - 2026-12-02
 
 ### Fixed

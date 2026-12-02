@@ -133,8 +133,11 @@ namespace IngameComputer
             // Stale entries: the block entity object was replaced (keep the browser) or the computer is gone.
             foreach (var pos in known.Where(kv => capi.World.BlockAccessor.GetBlockEntity(kv.Key) != kv.Value).Select(kv => kv.Key).ToList())
             {
-                if (capi.World.BlockAccessor.GetBlockEntity(pos) is BlockEntityComputer now) Register(now);
-                else Unregister(pos);
+                var cur = capi.World.BlockAccessor.GetBlockEntity(pos);
+                if (cur is BlockEntityComputer now) Register(now);
+                // Only drop it when a different block is really there; a block entity that is briefly missing
+                // while the game reloads the chunk must not restart the page (unload/remove events cover the rest).
+                else if (cur != null || !(capi.World.BlockAccessor.GetBlock(pos) is BlockComputer)) Unregister(pos);
             }
 
             var wanted = known.Values
