@@ -387,8 +387,8 @@ namespace IngameComputer.Browser
             cl.AppendSwitch("disable-features", "FirstPartySets");
             cl.AppendSwitch("disable-extensions");
             cl.AppendSwitch("no-first-run");
-            // Off-screen rendering settings CefGlue uses too.
-            cl.AppendSwitch("enable-begin-frame-scheduling");
+            // Not "enable-begin-frame-scheduling": without an external frame clock Chromium then only repaints on
+            // navigation, so typing, hovering and videos never showed (1.0.3 in game: 3 frames in total).
             // Linux: Chromium's zygote forks the helper to make child processes, which a .NET program can't survive.
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) cl.AppendSwitch("no-zygote");
         }

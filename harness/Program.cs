@@ -109,10 +109,16 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             Check("page colours arrive as BGRA (red background = 0xFFFF0000)", sample == unchecked((int)0xFFFF0000), $"0x{sample:X8}");
 
             // Keyboard: click into the input, type, delete one, press Enter.
+            long framesBefore = b.FramesPainted;
             Click(b, 250, 120);
             b.Focus(true);
             KeyMap.Type(b, "abc");
             Check("typing reaches the page", Wait(() => b.Title == "T:abc", 5), $"title '{b.Title}'");
+            // The page must also repaint for what was typed (not only change its title).
+            Check("page repaints after typing", Wait(() => b.FramesPainted > framesBefore + 2, 5), $"{framesBefore} -> {b.FramesPainted} frames");
+            long f0 = b.FramesPainted;
+            System.Threading.Thread.Sleep(1500);
+            Add($"INFO frames painted in 1.5 s with a blinking text cursor: {b.FramesPainted - f0}");
             KeyMap.KeyDown(b, 53, CefEventFlags.None); KeyMap.KeyUp(b, 53, CefEventFlags.None); // backspace
             Check("backspace works", Wait(() => b.Title == "T:ab", 5), $"title '{b.Title}'");
             KeyMap.KeyDown(b, KeyMap.GlEnter, CefEventFlags.None); KeyMap.KeyUp(b, KeyMap.GlEnter, CefEventFlags.None);

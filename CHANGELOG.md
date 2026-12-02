@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.4] - 2026-12-02
+
+### Fixed
+- **Pages froze after loading.** Clicks and typing reached the page, but the screen only updated when a new page loaded, so typing into a search box, hovering, menus and videos never showed. The screen now updates continuously.
+
 ## [1.0.3] - 2026-12-02
 
 ### Fixed
