@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.8] - 2026-12-02
+
+### Fixed
+- **Websites crashed and froze on Windows.** The part of Chromium that runs a page kept crashing on real websites (the client log showed "page renderer ... stopped (ProcessCrashed)" every second), so pages froze and didn't react to clicks or typing. Its helper program now gets the memory for deep JavaScript that Chrome itself gives it.
+
 ## [1.0.7] - 2026-12-02
 
 ### Fixed

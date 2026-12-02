@@ -13,6 +13,8 @@ for RID in win-x64 linux-x64; do
   rm -rf "$PUB"
   dotnet publish "$ROOT/helper/CefHelper.csproj" -c Release -r "$RID" --self-contained false -o "$PUB" -nologo -v q
   rm -f "$PUB"/*.pdb
+  # Chromium needs an 8 MiB main-thread stack (renderer crashed on real sites with the apphost's 1 MiB).
+  [ "$RID" = "win-x64" ] && python3 "$ROOT/tools/set_stack.py" "$PUB/IngameComputer.CefHelper.exe"
   python3 - "$PUB" "$OUT/cefhelper-$RID.zip" <<'EOF'
 import os, sys, zipfile
 src, dst = sys.argv[1], sys.argv[2]

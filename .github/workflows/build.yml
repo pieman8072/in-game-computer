@@ -155,6 +155,7 @@ jobs:
         run: |
           mkdir -p ci-results
           dotnet publish helper/CefHelper.csproj -c Release -r ${{ matrix.rid }} --self-contained false -o helper-out -nologo 2>&1 | tee ci-results/browser-build-${{ matrix.rid }}.txt
+          if [ "${{ matrix.rid }}" = "win-x64" ]; then python tools/set_stack.py helper-out/IngameComputer.CefHelper.exe; fi
           dotnet build harness/BrowserTest.csproj -c Release -o harness-out -nologo 2>&1 | tee -a ci-results/browser-build-${{ matrix.rid }}.txt
           [ -f helper-out/IngameComputer.CefHelper.dll ] && [ -f harness-out/BrowserTest.dll ]
 

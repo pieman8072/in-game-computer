@@ -185,6 +185,24 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                 a2.Dispose();
             }
 
+            // Heavy JavaScript must not crash the renderer (it did in game on Windows: 1 MiB helper stack).
+            {
+                int before = b.RendererRestarts;
+                string deep = "data:text/html;charset=utf-8," + Uri.EscapeDataString(
+                    "<html><head><title>deep</title></head><body><script>function f(n){return n?f(n-1)+1:0}" +
+                    "var d=0;try{for(var k=1000;k<2000000;k*=2){f(k);d=k}}catch(e){}document.title='DEEP:'+d</script></body></html>");
+                b.LoadUrl(deep);
+                bool done = Wait(() => b.Title.StartsWith("DEEP:"), 20);
+                Check("deep JavaScript recursion runs without crashing the renderer", done && b.RendererRestarts == before,
+                    $"title '{b.Title}', renderer crashes {b.RendererRestarts - before}");
+                Add($"INFO deepest recursion reached: {b.Title}");
+                b.LoadUrl("https://duckduckgo.com/");
+                Wait(() => !b.IsLoading && b.Title.Length > 0, 30);
+                System.Threading.Thread.Sleep(3000);
+                Check("duckduckgo.com loads without crashing the renderer", b.RendererRestarts == before && b.Title.Length > 0,
+                    $"title '{b.Title}', renderer crashes {b.RendererRestarts - before}");
+            }
+
             // Several screens at once (MaxActiveScreens).
             using var b2 = new WebBrowser("about:blank", 640, 360, 15, captureAudio: false);
             Check("a second browser runs alongside", Wait(() => b2.IsCreated && b2.FramesPainted > 0, 20), $"{b2.FramesPainted} frames");
