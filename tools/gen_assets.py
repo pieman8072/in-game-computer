@@ -104,7 +104,8 @@ write("recipes/grid/computer.json", [{
 write("lang/en.json", {
     "block-computer-*": "Computer",
     "blockdesc-computer-*": "A screen with a real web browser. Right-click to use it: everyone nearby sees the page and hears its sound coming from the screen.",
-    "tabname-ingamecomputer": "In-Game Computer",
+    # creative inventory tab (the game looks tab names up as game:tabname-<tab code>)
+    "game:tabname-ingamecomputer": "In-Game Computer",
     "blockhelp-use": "Use computer",
     "gui-title": "Computer",
     "gui-home": "Home",

@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.1] - 2026-12-02
+
+### Fixed
+- **Creative menu tab name.** The mod's tab showed "tabname-ingamecomputer" instead of "In-Game Computer".
+
 ## [1.0.0] - 2026-12-02
 
 ### Added

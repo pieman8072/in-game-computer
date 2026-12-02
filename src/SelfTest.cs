@@ -76,13 +76,16 @@ namespace IngameComputer
 
         private void CheckLang()
         {
-            foreach (string k in new[] { "tabname-ingamecomputer", "blockhelp-use", "gui-title", "gui-home", "gui-go",
+            foreach (string k in new[] { "blockhelp-use", "gui-title", "gui-home", "gui-go",
                          "gui-sounds", "gui-urlhint", "status-disabled", "status-starting", "status-loading", "sounds-title",
                          "sounds-play", "sounds-search", "sounds-none", "error-badurl", "error-blocked" })
             {
                 string full = M + ":" + k;
                 Check($"lang '{k}' translated", Lang.Get(full) != full, "missing");
             }
+            // The creative menu looks the tab name up without a domain, i.e. as game:tabname-<code>.
+            string tab = Lang.Get("tabname-" + M);
+            Check("creative tab name translated", tab == "In-Game Computer", tab);
             string count = Lang.Get(M + ":sounds-count", 3, 10);
             Check("sounds count text", count.Contains("3") && count.Contains("10"), count);
             string info = Lang.Get(M + ":info-showing", "example.com");

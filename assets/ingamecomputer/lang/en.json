@@ -1,7 +1,7 @@
 {
   "block-computer-*": "Computer",
   "blockdesc-computer-*": "A screen with a real web browser. Right-click to use it: everyone nearby sees the page and hears its sound coming from the screen.",
-  "tabname-ingamecomputer": "In-Game Computer",
+  "game:tabname-ingamecomputer": "In-Game Computer",
   "blockhelp-use": "Use computer",
   "gui-title": "Computer",
   "gui-home": "Home",
