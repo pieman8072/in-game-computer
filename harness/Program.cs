@@ -37,15 +37,15 @@ namespace IngameComputer.BrowserTest
                 msg => Console.WriteLine("[cef] " + msg));
 
             // Pump our "main thread" until CEF is up (download included).
-            while (CefEnvironment.State != CefState.Ready && CefEnvironment.State != CefState.Failed && CefEnvironment.State != CefState.Unsupported
+            while (CefEnvironment.State != EngineState.Ready && CefEnvironment.State != EngineState.Failed && CefEnvironment.State != EngineState.Unsupported
                    && sw.Elapsed < TimeSpan.FromMinutes(20))
             {
                 if (mainQueue.TryTake(out var a, 500)) a();
                 if (sw.ElapsedMilliseconds % 10000 < 500) Console.WriteLine("  " + CefEnvironment.State + " " + CefEnvironment.StatusText());
             }
-            Check("browser engine ready", CefEnvironment.State == CefState.Ready, CefEnvironment.State + ": " + CefEnvironment.Error);
+            Check("browser engine ready", CefEnvironment.State == EngineState.Ready, CefEnvironment.State + ": " + CefEnvironment.Error);
             Add($"INFO engine ready after {sw.Elapsed.TotalSeconds:0} s (cef dir {CefEnvironment.CefDir})");
-            if (CefEnvironment.State != CefState.Ready) return Finish();
+            if (CefEnvironment.State != EngineState.Ready) return Finish();
 
             try { RunTests(); }
             catch (Exception e) { Fail("tests", "exception: " + e); }

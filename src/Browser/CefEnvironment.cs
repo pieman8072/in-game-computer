@@ -12,7 +12,7 @@ using Xilium.CefGlue;
 
 namespace IngameComputer.Browser
 {
-    public enum CefState { NotStarted, Downloading, Extracting, Starting, Ready, Failed, Unsupported }
+    public enum EngineState { NotStarted, Downloading, Extracting, Starting, Ready, Failed, Unsupported }
 
     /// <summary>
     /// Owns the one Chromium (CEF) runtime of this process: downloads the matching CEF build from nuget.org on first use,
@@ -25,10 +25,10 @@ namespace IngameComputer.Browser
         public const string CefVersion = "120.1.8";
 
         private static readonly object sync = new object();
-        private static volatile CefState state = CefState.NotStarted;
+        private static volatile EngineState state = EngineState.NotStarted;
         private static Action<string> log = _ => { };
 
-        public static CefState State => state;
+        public static EngineState State => state;
         /// <summary>0..1 while downloading or extracting.</summary>
         public static volatile float Progress;
         public static long DownloadBytes, DownloadTotal;
@@ -77,15 +77,15 @@ namespace IngameComputer.Browser
         {
             lock (sync)
             {
-                if (state != CefState.NotStarted) return;
+                if (state != EngineState.NotStarted) return;
                 log = logger ?? (_ => { });
                 DataDir = dataDir;
                 if (Rid == null || PackageId == null)
                 {
-                    Fail(CefState.Unsupported, $"The web browser needs 64-bit Windows or Linux (this is {RuntimeInformation.OSDescription}, {RuntimeInformation.ProcessArchitecture}).");
+                    Fail(EngineState.Unsupported, $"The web browser needs 64-bit Windows or Linux (this is {RuntimeInformation.OSDescription}, {RuntimeInformation.ProcessArchitecture}).");
                     return;
                 }
-                state = CefState.Downloading;
+                state = EngineState.Downloading;
             }
 
             Task.Run(() =>
@@ -104,16 +104,16 @@ namespace IngameComputer.Browser
                     if (!File.Exists(HelperPath)) throw new FileNotFoundException("Browser helper was not unpacked", HelperPath);
                     if (!IsWindows) TryMakeExecutable(HelperPath);
 
-                    state = CefState.Starting;
+                    state = EngineState.Starting;
                     runOnMainThread(() =>
                     {
                         try { Initialize(); }
-                        catch (Exception e) { Fail(CefState.Failed, "Starting the browser engine failed: " + e.Message); log(e.ToString()); }
+                        catch (Exception e) { Fail(EngineState.Failed, "Starting the browser engine failed: " + e.Message); log(e.ToString()); }
                     });
                 }
                 catch (Exception e)
                 {
-                    Fail(CefState.Failed, "Getting the browser engine failed: " + e.Message);
+                    Fail(EngineState.Failed, "Getting the browser engine failed: " + e.Message);
                     log(e.ToString());
                 }
             });
@@ -126,7 +126,7 @@ namespace IngameComputer.Browser
             return (asm.GetName().Version?.ToString() ?? "0") + "-" + asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0, 8);
         }
 
-        private static void Fail(CefState s, string message)
+        private static void Fail(EngineState s, string message)
         {
             Error = message;
             state = s;
@@ -146,7 +146,7 @@ namespace IngameComputer.Browser
                 string url = PackageUrl(PackageId, CefVersion);
                 log($"Downloading the browser engine (Chromium {CefVersion}) from {url}");
                 Download(url, tmp);
-                state = CefState.Extracting;
+                state = EngineState.Extracting;
                 Progress = 0;
                 ExtractNative(tmp, cefRoot);
                 File.Delete(tmp);
@@ -297,7 +297,7 @@ namespace IngameComputer.Browser
             var app = new IgcCefApp(CefDir);
             string exe = Environment.ProcessPath;
             CefRuntime.Initialize(new CefMainArgs(new[] { string.IsNullOrEmpty(exe) ? "VintageStory" : exe }), settings, app, IntPtr.Zero);
-            state = CefState.Ready;
+            state = EngineState.Ready;
             log($"Browser engine ready (Chromium {CefRuntime.ChromeVersion})");
         }
 
@@ -306,14 +306,14 @@ namespace IngameComputer.Browser
         {
             switch (state)
             {
-                case CefState.Downloading:
+                case EngineState.Downloading:
                     return DownloadTotal > 0
                         ? $"Downloading the browser engine: {Progress * 100:0}% of {DownloadTotal / 1048576} MB (only once)"
                         : "Downloading the browser engine (only once)...";
-                case CefState.Extracting: return $"Unpacking the browser engine: {Progress * 100:0}%";
-                case CefState.Starting: return "Starting the browser engine...";
-                case CefState.Failed:
-                case CefState.Unsupported: return Error;
+                case EngineState.Extracting: return $"Unpacking the browser engine: {Progress * 100:0}%";
+                case EngineState.Starting: return "Starting the browser engine...";
+                case EngineState.Failed:
+                case EngineState.Unsupported: return Error;
                 default: return "";
             }
         }

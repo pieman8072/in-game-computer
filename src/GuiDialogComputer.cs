@@ -114,7 +114,7 @@ namespace IngameComputer
             var s = Session;
             string status;
             if (!manager.Cfg.EnableBrowser) status = Lang.Get("ingamecomputer:status-disabled");
-            else if (CefEnvironment.State != CefState.Ready) status = CefEnvironment.StatusText();
+            else if (CefEnvironment.State != EngineState.Ready) status = CefEnvironment.StatusText();
             else if (s == null) status = Lang.Get("ingamecomputer:status-starting");
             else if (s.Browser.IsLoading) status = Lang.Get("ingamecomputer:status-loading");
             else status = string.IsNullOrEmpty(s.Browser.Title) ? "" : s.Browser.Title;

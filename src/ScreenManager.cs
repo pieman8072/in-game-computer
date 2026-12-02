@@ -100,7 +100,7 @@ namespace IngameComputer
 
         public void StartEngine()
         {
-            if (!Cfg.EnableBrowser || CefEnvironment.State != CefState.NotStarted) return;
+            if (!Cfg.EnableBrowser || CefEnvironment.State != EngineState.NotStarted) return;
             Directory.CreateDirectory(DataDir);
             mod.Logger.Notification("Starting the web browser engine (data in {0})", DataDir);
             CefEnvironment.Begin(DataDir, InstallHelper,
@@ -149,8 +149,8 @@ namespace IngameComputer
 
             if (!Cfg.EnableBrowser || wanted.Count == 0) return;
             // Walking up to a computer starts the engine only if it's already downloaded; opening one downloads it.
-            if (CefEnvironment.State == CefState.NotStarted && CefEnvironment.IsDownloaded(DataDir)) StartEngine();
-            if (CefEnvironment.State != CefState.Ready) return;
+            if (CefEnvironment.State == EngineState.NotStarted && CefEnvironment.IsDownloaded(DataDir)) StartEngine();
+            if (CefEnvironment.State != EngineState.Ready) return;
 
             if (!audioChecked)
             {

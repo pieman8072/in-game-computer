@@ -44,7 +44,7 @@ namespace IngameComputer.Browser
 
         public WebBrowser(string url, int width, int height, int frameRate, bool captureAudio)
         {
-            if (CefEnvironment.State != CefState.Ready) throw new InvalidOperationException("CEF is not ready");
+            if (CefEnvironment.State != EngineState.Ready) throw new InvalidOperationException("CEF is not ready");
             Width = width;
             Height = height;
             view = new int[width * height];
