@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.2] - 2026-12-02
+
+### Fixed
+- **Clicking and typing on websites.** The page in the computer's window didn't react to the mouse or keyboard. It is now a proper part of the window: click into the page and it takes your clicks, scrolling and typing (click the address bar to type there instead).
+
 ## [1.0.1] - 2026-12-02
 
 ### Fixed

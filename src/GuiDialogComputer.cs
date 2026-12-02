@@ -20,10 +20,6 @@ namespace IngameComputer
         private readonly BlockEntityComputer be;
         private readonly long tickId;
         private ElementBounds pageBounds;
-        private bool pageFocused;
-        private bool mouseDownInPage;
-        private long lastClickMs;
-        private int lastClickX, lastClickY, clickCount;
         private string lastShownAddress;
         private GuiDialogComputerSounds sounds;
 
@@ -74,6 +70,7 @@ namespace IngameComputer
                     .AddSmallButton(Lang.Get("ingamecomputer:gui-sounds"), () => { OpenSounds(); return true; }, snd, EnumButtonStyle.Small, "sounds")
                     .AddSlider(OnVolume, vol, "volume")
                     .AddInset(pageBounds, 2, 0.6f)
+                    .AddInteractiveElement(new GuiElementBrowserView(capi, pageBounds, () => Session), "page")
                     .AddDynamicText("", small, status, "status")
                 .EndChildElements()
                 .Compose();
@@ -131,112 +128,9 @@ namespace IngameComputer
             }
         }
 
-        // ------------------------------------------------------------------ the page
-
-        public override void OnRenderGUI(float deltaTime)
-        {
-            base.OnRenderGUI(deltaTime);
-            var tex = Session?.Texture;
-            if (tex == null || tex.TextureId == 0) return;
-            capi.Render.Render2DTexture(tex.TextureId, (float)pageBounds.renderX, (float)pageBounds.renderY,
-                (float)pageBounds.OuterWidth, (float)pageBounds.OuterHeight, 80);
-        }
-
-        private bool InPage(int x, int y) =>
-            x >= pageBounds.renderX && x < pageBounds.renderX + pageBounds.OuterWidth &&
-            y >= pageBounds.renderY && y < pageBounds.renderY + pageBounds.OuterHeight;
-
-        private void ToPage(WebBrowser b, int x, int y, out int px, out int py)
-        {
-            px = (int)((x - pageBounds.renderX) / pageBounds.OuterWidth * b.Width);
-            py = (int)((y - pageBounds.renderY) / pageBounds.OuterHeight * b.Height);
-            px = GameMath.Clamp(px, 0, b.Width - 1);
-            py = GameMath.Clamp(py, 0, b.Height - 1);
-        }
-
         private void FocusPage()
         {
-            pageFocused = true;
-            SingleComposer.UnfocusOwnElements();
-            Session?.Browser.Focus(true);
-        }
-
-        private static CefMouseButtonType ToCef(EnumMouseButton b) =>
-            b == EnumMouseButton.Right ? CefMouseButtonType.Right : b == EnumMouseButton.Middle ? CefMouseButtonType.Middle : CefMouseButtonType.Left;
-
-        private CefEventFlags Mods()
-        {
-            var k = capi.Input.KeyboardKeyStateRaw;
-            return KeyMap.Modifiers(k[(int)GlKeys.LShift] || k[(int)GlKeys.RShift],
-                k[(int)GlKeys.LControl] || k[(int)GlKeys.RControl], k[(int)GlKeys.LAlt] || k[(int)GlKeys.RAlt]);
-        }
-
-        public override void OnMouseDown(MouseEvent args)
-        {
-            var b = Session?.Browser;
-            if (b != null && InPage(args.X, args.Y))
-            {
-                FocusPage();
-                ToPage(b, args.X, args.Y, out int px, out int py);
-                long now = Environment.TickCount64;
-                clickCount = now - lastClickMs < 400 && Math.Abs(px - lastClickX) < 6 && Math.Abs(py - lastClickY) < 6 ? Math.Min(clickCount + 1, 3) : 1;
-                lastClickMs = now; lastClickX = px; lastClickY = py;
-                b.MouseButton(px, py, ToCef(args.Button), false, clickCount, Mods());
-                mouseDownInPage = true;
-                args.Handled = true;
-                return;
-            }
-            pageFocused = false;
-            Session?.Browser.Focus(false);
-            base.OnMouseDown(args);
-        }
-
-        public override void OnMouseUp(MouseEvent args)
-        {
-            var b = Session?.Browser;
-            if (b != null && mouseDownInPage)
-            {
-                mouseDownInPage = false;
-                ToPage(b, args.X, args.Y, out int px, out int py);
-                b.MouseButton(px, py, ToCef(args.Button), true, clickCount, Mods());
-                args.Handled = true;
-                return;
-            }
-            base.OnMouseUp(args);
-        }
-
-        private bool hovering;
-
-        public override void OnMouseMove(MouseEvent args)
-        {
-            var b = Session?.Browser;
-            if (b != null && (InPage(args.X, args.Y) || mouseDownInPage))
-            {
-                hovering = true;
-                ToPage(b, args.X, args.Y, out int px, out int py);
-                var mods = Mods();
-                if (mouseDownInPage) mods |= CefEventFlags.LeftMouseButton;
-                b.MouseMove(px, py, mods);
-            }
-            else if (hovering)
-            {
-                hovering = false;
-                b?.MouseLeave();
-            }
-            base.OnMouseMove(args);
-        }
-
-        public override void OnMouseWheel(MouseWheelEventArgs args)
-        {
-            var b = Session?.Browser;
-            if (b != null && InPage(capi.Input.MouseX, capi.Input.MouseY))
-            {
-                ToPage(b, capi.Input.MouseX, capi.Input.MouseY, out int px, out int py);
-                b.MouseWheel(px, py, 0, (int)(args.deltaPrecise * 100), Mods());
-                args.SetHandled(true);
-                return;
-            }
-            base.OnMouseWheel(args);
+            SingleComposer.FocusElement(SingleComposer.GetElement("page").TabIndex);
         }
 
         // ------------------------------------------------------------------ keyboard
@@ -245,14 +139,6 @@ namespace IngameComputer
 
         public override void OnKeyDown(KeyEvent args)
         {
-            if (args.KeyCode == (int)GlKeys.Escape) { base.OnKeyDown(args); return; }
-            var b = Session?.Browser;
-            if (pageFocused && b != null)
-            {
-                KeyMap.KeyDown(b, args.KeyCode, KeyMap.Modifiers(args.ShiftPressed, args.CtrlPressed, args.AltPressed));
-                args.Handled = true;
-                return;
-            }
             var input = SingleComposer.GetTextInput("url");
             if (input.HasFocus && (args.KeyCode == (int)GlKeys.Enter || args.KeyCode == (int)GlKeys.KeypadEnter))
             {
@@ -263,39 +149,12 @@ namespace IngameComputer
             base.OnKeyDown(args);
         }
 
-        public override void OnKeyPress(KeyEvent args)
-        {
-            var b = Session?.Browser;
-            if (pageFocused && b != null)
-            {
-                KeyMap.Char(b, args.KeyChar, KeyMap.Modifiers(args.ShiftPressed, args.CtrlPressed, args.AltPressed));
-                args.Handled = true;
-                return;
-            }
-            base.OnKeyPress(args);
-        }
-
-        public override void OnKeyUp(KeyEvent args)
-        {
-            var b = Session?.Browser;
-            if (pageFocused && b != null)
-            {
-                KeyMap.KeyUp(b, args.KeyCode, KeyMap.Modifiers(args.ShiftPressed, args.CtrlPressed, args.AltPressed));
-                args.Handled = true;
-                return;
-            }
-            base.OnKeyUp(args);
-        }
-
         // ------------------------------------------------------------------ closing
 
         public override void OnGuiClosed()
         {
             base.OnGuiClosed();
-            pageFocused = false;
-            mouseDownInPage = false;
-            Session?.Browser.Focus(false);
-            Session?.Browser.MouseLeave();
+            (SingleComposer.GetElement("page") as GuiElementBrowserView)?.Release();
             sounds?.TryClose();
             capi.Event.UnregisterGameTickListener(tickId);
             manager.DialogClosed(this);
