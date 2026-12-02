@@ -117,8 +117,9 @@ namespace IngameComputer
             if (s != null && !loggedFrames && Environment.TickCount64 - openedMs > 10000)
             {
                 loggedFrames = true;
-                capi.Logger.Notification("[ingamecomputer] Page repainted {0} times in the first 10 s of the window (input events sent {1})",
-                    s.Browser.FramesPainted - framesAtOpen, s.Browser.InputSent);
+                capi.Logger.Notification("[ingamecomputer] Page repainted {0} times in the first 10 s of the window (input events sent {1}, painted at {2}x{3} for a {4}x{5} screen, {6} resized)",
+                    s.Browser.FramesPainted - framesAtOpen, s.Browser.InputSent, s.Browser.PaintWidth, s.Browser.PaintHeight,
+                    s.Browser.Width, s.Browser.Height, s.Browser.ResizedPaints);
             }
             string status;
             if (!manager.Cfg.EnableBrowser) status = Lang.Get("ingamecomputer:status-disabled");

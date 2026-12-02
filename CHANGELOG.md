@@ -2,6 +2,12 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.6] - 2026-12-02
+
+### Fixed
+- **Pages froze with Windows display scaling.** With display scaling above 100 % (125 %, 150 %...), Chromium drew the page bigger than the screen expected and every new picture was thrown away, so only the first one or two ever showed. Pages now draw at the screen's own size, and a picture of another size is scaled to fit instead of being dropped.
+- **A computer's page sometimes restarted** a few seconds after you came near it. The screen now keeps its page when the game reloads the computer's data.
+
 ## [1.0.5] - 2026-12-02
 
 ### Fixed

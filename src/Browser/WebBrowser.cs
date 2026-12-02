@@ -91,14 +91,32 @@ namespace IngameComputer.Browser
             }
         }
 
-        private void OnPaint(CefPaintElementType type, IntPtr buffer, int w, int h)
+        /// <summary>Last painted size, and how many paints came at a size other than ours (scaled to fit).</summary>
+        public volatile int PaintWidth, PaintHeight, ResizedPaints;
+
+        private unsafe void OnPaint(CefPaintElementType type, IntPtr buffer, int w, int h)
         {
             lock (frameLock)
             {
                 if (type == CefPaintElementType.View)
                 {
-                    if (w != Width || h != Height) return;
-                    Marshal.Copy(buffer, view, 0, w * h);
+                    PaintWidth = w;
+                    PaintHeight = h;
+                    if (w == Width && h == Height) Marshal.Copy(buffer, view, 0, w * h);
+                    else
+                    {
+                        // Display scaling can make Chromium paint at another size: scale it to ours instead of
+                        // dropping it (dropping every frame froze the screen at 150 % Windows scaling).
+                        ResizedPaints++;
+                        int* src = (int*)buffer;
+                        for (int y = 0; y < Height; y++)
+                        {
+                            int sy = Math.Min(h - 1, y * h / Height);
+                            int* row = src + sy * w;
+                            int o = y * Width;
+                            for (int x = 0; x < Width; x++) view[o + x] = row[Math.Min(w - 1, x * w / Width)];
+                        }
+                    }
                 }
                 else
                 {

@@ -392,6 +392,8 @@ namespace IngameComputer.Browser
             cl.AppendSwitch("disable-renderer-backgrounding");
             cl.AppendSwitch("disable-background-timer-throttling");
             cl.AppendSwitch("disable-extensions");
+            // Windows display scaling (125 %, 150 %...) made Chromium paint bigger than the screen we asked for.
+            cl.AppendSwitch("force-device-scale-factor", "1");
             cl.AppendSwitch("no-first-run");
             // Not "enable-begin-frame-scheduling": without an external frame clock Chromium then only repaints on
             // navigation, so typing, hovering and videos never showed (1.0.3 in game: 3 frames in total).

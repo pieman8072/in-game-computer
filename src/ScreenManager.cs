@@ -56,6 +56,8 @@ namespace IngameComputer
         {
             if (disposed) return;
             known[be.Pos.Copy()] = be;
+            // Same computer, new block entity object (e.g. the chunk was sent again): keep its browser running.
+            if (sessions.TryGetValue(be.Pos, out var s)) s.Computer = be;
         }
 
         public void Unregister(BlockPos pos)
@@ -128,9 +130,12 @@ namespace IngameComputer
             Vec3d eye = me.Pos.XYZ;
             double range = Cfg.ScreenRange;
 
-            // Stale entries (chunk unloaded without telling us).
+            // Stale entries: the block entity object was replaced (keep the browser) or the computer is gone.
             foreach (var pos in known.Where(kv => capi.World.BlockAccessor.GetBlockEntity(kv.Key) != kv.Value).Select(kv => kv.Key).ToList())
-                Unregister(pos);
+            {
+                if (capi.World.BlockAccessor.GetBlockEntity(pos) is BlockEntityComputer now) Register(now);
+                else Unregister(pos);
+            }
 
             var wanted = known.Values
                 .Select(be => (be, dist: be.Pos.ToVec3d().Add(0.5, 0.5, 0.5).DistanceTo(eye)))

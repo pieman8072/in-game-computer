@@ -16,7 +16,8 @@ namespace IngameComputer
         private string requestedUrl;
 
         public readonly BlockPos Pos;
-        public readonly BlockEntityComputer Computer;
+        /// <summary>The game may swap the block entity object (chunk re-sent); the session follows it.</summary>
+        public BlockEntityComputer Computer;
         public readonly WebBrowser Browser;
         public LoadedTexture Texture;
         public readonly Matrixf ModelMat = new Matrixf();
