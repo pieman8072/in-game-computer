@@ -19,6 +19,7 @@ namespace IngameComputer
         private bool hovering;
         private long lastClickMs;
         private int lastX, lastY, clickCount;
+        private int loggedClicks;
 
         public override bool Focusable => true;
 
@@ -57,8 +58,16 @@ namespace IngameComputer
         {
             base.OnMouseDownOnElement(capi, args); // marks it handled, so the composer gives us focus
             var b = Browser;
-            if (b == null) return;
+            loggedClicks++;
+            if (b == null)
+            {
+                if (loggedClicks <= 5) api.Logger.Notification("[ingamecomputer] Click on the page, but no browser runs for this computer yet");
+                return;
+            }
             ToPage(b, args.X, args.Y, out int px, out int py);
+            if (loggedClicks <= 5)
+                api.Logger.Notification("[ingamecomputer] Click at {0},{1} -> page {2},{3} (browser created {4}, events sent {5}, dropped {6}, frames {7})",
+                    args.X, args.Y, px, py, b.IsCreated, b.InputSent, b.InputDropped, b.FramesPainted);
             long now = Environment.TickCount64;
             clickCount = now - lastClickMs < 400 && Math.Abs(px - lastX) < 6 && Math.Abs(py - lastY) < 6 ? Math.Min(clickCount + 1, 3) : 1;
             lastClickMs = now; lastX = px; lastY = py;

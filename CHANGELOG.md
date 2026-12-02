@@ -2,6 +2,14 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.3] - 2026-12-02
+
+### Fixed
+- **Sound from the screen.** On Windows the mod picked the wrong file when looking for the game's sound system, so page sound fell back to your speakers. It now finds the right one, so sound comes from the computer and fades with distance.
+
+### Changed
+- **Clicks on the page are written to the client log** (the first few each time the window opens), to track down why clicks on websites don't work for some players.
+
 ## [1.0.2] - 2026-12-02
 
 ### Fixed

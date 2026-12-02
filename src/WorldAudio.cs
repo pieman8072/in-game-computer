@@ -107,7 +107,8 @@ namespace IngameComputer
                 foreach (ProcessModule m in Process.GetCurrentProcess().Modules)
                 {
                     string n = (m.ModuleName ?? "").ToLowerInvariant();
-                    if (n.Contains("openal") || n.Contains("soft_oal"))
+                    // Native OpenAL only (the list also holds managed DLLs such as OpenTK.Audio.OpenAL.dll).
+                    if (n == "openal32.dll" || n == "soft_oal.dll" || n.StartsWith("libopenal.so"))
                     {
                         handle = NativeLibrary.Load(m.FileName);
                         break;

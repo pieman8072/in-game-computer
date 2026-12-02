@@ -40,6 +40,10 @@ namespace IngameComputer.Browser
         public readonly AudioCapture Audio;
 
         public long FramesPainted => System.Threading.Interlocked.Read(ref frameCount);
+        /// <summary>Mouse/key events handed to Chromium, and how many were dropped because the browser wasn't there yet.</summary>
+        public int InputSent, InputDropped;
+        /// <summary>Called on a CEF thread when the browser exists (for logging).</summary>
+        public event Action Created;
         public bool IsCreated => browser != null;
 
         public WebBrowser(string url, int width, int height, int frameRate, bool captureAudio)
@@ -129,21 +133,28 @@ namespace IngameComputer.Browser
 
         // ------------------------------------------------------------------ input (coordinates in browser pixels)
 
+        private CefBrowserHost Host()
+        {
+            var h = browser?.GetHost();
+            if (h == null) InputDropped++; else InputSent++;
+            return h;
+        }
+
         public void MouseMove(int x, int y, CefEventFlags mods) =>
-            browser?.GetHost().SendMouseMoveEvent(new CefMouseEvent(x, y, mods), false);
+            Host()?.SendMouseMoveEvent(new CefMouseEvent(x, y, mods), false);
 
         public void MouseLeave() =>
-            browser?.GetHost().SendMouseMoveEvent(new CefMouseEvent(0, 0, CefEventFlags.None), true);
+            Host()?.SendMouseMoveEvent(new CefMouseEvent(0, 0, CefEventFlags.None), true);
 
         public void MouseButton(int x, int y, CefMouseButtonType button, bool up, int clickCount, CefEventFlags mods) =>
-            browser?.GetHost().SendMouseClickEvent(new CefMouseEvent(x, y, mods), button, up, clickCount);
+            Host()?.SendMouseClickEvent(new CefMouseEvent(x, y, mods), button, up, clickCount);
 
         public void MouseWheel(int x, int y, int dx, int dy, CefEventFlags mods) =>
-            browser?.GetHost().SendMouseWheelEvent(new CefMouseEvent(x, y, mods), dx, dy);
+            Host()?.SendMouseWheelEvent(new CefMouseEvent(x, y, mods), dx, dy);
 
-        public void Focus(bool focus) => browser?.GetHost().SetFocus(focus);
+        public void Focus(bool focus) => Host()?.SetFocus(focus);
 
-        public void SendKey(CefKeyEvent e) => browser?.GetHost().SendKeyEvent(e);
+        public void SendKey(CefKeyEvent e) => Host()?.SendKeyEvent(e);
 
         // ------------------------------------------------------------------ lifetime
 
@@ -162,6 +173,7 @@ namespace IngameComputer.Browser
         {
             if (disposed) { b.GetHost().CloseBrowser(true); return; }
             browser = b;
+            try { Created?.Invoke(); } catch { }
             if (pendingUrl != null) { b.GetMainFrame()?.LoadUrl(pendingUrl); pendingUrl = null; }
         }
 
