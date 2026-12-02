@@ -2,6 +2,14 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.9] - 2026-12-02
+
+### Fixed
+- **Websites still crashed on some Windows PCs.** The page helper program had a newer Windows security feature (CET shadow stacks) switched on, which Chromium's page renderer doesn't support; on CPUs that have it (e.g. Ryzen 5000 and newer) every page crashed. It's now switched off for the helper, like in Chrome itself.
+
+### Changed
+- If a browser helper process crashes, the client log now says how (its exit code).
+
 ## [1.0.8] - 2026-12-02
 
 ### Fixed

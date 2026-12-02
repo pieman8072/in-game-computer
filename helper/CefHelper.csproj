@@ -17,6 +17,9 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- .NET 9+ marks apphosts as CET shadow-stack compatible; Chromium's renderer (V8) then crashes on CPUs with
+         shadow stacks (e.g. Ryzen 5000+) on Windows: ProcessCrashed on every page. Chrome's renderer runs without it. -->
+    <CETCompat>false</CETCompat>
   </PropertyGroup>
 
   <ItemGroup>

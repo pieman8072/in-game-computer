@@ -160,6 +160,8 @@ namespace IngameComputer
             if (CefEnvironment.State == EngineState.NotStarted && CefEnvironment.IsDownloaded(DataDir)) StartEngine();
             if (CefEnvironment.State != EngineState.Ready) return;
 
+            WatchHelpers();
+
             if (!audioChecked)
             {
                 audioChecked = true;
@@ -179,6 +181,51 @@ namespace IngameComputer
                     mod.Logger.Error("Could not start a browser for the computer at {0}: {1}", be.Pos, e);
                     break;
                 }
+            }
+        }
+
+        // ------------------------------------------------------------------ crash diagnostics
+
+        private readonly HashSet<int> watchedHelpers = new HashSet<int>();
+        private int helperExitsLogged;
+
+        /// <summary>Log how Chromium's helper processes end, so a crash has a name (exit code) in the client log.</summary>
+        private void WatchHelpers()
+        {
+            if (helperExitsLogged > 20) return;
+            try
+            {
+                foreach (var p in System.Diagnostics.Process.GetProcessesByName("IngameComputer.CefHelper"))
+                {
+                    if (!watchedHelpers.Add(p.Id)) { p.Dispose(); continue; }
+                    p.EnableRaisingEvents = true;
+                    p.Exited += (_, __) =>
+                    {
+                        try
+                        {
+                            int code = p.ExitCode;
+                            if (code != 0 && helperExitsLogged++ <= 20)
+                                mod.Logger.Warning("[browser] A Chromium helper process ended with exit code 0x{0:X8} ({1})", code, ExitCodeName(code));
+                        }
+                        catch { }
+                    };
+                }
+            }
+            catch { }
+        }
+
+        private static string ExitCodeName(int code)
+        {
+            switch ((uint)code)
+            {
+                case 0xC0000005: return "access violation";
+                case 0xC00000FD: return "stack overflow";
+                case 0xC0000409: return "fail-fast / stack buffer overrun (also CET shadow stack violation)";
+                case 0xE0434352: return ".NET exception";
+                case 0x80000003: return "breakpoint (Chromium CHECK failure)";
+                case 0xC0000135: return "DLL not found";
+                case 0xC000001D: return "illegal instruction";
+                default: return "unknown";
             }
         }
 
