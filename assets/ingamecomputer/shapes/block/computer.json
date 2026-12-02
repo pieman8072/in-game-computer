@@ -1,0 +1,500 @@
+{
+  "editor": {
+    "allAngles": false,
+    "entityTextureMode": false
+  },
+  "textureWidth": 16,
+  "textureHeight": 16,
+  "textures": {
+    "case": "ingamecomputer:block/case",
+    "screen": "ingamecomputer:block/screen",
+    "keys": "ingamecomputer:block/keys",
+    "stand": "ingamecomputer:block/stand",
+    "led": "ingamecomputer:block/led"
+  },
+  "elements": [
+    {
+      "name": "StandBase",
+      "from": [
+        5,
+        0,
+        8.5
+      ],
+      "to": [
+        11,
+        0.6,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            6,
+            0.6
+          ]
+        },
+        "south": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            6,
+            0.6
+          ]
+        },
+        "east": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            4.0,
+            0.6
+          ]
+        },
+        "west": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            4.0,
+            0.6
+          ]
+        },
+        "up": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            6,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            6,
+            4.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "StandNeck",
+      "from": [
+        7.25,
+        0.6,
+        9.5
+      ],
+      "to": [
+        8.75,
+        4.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            1.5,
+            3.9
+          ]
+        },
+        "south": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            1.5,
+            3.9
+          ]
+        },
+        "east": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            1.0,
+            3.9
+          ]
+        },
+        "west": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            1.0,
+            3.9
+          ]
+        },
+        "up": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.0
+          ]
+        },
+        "down": {
+          "texture": "#stand",
+          "uv": [
+            0,
+            0,
+            1.5,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Bezel",
+      "from": [
+        0.5,
+        4,
+        7
+      ],
+      "to": [
+        15.5,
+        12.875,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            15.0,
+            8.875
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            15.0,
+            8.875
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.875
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            1.5,
+            8.875
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            15.0,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            15.0,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Back",
+      "from": [
+        2.5,
+        5,
+        8.5
+      ],
+      "to": [
+        13.5,
+        12,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            11.0,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            11.0,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            1.5,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            1.5,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            11.0,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            11.0,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Screen",
+      "from": [
+        1,
+        4.5,
+        6.9
+      ],
+      "to": [
+        15,
+        12.375,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#screen",
+          "uv": [
+            0,
+            0,
+            14,
+            7.875
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            14,
+            7.875
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            0.1,
+            7.875
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            0.1,
+            7.875
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            14,
+            0.1
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            14,
+            0.1
+          ]
+        }
+      }
+    },
+    {
+      "name": "Led",
+      "from": [
+        14,
+        4.1,
+        6.95
+      ],
+      "to": [
+        14.6,
+        4.35,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#led",
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#led",
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.25
+          ]
+        },
+        "east": {
+          "texture": "#led",
+          "uv": [
+            0,
+            0,
+            0.05,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#led",
+          "uv": [
+            0,
+            0,
+            0.05,
+            0.25
+          ]
+        },
+        "up": {
+          "texture": "#led",
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.05
+          ]
+        },
+        "down": {
+          "texture": "#led",
+          "uv": [
+            0,
+            0,
+            0.6,
+            0.05
+          ]
+        }
+      }
+    },
+    {
+      "name": "Keyboard",
+      "from": [
+        2.5,
+        0,
+        2
+      ],
+      "to": [
+        13.5,
+        0.6,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            11.0,
+            0.6
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            11.0,
+            0.6
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            3.5,
+            0.6
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            3.5,
+            0.6
+          ]
+        },
+        "up": {
+          "texture": "#keys",
+          "uv": [
+            0,
+            0,
+            11,
+            3.5
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            0,
+            0,
+            11.0,
+            3.5
+          ]
+        }
+      }
+    }
+  ]
+}

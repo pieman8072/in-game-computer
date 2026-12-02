@@ -1,0 +1,101 @@
+{
+  "code": "computer",
+  "class": "ingamecomputer.Computer",
+  "entityClass": "ingamecomputer.Computer",
+  "variantgroups": [
+    {
+      "code": "side",
+      "states": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ]
+    }
+  ],
+  "creativeinventory": {
+    "general": [
+      "computer-north"
+    ],
+    "decorative": [
+      "computer-north"
+    ],
+    "ingamecomputer": [
+      "computer-north"
+    ]
+  },
+  "shapeByType": {
+    "*-north": {
+      "base": "ingamecomputer:block/computer",
+      "rotateY": 0
+    },
+    "*-east": {
+      "base": "ingamecomputer:block/computer",
+      "rotateY": 270
+    },
+    "*-south": {
+      "base": "ingamecomputer:block/computer",
+      "rotateY": 180
+    },
+    "*-west": {
+      "base": "ingamecomputer:block/computer",
+      "rotateY": 90
+    }
+  },
+  "drawtype": "json",
+  "blockmaterial": "Metal",
+  "resistance": 1.5,
+  "lightAbsorption": 0,
+  "sidesolid": {
+    "all": false
+  },
+  "sideopaque": {
+    "all": false
+  },
+  "emitsideao": {
+    "all": false
+  },
+  "collisionSelectionBox": {
+    "x1": 0,
+    "y1": 0,
+    "z1": 0,
+    "x2": 1,
+    "y2": 0.8125,
+    "z2": 1
+  },
+  "maxStackSize": 4,
+  "guiTransform": {
+    "rotation": {
+      "x": -20,
+      "y": 35,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.4,
+      "z": 0.5
+    },
+    "scale": 1.25
+  },
+  "groundTransform": {
+    "origin": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.5
+    },
+    "scale": 2.2
+  },
+  "tpHandTransform": {
+    "translation": {
+      "x": -0.9,
+      "y": -0.3,
+      "z": -0.6
+    },
+    "rotation": {
+      "x": 0,
+      "y": -30,
+      "z": -70
+    },
+    "scale": 0.6
+  }
+}

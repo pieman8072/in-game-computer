@@ -1,0 +1,104 @@
+using System;
+using IngameComputer.Browser;
+using Vintagestory.API.Client;
+using Vintagestory.API.MathTools;
+
+namespace IngameComputer
+{
+    /// <summary>One running browser for one computer on this client: its picture as a texture and its sound.</summary>
+    public sealed class ScreenSession : IDisposable
+    {
+        private readonly ICoreClientAPI capi;
+        private readonly ScreenManager manager;
+        private readonly int[] pixels;
+        private WorldAudio audio;
+        private bool disposed;
+        private string requestedUrl;
+
+        public readonly BlockPos Pos;
+        public readonly BlockEntityComputer Computer;
+        public readonly WebBrowser Browser;
+        public LoadedTexture Texture;
+        public readonly Matrixf ModelMat = new Matrixf();
+
+        public ScreenSession(ICoreClientAPI capi, ScreenManager manager, BlockEntityComputer be)
+        {
+            this.capi = capi;
+            this.manager = manager;
+            Computer = be;
+            Pos = be.Pos.Copy();
+            var cfg = manager.Cfg;
+            int w = GameMath.Clamp(cfg.ScreenWidth, 320, 2560), h = GameMath.Clamp(cfg.ScreenHeight, 180, 1440);
+            pixels = new int[w * h];
+            bool worldSound = manager.InWorldSound;
+            requestedUrl = string.IsNullOrEmpty(be.Url) ? "about:blank" : be.Url;
+            Browser = new WebBrowser(requestedUrl, w, h, cfg.FrameRate, worldSound);
+            Browser.AddressChanged += url => capi.Event.EnqueueMainThreadTask(() =>
+            {
+                if (!disposed) manager.OnBrowserAddress(this, url);
+            }, "ingamecomputer-address");
+            if (worldSound)
+            {
+                try { audio = new WorldAudio(); }
+                catch (Exception e) { capi.Logger.Warning("[ingamecomputer] No in-world sound for this screen: {0}", e.Message); }
+            }
+        }
+
+        /// <summary>The server says this computer shows a new page.</summary>
+        public void ServerUrlChanged(string url)
+        {
+            if (string.IsNullOrEmpty(url) || url == Browser.Address || url == requestedUrl) return;
+            requestedUrl = url;
+            Browser.LoadUrl(url);
+        }
+
+        /// <summary>Copy a new frame (if any) into the texture. Main thread.</summary>
+        public void UploadFrame()
+        {
+            if (disposed || !Browser.TakeFrame(pixels)) return;
+            if (Texture == null) Texture = new LoadedTexture(capi, 0, Browser.Width, Browser.Height);
+            capi.Render.LoadOrUpdateTextureFromBgra(pixels, true, 0, ref Texture);
+        }
+
+        /// <summary>Feed the page's sound to OpenAL, from the screen's position relative to the camera.</summary>
+        public void UpdateSound(Vec3d cam, float[] view)
+        {
+            if (disposed) return;
+            var cfg = manager.Cfg;
+            Vec3d c = ScreenGeometry.Center(Pos, Computer.Facing);
+            double dx = c.X - cam.X, dy = c.Y - cam.Y, dz = c.Z - cam.Z;
+            double dist = Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            float range = Math.Max(1f, cfg.SoundRange);
+
+            if (audio == null || Browser.Audio == null)
+            {
+                // Sound goes straight to the speakers: at least stop hearing it from far away.
+                bool muted = dist > range || cfg.Volume <= 0 || Computer.Volume <= 0;
+                if (muted != lastMuted) { Browser.SetMuted(muted); lastMuted = muted; }
+                return;
+            }
+
+            float fade = (float)Math.Max(0, 1 - dist / range);
+            float gain = fade * fade * GameMath.Clamp(cfg.Volume, 0, 1) * Computer.Volume / 100f
+                * GameMath.Clamp(capi.Settings.Int.Get("soundLevel", 100), 0, 100) / 100f;
+            // Into the listener's frame (camera space: x right, y up, -z ahead); only the direction matters.
+            float ex = (float)(view[0] * dx + view[4] * dy + view[8] * dz);
+            float ey = (float)(view[1] * dx + view[5] * dy + view[9] * dz);
+            float ez = (float)(view[2] * dx + view[6] * dy + view[10] * dz);
+            float len = Math.Max(1f, (float)Math.Sqrt(ex * ex + ey * ey + ez * ez));
+            audio.Update(Browser.Audio, ex / len, ey / len, ez / len, gain);
+        }
+
+        private bool lastMuted;
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            Browser.Dispose();
+            audio?.Dispose();
+            Texture?.Dispose();
+            Texture = null;
+        }
+    }
+}

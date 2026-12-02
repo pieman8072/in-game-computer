@@ -1,0 +1,380 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net.Http;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
+using Xilium.CefGlue;
+
+namespace IngameComputer.Browser
+{
+    public enum CefState { NotStarted, Downloading, Extracting, Starting, Ready, Failed, Unsupported }
+
+    /// <summary>
+    /// Owns the one Chromium (CEF) runtime of this process: downloads the matching CEF build from nuget.org on first use,
+    /// unpacks the helper subprocess and starts CEF. CEF can only be started once per process, so this is static and
+    /// survives leaving and re-joining worlds. Has no Vintage Story references (CI tests it outside the game).
+    /// </summary>
+    public static class CefEnvironment
+    {
+        /// <summary>CEF build the bindings (CefGlue, pinned in tools/fetch_cefglue.sh) were generated for.</summary>
+        public const string CefVersion = "120.1.8";
+
+        private static readonly object sync = new object();
+        private static volatile CefState state = CefState.NotStarted;
+        private static Action<string> log = _ => { };
+
+        public static CefState State => state;
+        /// <summary>0..1 while downloading or extracting.</summary>
+        public static volatile float Progress;
+        public static long DownloadBytes, DownloadTotal;
+        public static string Error { get; private set; }
+
+        /// <summary>Folder with libcef, its resources and locales, once ready.</summary>
+        public static string CefDir { get; private set; }
+        public static string ResourcesDir { get; private set; }
+        public static string LocalesDir { get; private set; }
+        public static string HelperPath { get; private set; }
+        public static string DataDir { get; private set; }
+
+        public static string Rid
+        {
+            get
+            {
+                bool x64 = RuntimeInformation.ProcessArchitecture == Architecture.X64;
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return x64 ? "win-x64" : null;
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return x64 ? "linux-x64" : null;
+                return null; // macOS and ARM: not supported yet
+            }
+        }
+
+        /// <summary>The nuget.org package holding the native CEF files for this platform.</summary>
+        public static string PackageId => Rid switch
+        {
+            "win-x64" => "chromiumembeddedframework.runtime.win-x64",
+            "linux-x64" => "cef.redist.linux64",
+            _ => null
+        };
+
+        public static string PackageUrl(string id, string version) =>
+            $"https://api.nuget.org/v3-flatcontainer/{id.ToLowerInvariant()}/{version}/{id.ToLowerInvariant()}.{version}.nupkg";
+
+        public static bool IsWindows => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+        public static string LibCefName => IsWindows ? "libcef.dll" : "libcef.so";
+        public static string HelperFileName => IsWindows ? "IngameComputer.CefHelper.exe" : "IngameComputer.CefHelper";
+
+        /// <summary>
+        /// Start getting CEF ready in the background. Safe to call often: only the first call does anything.
+        /// </summary>
+        /// <param name="dataDir">Our folder for CEF files, the helper and the browser profile.</param>
+        /// <param name="installHelper">Writes the helper subprocess files for <see cref="Rid"/> into the given folder.</param>
+        /// <param name="runOnMainThread">CEF must be initialised on the game's main thread.</param>
+        public static void Begin(string dataDir, Action<string> installHelper, Action<Action> runOnMainThread, Action<string> logger)
+        {
+            lock (sync)
+            {
+                if (state != CefState.NotStarted) return;
+                log = logger ?? (_ => { });
+                DataDir = dataDir;
+                if (Rid == null || PackageId == null)
+                {
+                    Fail(CefState.Unsupported, $"The web browser needs 64-bit Windows or Linux (this is {RuntimeInformation.OSDescription}, {RuntimeInformation.ProcessArchitecture}).");
+                    return;
+                }
+                state = CefState.Downloading;
+            }
+
+            Task.Run(() =>
+            {
+                try
+                {
+                    string cefRoot = Path.Combine(dataDir, "cef-" + CefVersion + "-" + Rid);
+                    EnsureCefFiles(cefRoot);
+                    string helperDir = Path.Combine(dataDir, "helper", HelperStamp());
+                    if (!File.Exists(Path.Combine(helperDir, HelperFileName)))
+                    {
+                        Directory.CreateDirectory(helperDir);
+                        installHelper(helperDir);
+                    }
+                    HelperPath = Path.Combine(helperDir, HelperFileName);
+                    if (!File.Exists(HelperPath)) throw new FileNotFoundException("Browser helper was not unpacked", HelperPath);
+                    if (!IsWindows) TryMakeExecutable(HelperPath);
+
+                    state = CefState.Starting;
+                    runOnMainThread(() =>
+                    {
+                        try { Initialize(); }
+                        catch (Exception e) { Fail(CefState.Failed, "Starting the browser engine failed: " + e.Message); log(e.ToString()); }
+                    });
+                }
+                catch (Exception e)
+                {
+                    Fail(CefState.Failed, "Getting the browser engine failed: " + e.Message);
+                    log(e.ToString());
+                }
+            });
+        }
+
+        private static string HelperStamp()
+        {
+            // New helper folder whenever the mod's assembly changes, so updates never run an old helper.
+            var asm = typeof(CefEnvironment).Assembly;
+            return (asm.GetName().Version?.ToString() ?? "0") + "-" + asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0, 8);
+        }
+
+        private static void Fail(CefState s, string message)
+        {
+            Error = message;
+            state = s;
+            log(message);
+        }
+
+        // ------------------------------------------------------------------ download
+
+        private static void EnsureCefFiles(string cefRoot)
+        {
+            string marker = Path.Combine(cefRoot, ".complete");
+            if (!File.Exists(marker))
+            {
+                if (Directory.Exists(cefRoot)) Directory.Delete(cefRoot, true);
+                string tmp = cefRoot + ".download";
+                Directory.CreateDirectory(Path.GetDirectoryName(cefRoot));
+                string url = PackageUrl(PackageId, CefVersion);
+                log($"Downloading the browser engine (Chromium {CefVersion}) from {url}");
+                Download(url, tmp);
+                state = CefState.Extracting;
+                Progress = 0;
+                ExtractNative(tmp, cefRoot);
+                File.Delete(tmp);
+                File.WriteAllText(marker, CefVersion);
+                log("Browser engine unpacked to " + cefRoot);
+            }
+            Locate(cefRoot);
+        }
+
+        private static void Download(string url, string target)
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("IngameComputer-VintageStoryMod/1.0");
+            using var resp = http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
+            resp.EnsureSuccessStatusCode();
+            DownloadTotal = resp.Content.Headers.ContentLength ?? 0;
+            DownloadBytes = 0;
+            using var src = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
+            using var dst = File.Create(target);
+            var buf = new byte[1 << 16];
+            int n;
+            while ((n = src.Read(buf, 0, buf.Length)) > 0)
+            {
+                dst.Write(buf, 0, n);
+                DownloadBytes += n;
+                if (DownloadTotal > 0) Progress = (float)DownloadBytes / DownloadTotal;
+            }
+        }
+
+        /// <summary>Unpack only the native runtime files (skips NuGet metadata). Folder layout inside is kept.</summary>
+        private static void ExtractNative(string nupkg, string cefRoot)
+        {
+            string tmpDir = cefRoot + ".tmp";
+            if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, true);
+            using (var zip = ZipFile.OpenRead(nupkg))
+            {
+                var entries = zip.Entries.Where(e => e.Length > 0 || !string.IsNullOrEmpty(e.Name)).ToList();
+                int i = 0;
+                foreach (var e in entries)
+                {
+                    i++;
+                    Progress = (float)i / entries.Count;
+                    string name = e.FullName.Replace('\\', '/');
+                    if (name.StartsWith("_rels/") || name.StartsWith("package/") || name.EndsWith(".nuspec") ||
+                        name == "[Content_Types].xml" || name.EndsWith("/")) continue;
+                    string outPath = Path.GetFullPath(Path.Combine(tmpDir, name));
+                    if (!outPath.StartsWith(Path.GetFullPath(tmpDir) + Path.DirectorySeparatorChar)) continue; // zip-slip guard
+                    Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+                    e.ExtractToFile(outPath, true);
+                }
+            }
+            Directory.Move(tmpDir, cefRoot);
+        }
+
+        /// <summary>Find libcef, the .pak resources and the locales folder wherever the package keeps them.</summary>
+        public static void Locate(string cefRoot)
+        {
+            string lib = Directory.EnumerateFiles(cefRoot, LibCefName, SearchOption.AllDirectories).FirstOrDefault()
+                ?? throw new FileNotFoundException($"{LibCefName} not found in {cefRoot}");
+            CefDir = Path.GetDirectoryName(lib);
+            string res = Directory.EnumerateFiles(cefRoot, "resources.pak", SearchOption.AllDirectories).FirstOrDefault();
+            ResourcesDir = res != null ? Path.GetDirectoryName(res) : CefDir;
+            string loc = Directory.EnumerateFiles(cefRoot, "en-US.pak", SearchOption.AllDirectories).FirstOrDefault();
+            LocalesDir = loc != null ? Path.GetDirectoryName(loc) : Path.Combine(ResourcesDir, "locales");
+
+            // Chromium looks for icudtl.dat and the V8 snapshots next to libcef.
+            foreach (string f in new[] { "icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin" })
+            {
+                string at = Path.Combine(CefDir, f);
+                if (File.Exists(at)) continue;
+                string found = Directory.EnumerateFiles(cefRoot, f, SearchOption.AllDirectories).FirstOrDefault();
+                if (found != null) File.Copy(found, at);
+            }
+        }
+
+        private static void TryMakeExecutable(string path)
+        {
+            try
+            {
+                if (!OperatingSystem.IsWindows())
+                    File.SetUnixFileMode(path, File.GetUnixFileMode(path) | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
+            }
+            catch (Exception e) { log("Could not mark the helper executable: " + e.Message); }
+        }
+
+        // ------------------------------------------------------------------ start CEF
+
+        private static bool resolverSet;
+
+        /// <summary>Point CefGlue's "libcef" imports at our downloaded copy. Also used by the helper process.</summary>
+        public static void InstallNativeResolver(string cefDir)
+        {
+            if (resolverSet) return;
+            resolverSet = true;
+            string libPath = Path.Combine(cefDir, IsWindows ? "libcef.dll" : "libcef.so");
+            IntPtr handle = IntPtr.Zero;
+            NativeLibrary.SetDllImportResolver(typeof(CefRuntime).Assembly, (name, asm, searchPath) =>
+            {
+                if (name == "libcef" || name == "libcef.dll" || name == "libcef.so")
+                {
+                    if (handle == IntPtr.Zero) handle = NativeLibrary.Load(libPath);
+                    return handle;
+                }
+                return NativeResolvers.Resolve(name);
+            });
+        }
+
+        /// <summary>True when an earlier session already downloaded and unpacked CEF (so starting it costs no download).</summary>
+        public static bool IsDownloaded(string dataDir) =>
+            Rid != null && File.Exists(Path.Combine(dataDir, "cef-" + CefVersion + "-" + Rid, ".complete"));
+
+        private static void Initialize()
+        {
+            InstallNativeResolver(CefDir);
+            // The helper is a framework-dependent .NET program: let it find the same .NET the game runs on.
+            if (IsWindows && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOTNET_ROOT")))
+            {
+                try
+                {
+                    // ...\dotnet\shared\Microsoft.NETCore.App\10.0.x\  ->  ...\dotnet\
+                    var rt = new DirectoryInfo(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory());
+                    var root = rt.Parent?.Parent?.Parent;
+                    if (root != null && root.GetDirectories("shared").Length > 0)
+                        Environment.SetEnvironmentVariable("DOTNET_ROOT", root.FullName);
+                }
+                catch { }
+            }
+            if (IsWindows) CefRuntime.Load(CefDir); else CefRuntime.Load();
+
+            string profile = Path.Combine(DataDir, "profile");
+            Directory.CreateDirectory(profile);
+            var settings = new CefSettings
+            {
+                WindowlessRenderingEnabled = true,
+                MultiThreadedMessageLoop = true,
+                NoSandbox = true,
+                BrowserSubprocessPath = HelperPath,
+                ResourcesDirPath = ResourcesDir,
+                LocalesDirPath = LocalesDir,
+                RootCachePath = profile,
+                CachePath = Path.Combine(profile, "default"),
+                PersistSessionCookies = true,
+                Locale = "en-US",
+                LogFile = Path.Combine(DataDir, "chromium.log"),
+                LogSeverity = CefLogSeverity.Warning,
+                BackgroundColor = new CefColor(255, 255, 255, 255),
+            };
+            var app = new IgcCefApp(CefDir);
+            string exe = Environment.ProcessPath;
+            CefRuntime.Initialize(new CefMainArgs(new[] { string.IsNullOrEmpty(exe) ? "VintageStory" : exe }), settings, app, IntPtr.Zero);
+            state = CefState.Ready;
+            log($"Browser engine ready (Chromium {CefRuntime.ChromeVersion})");
+        }
+
+        /// <summary>Human readable status for the GUI.</summary>
+        public static string StatusText()
+        {
+            switch (state)
+            {
+                case CefState.Downloading:
+                    return DownloadTotal > 0
+                        ? $"Downloading the browser engine: {Progress * 100:0}% of {DownloadTotal / 1048576} MB (only once)"
+                        : "Downloading the browser engine (only once)...";
+                case CefState.Extracting: return $"Unpacking the browser engine: {Progress * 100:0}%";
+                case CefState.Starting: return "Starting the browser engine...";
+                case CefState.Failed:
+                case CefState.Unsupported: return Error;
+                default: return "";
+            }
+        }
+    }
+
+    /// <summary>Other native libraries our assembly imports (OpenAL), resolved to whatever the game already loaded.</summary>
+    public static class NativeResolvers
+    {
+        public static Func<string, IntPtr> Extra = _ => IntPtr.Zero;
+        public static IntPtr Resolve(string name) => Extra(name);
+    }
+
+    /// <summary>The CefApp for the game (browser) process.</summary>
+    public sealed class IgcCefApp : CefApp
+    {
+        private readonly string cefDir;
+        private readonly Handler handler;
+
+        public IgcCefApp(string cefDir)
+        {
+            this.cefDir = cefDir;
+            handler = new Handler(cefDir);
+        }
+
+        protected override void OnBeforeCommandLineProcessing(string processType, CefCommandLine commandLine)
+        {
+            if (!string.IsNullOrEmpty(processType)) return;
+            CefFlags.Apply(commandLine);
+        }
+
+        protected override CefBrowserProcessHandler GetBrowserProcessHandler() => handler;
+
+        private sealed class Handler : CefBrowserProcessHandler
+        {
+            private readonly string cefDir;
+            public Handler(string cefDir) { this.cefDir = cefDir; }
+
+            protected override void OnBeforeChildProcessLaunch(CefCommandLine commandLine)
+            {
+                // The helper needs to know where libcef is before it can do anything.
+                commandLine.AppendSwitch(CefFlags.CefDirSwitch, cefDir);
+            }
+        }
+    }
+
+    public static class CefFlags
+    {
+        public const string CefDirSwitch = "igc-cef-dir";
+
+        public static void Apply(CefCommandLine cl)
+        {
+            // Software rendering: Chromium must not fight the game over the GPU / GL context.
+            cl.AppendSwitch("disable-gpu");
+            cl.AppendSwitch("disable-gpu-compositing");
+            cl.AppendSwitch("disable-gpu-vsync");
+            // Videos and music start without needing a click first (it's a screen in a game world).
+            cl.AppendSwitch("autoplay-policy", "no-user-gesture-required");
+            // CEF 120 crashes on some YouTube pages without this (chromiumembedded/cef#3643, same fix as CefGlue).
+            cl.AppendSwitch("disable-features", "FirstPartySets");
+            cl.AppendSwitch("disable-extensions");
+            cl.AppendSwitch("no-first-run");
+        }
+    }
+}

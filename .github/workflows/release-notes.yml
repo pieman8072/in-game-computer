@@ -1,0 +1,27 @@
+name: Rewrite release notes from CHANGELOG
+
+# Manual: after fixing changelog wording, rewrite the notes of every existing release from CHANGELOG.md.
+# The Mod DB Uploader then flags the changed notes and offers "Update changelogs".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rewrite notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' | while read -r tag; do
+            if python3 tools/release_notes.py "$tag" > notes.md; then
+              gh release edit "$tag" -R "$GITHUB_REPOSITORY" --notes-file notes.md
+              echo "Updated $tag"
+            else
+              echo "::warning::No CHANGELOG section for $tag; left as is"
+            fi
+          done

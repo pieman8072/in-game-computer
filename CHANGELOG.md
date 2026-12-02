@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
+
+## [1.0.0] - 2026-12-02
+
+### Added
+- **Computer block with a real web browser.** Place it and its screen shows a live web page in the world (Chromium, the engine inside Chrome). Everyone nearby sees the same page.
+- **Use it full size.** Right-click the computer to open its window: address bar (type an address or a search), back, forward, reload and home buttons, and the live page. Click into the page to use your mouse and keyboard on it; Escape closes the window.
+- **Sound from the screen.** Videos and music play from the computer itself: louder as you walk closer, quieter as you walk away, and from the screen's direction. Each computer has its own volume slider.
+- **Sounds app.** The Sounds button lists every sound in the game (and in your other mods). Pick one and press Play to play it from the computer for everyone nearby.
+- **Downloads the browser engine on first use.** The first time you open a computer, the mod downloads Chromium (about 100-150 MB, only once) and shows progress in the window.
+- **Server settings** in `ModConfig/ingamecomputer.json`: home page, search site, blocked websites and how far the Sounds app carries. **Your own settings** in `ModConfig/ingamecomputer-client.json`: turn the browser off, screen range, how many screens run at once, picture size, frame rate and volume.
+- Crafted from 3 glass, 2 copper ingots, a rusty gear and 3 iron plates. Also in the creative menu under its own In-Game Computer tab.

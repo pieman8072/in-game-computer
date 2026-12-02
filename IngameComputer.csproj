@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>IngameComputer</AssemblyName>
+    <RootNamespace>IngameComputer</RootNamespace>
+    <ModId>ingamecomputer</ModId>
+    <!-- Keep in step with modinfo.json "version" and the top CHANGELOG.md section (CI checks all three). -->
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- The Chromium helper programs, built by tools/build_helpers.sh before this project. -->
+    <HelperDir>$(MSBuildProjectDirectory)/obj/helpers/</HelperDir>
+  </PropertyGroup>
+
+  <!-- VINTAGE_STORY = folder containing VintagestoryAPI.dll (env var or -p:VINTAGE_STORY=...). -->
+  <Target Name="CheckVintageStoryPath" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(VINTAGE_STORY)' == '' Or !Exists('$(VINTAGE_STORY)/VintagestoryAPI.dll')"
+           Text="Set VINTAGE_STORY to your Vintage Story install folder (the one containing VintagestoryAPI.dll)." />
+    <Error Condition="!Exists('external/cefglue/.commit')"
+           Text="CefGlue sources missing: run  bash tools/fetch_cefglue.sh  first." />
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <Compile Include="external/cefglue/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(HelperDir)cefhelper-win-x64.zip" LogicalName="ingamecomputer.cefhelper-win-x64.zip" Condition="Exists('$(HelperDir)cefhelper-win-x64.zip')" />
+    <EmbeddedResource Include="$(HelperDir)cefhelper-linux-x64.zip" LogicalName="ingamecomputer.cefhelper-linux-x64.zip" Condition="Exists('$(HelperDir)cefhelper-linux-x64.zip')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="VintagestoryAPI">
+      <HintPath>$(VINTAGE_STORY)/VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Release builds also produce the finished mod zip: bin/Release/<modid>_<version>.zip -->
+  <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Error Condition="!Exists('$(HelperDir)cefhelper-win-x64.zip') Or !Exists('$(HelperDir)cefhelper-linux-x64.zip')"
+           Text="Browser helpers missing: run  bash tools/build_helpers.sh  before a Release build." />
+    <PropertyGroup>
+      <PkgDir>$(MSBuildProjectDirectory)/obj/package/</PkgDir>
+      <ZipPath>$(MSBuildProjectDirectory)/bin/Release/$(ModId)_$(Version).zip</ZipPath>
+    </PropertyGroup>
+    <ItemGroup>
+      <PkgRoot Include="modinfo.json;modicon.png;CHANGELOG.md" />
+      <PkgRoot Include="moddb.json" Condition="Exists('moddb.json')" />
+      <PkgRoot Include="$(TargetPath)" />
+      <PkgRoot Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+      <PkgAssets Include="assets/**/*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PkgDir)" />
+    <Copy SourceFiles="@(PkgRoot)" DestinationFolder="$(PkgDir)" />
+    <Copy SourceFiles="external/cefglue/LICENSE" DestinationFiles="$(PkgDir)LICENSE-CefGlue.txt" />
+    <Copy SourceFiles="@(PkgAssets)" DestinationFiles="@(PkgAssets->'$(PkgDir)assets/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Delete Files="$(ZipPath)" />
+    <ZipDirectory SourceDirectory="$(PkgDir)" DestinationFile="$(ZipPath)" Overwrite="true" />
+    <Message Importance="high" Text="Packaged mod: $(ZipPath)" />
+  </Target>
+
+</Project>

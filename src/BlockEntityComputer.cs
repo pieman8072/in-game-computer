@@ -1,0 +1,179 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using IngameComputer.Browser;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Config;
+using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Server;
+
+namespace IngameComputer
+{
+    /// <summary>
+    /// Saves and syncs what a computer shows: the page address and its loudness. The server decides (every player's
+    /// screen loads the same address); each client runs its own browser for it (see <see cref="ScreenManager"/>).
+    /// </summary>
+    public class BlockEntityComputer : BlockEntity
+    {
+        public const int PacketNavigate = 1001, PacketVolume = 1002, PacketSound = 1003;
+
+        public string Url = "";
+        /// <summary>0..100.</summary>
+        public int Volume = 80;
+
+        private readonly Dictionary<string, long> lastSoundMs = new Dictionary<string, long>();
+
+        public BlockFacing Facing => (Block as BlockComputer)?.Facing ?? BlockFacing.NORTH;
+
+        public override void Initialize(ICoreAPI api)
+        {
+            base.Initialize(api);
+            if (api.Side == EnumAppSide.Client) IngameComputerModSystem.Screens?.Register(this);
+        }
+
+        public override void OnBlockPlaced(ItemStack byItemStack = null)
+        {
+            base.OnBlockPlaced(byItemStack);
+            if (Api?.Side == EnumAppSide.Server && string.IsNullOrEmpty(Url))
+            {
+                Url = UrlRules.Normalize(IngameComputerModSystem.Config.HomePage) ?? "about:blank";
+                MarkDirty(true);
+            }
+        }
+
+        public override void OnBlockRemoved()
+        {
+            base.OnBlockRemoved();
+            if (Api?.Side == EnumAppSide.Client) IngameComputerModSystem.Screens?.Unregister(Pos);
+        }
+
+        public override void OnBlockUnloaded()
+        {
+            base.OnBlockUnloaded();
+            if (Api?.Side == EnumAppSide.Client) IngameComputerModSystem.Screens?.Unregister(Pos);
+        }
+
+        /// <summary>Client: open the browser window for this computer.</summary>
+        public void OpenScreen() => IngameComputerModSystem.Screens?.OpenDialog(this);
+
+        // ------------------------------------------------------------------ saving / syncing
+
+        public override void ToTreeAttributes(ITreeAttribute tree)
+        {
+            base.ToTreeAttributes(tree);
+            tree.SetString("igcUrl", Url ?? "");
+            tree.SetInt("igcVolume", Volume);
+        }
+
+        public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor worldAccessForResolve)
+        {
+            base.FromTreeAttributes(tree, worldAccessForResolve);
+            string oldUrl = Url;
+            Url = tree.GetString("igcUrl", "") ?? "";
+            Volume = GameMath.Clamp(tree.GetInt("igcVolume", 80), 0, 100);
+            if (Api?.Side == EnumAppSide.Client && oldUrl != Url) IngameComputerModSystem.Screens?.OnServerUrl(this);
+        }
+
+        // ------------------------------------------------------------------ server rules (player-free, self-tested)
+
+        /// <summary>
+        /// Server: set the page from address-bar text. Empty text means the home page. Returns false (with a lang key in
+        /// <paramref name="reason"/>) for things a shared screen must not open.
+        /// </summary>
+        public bool TrySetUrl(string text, out string reason)
+        {
+            reason = null;
+            ServerConfig cfg = IngameComputerModSystem.Config;
+            string url = string.IsNullOrWhiteSpace(text)
+                ? UrlRules.Normalize(cfg.HomePage, cfg.SearchUrl)
+                : UrlRules.Normalize(text, cfg.SearchUrl);
+            if (url == null) { reason = "ingamecomputer:error-badurl"; return false; }
+            if (IsBlocked(url, cfg.BlockedHosts)) { reason = "ingamecomputer:error-blocked"; return false; }
+            if (url == Url) return true;
+            Url = url;
+            MarkDirty(true);
+            return true;
+        }
+
+        public static bool IsBlocked(string url, List<string> blockedHosts)
+        {
+            string host = UrlRules.Host(url);
+            if (host.Length == 0 || blockedHosts == null) return false;
+            foreach (string b in blockedHosts)
+            {
+                string h = (b ?? "").Trim().ToLowerInvariant();
+                if (h.Length == 0) continue;
+                if (host == h || host.EndsWith("." + h)) return true;
+            }
+            return false;
+        }
+
+        public void SetVolume(int volume)
+        {
+            int v = GameMath.Clamp(volume, 0, 100);
+            if (v == Volume) return;
+            Volume = v;
+            MarkDirty(true);
+        }
+
+        /// <summary>Only game sound files (sounds/... .ogg that exist) may be played from the Sounds app.</summary>
+        public static bool IsPlayableSound(ICoreAPI api, AssetLocation loc)
+        {
+            if (loc == null || loc.Path == null) return false;
+            if (!loc.Path.StartsWith("sounds/") || !loc.Path.EndsWith(".ogg")) return false;
+            return api.Assets.Exists(loc);
+        }
+
+        /// <summary>Server: play a game sound from this computer for everyone nearby. False if refused.</summary>
+        public bool PlaySound(AssetLocation loc, string byPlayerUid)
+        {
+            if (!IsPlayableSound(Api, loc)) return false;
+            long now = Api.World.ElapsedMilliseconds;
+            string key = byPlayerUid ?? "";
+            if (lastSoundMs.TryGetValue(key, out long last) && now - last < 250) return false;
+            lastSoundMs[key] = now;
+            Api.World.PlaySoundAt(loc, Pos.X + 0.5, Pos.InternalY + 0.5, Pos.Z + 0.5, null, false,
+                IngameComputerModSystem.Config.SoundRange, Volume / 100f);
+            return true;
+        }
+
+        public override void OnReceivedClientPacket(IPlayer fromPlayer, int packetid, byte[] data)
+        {
+            base.OnReceivedClientPacket(fromPlayer, packetid, data);
+            if (packetid != PacketNavigate && packetid != PacketVolume && packetid != PacketSound) return;
+            if (fromPlayer == null || !Api.World.Claims.TryAccess(fromPlayer, Pos, EnumBlockAccessFlags.Use))
+            {
+                MarkDirty(true); // put the player's screen back to what everyone else sees
+                return;
+            }
+            string text = data == null ? "" : Encoding.UTF8.GetString(data);
+            switch (packetid)
+            {
+                case PacketNavigate:
+                    if (text.Length > UrlRules.MaxLength) text = text.Substring(0, UrlRules.MaxLength);
+                    if (!TrySetUrl(text, out string reason))
+                    {
+                        (fromPlayer as IServerPlayer)?.SendIngameError("ingamecomputer-url", Lang.GetL((fromPlayer as IServerPlayer)?.LanguageCode ?? "en", reason));
+                        MarkDirty(true);
+                    }
+                    break;
+                case PacketVolume:
+                    if (int.TryParse(text, out int v)) SetVolume(v);
+                    break;
+                case PacketSound:
+                    if (text.Length < 300) PlaySound(new AssetLocation(text), fromPlayer.PlayerUID);
+                    break;
+            }
+        }
+
+        public override void GetBlockInfo(IPlayer forPlayer, StringBuilder dsc)
+        {
+            base.GetBlockInfo(forPlayer, dsc);
+            string host = UrlRules.Host(Url);
+            if (host.Length > 0) dsc.AppendLine(Lang.Get("ingamecomputer:info-showing", host));
+            dsc.AppendLine(Lang.Get("ingamecomputer:info-volume", Volume));
+        }
+    }
+}

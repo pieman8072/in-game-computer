@@ -1,0 +1,47 @@
+# In-Game Computer
+
+A computer for Vintage Story with a **real web browser** on its screen, in the spirit of the WebDisplays mod for Minecraft.
+
+- **A live screen in the world.** Place a computer and its monitor shows a real website. Everyone near it sees the same page.
+- **Use it full size.** Right-click the computer to open its window: type an address (or anything to search for), use back, forward, reload and home, and click into the page to use it with your mouse and keyboard. Escape closes the window.
+- **Sound comes from the computer.** Videos and music play from the screen's position: walk away and it fades, turn around and it moves to your other ear. Each computer has its own volume.
+- **Sounds app.** Press **Sounds** to search every sound in the game (and your other mods) and play it from the computer for everyone nearby.
+
+## Getting a computer
+Craft it from 3 glass (top row), copper ingot, rusty gear, copper ingot (middle row) and 3 iron plates (bottom row), or take it from the creative menu (In-Game Computer tab). It turns to face you when you place it.
+
+## The first time
+The browser is Chromium, the engine inside Google Chrome. It is too big to ship inside the mod, so **the first time you open a computer the mod downloads it** (about 100-150 MB, from nuget.org, only once) and shows progress in the window. After that, screens start on their own when you walk up to them.
+
+Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runtime Vintage Story 1.22 already needs.
+
+## Good to know
+- Each player's game runs its own copy of the page: everyone sees the same address, but not the same scroll position or video time. The page follows whoever uses the computer.
+- Logins and cookies are kept on your own computer (`VintagestoryData/ingamecomputer/profile`).
+- Chromium here has the free codecs only: YouTube and most sites work; a few sites that need H.264 video (e.g. Twitch) may not play.
+- Screens more than 24 blocks away switch off, and at most 4 run at once (nearest first). Both can be changed.
+
+## Settings
+**Server** (`ModConfig/ingamecomputer.json`):
+- `HomePage`: what new computers and the Home button open (default DuckDuckGo).
+- `SearchUrl`: where address-bar text that isn't an address is searched.
+- `BlockedHosts`: websites no computer may open, e.g. `["example.com"]` (also blocks `www.example.com`).
+- `SoundRange`: how far the Sounds app carries (blocks).
+
+**Your game** (`ModConfig/ingamecomputer-client.json`):
+- `EnableBrowser`: `false` turns the browser off completely (screens stay dark, nothing is downloaded).
+- `ScreenRange`, `MaxActiveScreens`: how far away and how many screens run a browser at once.
+- `ScreenWidth`, `ScreenHeight`, `FrameRate`: picture size and smoothness (default 1280 x 720 at 30 fps).
+- `InWorldSound`: `true` plays page sound from the screen in the world; `false` plays it through your speakers (muted when you're far away).
+- `SoundRange`, `Volume`: how far page sound carries and how loud it is overall.
+
+## Installing
+Drop the zip, still zipped, into the `Mods` folder on the server and on every player's game.
+
+## If something goes wrong
+Keep the **Vintage Doctor** mod installed while testing. Press **Ctrl+Shift+D** or run `/doctor mod ingamecomputer`, then **Copy this for a report**. The browser engine writes its own log to `VintagestoryData/ingamecomputer/chromium.log`.
+
+## Credits
+- Browser engine: [Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef) (BSD licence), downloaded at first use.
+- .NET bindings: [CefGlue](https://github.com/OutSystems/CefGlue) by Xilium and OutSystems (MIT licence, see `LICENSE-CefGlue.txt` in the mod zip).
+- Inspired by WebDisplays for Minecraft (ideas only; no code or art from it).

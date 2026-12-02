@@ -1,0 +1,15 @@
+{
+  "type": "code",
+  "modid": "ingamecomputer",
+  "name": "In-Game Computer",
+  "description": "A computer block with a real web browser on its screen. Watch videos, browse sites and play sounds in the world.",
+  "version": "1.0.0",
+  "authors": [
+    "pieman8072"
+  ],
+  "side": "Universal",
+  "website": "https://github.com/pieman8072/in-game-computer",
+  "dependencies": {
+    "game": "1.22.0"
+  }
+}

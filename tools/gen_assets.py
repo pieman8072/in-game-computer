@@ -1,0 +1,193 @@
+"""Generate the mod's assets: blocktype, shape, textures, lang, recipe and modicon.png.
+
+Usage: python3 tools/gen_assets.py <repo_root>
+Edit this file, not the generated JSON/PNG. The screen geometry here must match ScreenGeometry in src/ScreenManager.cs.
+"""
+import json, os, random, sys
+
+from PIL import Image, ImageDraw
+
+root = sys.argv[1] if len(sys.argv) > 1 else "."
+M = "ingamecomputer"
+A = os.path.join(root, "assets", M)
+
+
+def write(rel, data):
+    p = os.path.join(A, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+# ---------------------------------------------------------------- shape (screen faces north)
+# Screen picture (drawn by ScreenManager): 14 x 7.875 wide, centred at y = 8.4375, just in front of z = 6.9.
+def face(tex, w, h, rot=0):
+    f = {"texture": "#" + tex, "uv": [0, 0, min(16, round(w, 3)), min(16, round(h, 3))]}
+    if rot:
+        f["rotation"] = rot
+    return f
+
+
+def box(name, frm, to, tex, overrides=None):
+    dx, dy, dz = (to[i] - frm[i] for i in range(3))
+    faces = {
+        "north": face(tex, dx, dy), "south": face(tex, dx, dy),
+        "east": face(tex, dz, dy), "west": face(tex, dz, dy),
+        "up": face(tex, dx, dz), "down": face(tex, dx, dz),
+    }
+    for k, v in (overrides or {}).items():
+        faces[k] = v
+    return {"name": name, "from": frm, "to": to, "faces": faces}
+
+
+shape = {
+    "editor": {"allAngles": False, "entityTextureMode": False},
+    "textureWidth": 16, "textureHeight": 16,
+    "textures": {
+        "case": f"{M}:block/case",
+        "screen": f"{M}:block/screen",
+        "keys": f"{M}:block/keys",
+        "stand": f"{M}:block/stand",
+        "led": f"{M}:block/led",
+    },
+    "elements": [
+        box("StandBase", [5, 0, 8.5], [11, 0.6, 12.5], "stand"),
+        box("StandNeck", [7.25, 0.6, 9.5], [8.75, 4.5, 10.5], "stand"),
+        box("Bezel", [0.5, 4, 7], [15.5, 12.875, 8.5], "case"),
+        box("Back", [2.5, 5, 8.5], [13.5, 12, 10], "case"),
+        box("Screen", [1, 4.5, 6.9], [15, 12.375, 7], "case", {"north": face("screen", 14, 7.875)}),
+        box("Led", [14, 4.1, 6.95], [14.6, 4.35, 7], "led"),
+        box("Keyboard", [2.5, 0, 2], [13.5, 0.6, 5.5], "case", {"up": face("keys", 11, 3.5)}),
+    ],
+}
+write("shapes/block/computer.json", shape)
+
+# ---------------------------------------------------------------- blocktype
+sides = ["north", "east", "south", "west"]
+rot = {"north": 0, "east": 270, "south": 180, "west": 90}  # vanilla convention for north-facing models
+write("blocktypes/computer.json", {
+    "code": "computer",
+    "class": f"{M}.Computer",
+    "entityClass": f"{M}.Computer",
+    "variantgroups": [{"code": "side", "states": sides}],
+    "creativeinventory": {"general": ["computer-north"], "decorative": ["computer-north"], M: ["computer-north"]},
+    "shapeByType": {f"*-{s}": {"base": f"{M}:block/computer", "rotateY": rot[s]} for s in sides},
+    "drawtype": "json",
+    "blockmaterial": "Metal",
+    "resistance": 1.5,
+    "lightAbsorption": 0,
+    "sidesolid": {"all": False},
+    "sideopaque": {"all": False},
+    "emitsideao": {"all": False},
+    "collisionSelectionBox": {"x1": 0, "y1": 0, "z1": 0, "x2": 1, "y2": 0.8125, "z2": 1},
+    "maxStackSize": 4,
+    "guiTransform": {"rotation": {"x": -20, "y": 35, "z": 0}, "origin": {"x": 0.5, "y": 0.4, "z": 0.5}, "scale": 1.25},
+    "groundTransform": {"origin": {"x": 0.5, "y": 0, "z": 0.5}, "scale": 2.2},
+    "tpHandTransform": {"translation": {"x": -0.9, "y": -0.3, "z": -0.6}, "rotation": {"x": 0, "y": -30, "z": -70}, "scale": 0.6},
+})
+
+# ---------------------------------------------------------------- recipe
+write("recipes/grid/computer.json", [{
+    "ingredientPattern": "GGG,CRC,PPP",
+    "ingredients": {
+        "G": {"type": "block", "code": "game:glass-plain"},
+        "C": {"type": "item", "code": "game:ingot-copper"},
+        "R": {"type": "item", "code": "game:gear-rusty"},
+        "P": {"type": "item", "code": "game:metalplate-iron"},
+    },
+    "width": 3, "height": 3,
+    "output": {"type": "block", "code": f"{M}:computer-north", "quantity": 1},
+}])
+
+# ---------------------------------------------------------------- lang
+write("lang/en.json", {
+    "block-computer-*": "Computer",
+    "blockdesc-computer-*": "A screen with a real web browser. Right-click to use it: everyone nearby sees the page and hears its sound coming from the screen.",
+    "tabname-ingamecomputer": "In-Game Computer",
+    "blockhelp-use": "Use computer",
+    "gui-title": "Computer",
+    "gui-home": "Home",
+    "gui-go": "Go",
+    "gui-sounds": "Sounds",
+    "gui-urlhint": "Type an address or search",
+    "status-disabled": "The web browser is turned off (EnableBrowser in ModConfig/ingamecomputer-client.json)",
+    "status-starting": "Starting the screen...",
+    "status-loading": "Loading...",
+    "sounds-title": "Sounds",
+    "sounds-play": "Play",
+    "sounds-search": "Search sounds",
+    "sounds-none": "No sounds match",
+    "sounds-count": "{0} shown of {1} sounds",
+    "error-badurl": "That address can't be opened on a computer",
+    "error-blocked": "This server doesn't allow that website",
+    "info-showing": "Showing: {0}",
+    "info-volume": "Volume: {0}%",
+})
+
+# ---------------------------------------------------------------- textures
+rng = random.Random(8072)
+
+
+def noisy(path, base, amount, size=32, draw=None):
+    img = Image.new("RGBA", (size, size))
+    px = img.load()
+    for y in range(size):
+        for x in range(size):
+            n = rng.randint(-amount, amount)
+            px[x, y] = tuple(max(0, min(255, c + n)) for c in base) + (255,)
+    if draw:
+        draw(img)
+    p = os.path.join(A, "textures", path)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    img.save(p)
+
+
+noisy("block/case.png", (52, 55, 60), 4)
+noisy("block/stand.png", (120, 124, 130), 6)
+
+
+def screen(img):
+    d = ImageDraw.Draw(img)
+    for y in range(32):
+        for x in range(32):
+            r, g, b, a = img.getpixel((x, y))
+            glare = max(0, 18 - abs((x - y) - 6) * 3)
+            img.putpixel((x, y), (min(255, r + glare), min(255, g + glare), min(255, b + glare), 255))
+
+
+noisy("block/screen.png", (14, 18, 26), 2, draw=screen)
+
+
+def keys(img):
+    d = ImageDraw.Draw(img)
+    for row in range(4):
+        for col in range(10):
+            x0, y0 = 1 + col * 3, 2 + row * 7
+            d.rectangle([x0, y0, x0 + 1, y0 + 4], fill=(196, 200, 206, 255))
+    d.rectangle([7, 23, 24, 28], fill=(196, 200, 206, 255))
+
+
+noisy("block/keys.png", (40, 42, 46), 3, draw=keys)
+noisy("block/led.png", (60, 220, 90), 10)
+
+# ---------------------------------------------------------------- mod icon
+icon = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+d = ImageDraw.Draw(icon)
+d.rounded_rectangle([6, 14, 122, 90], radius=8, fill=(48, 52, 58, 255))
+d.rectangle([14, 21, 114, 82], fill=(24, 70, 140, 255))
+# a little web page: header bar, title, text lines and a play button
+d.rectangle([14, 21, 114, 31], fill=(235, 238, 242, 255))
+d.ellipse([18, 23, 24, 29], fill=(220, 80, 70, 255))
+d.rounded_rectangle([28, 24, 108, 28], radius=2, fill=(190, 196, 205, 255))
+for i, w in enumerate([70, 55, 64]):
+    d.rectangle([22, 40 + i * 9, 22 + w, 44 + i * 9], fill=(170, 200, 240, 255))
+d.ellipse([82, 52, 106, 76], fill=(240, 240, 240, 255))
+d.polygon([(90, 57), (90, 71), (101, 64)], fill=(220, 60, 60, 255))
+d.rectangle([56, 90, 72, 104], fill=(110, 114, 120, 255))
+d.rounded_rectangle([38, 104, 90, 112], radius=3, fill=(110, 114, 120, 255))
+# sound waves
+for r in (10, 18):
+    d.arc([112 - r, 40 - r, 112 + r, 40 + r], -40, 40, fill=(250, 210, 80, 255), width=3)
+icon.save(os.path.join(root, "modicon.png"))
+print("assets generated")

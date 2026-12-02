@@ -1,0 +1,424 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using Xilium.CefGlue;
+
+namespace IngameComputer.Browser
+{
+    /// <summary>
+    /// One off-screen Chromium browser. Paints into a BGRA pixel buffer the game uploads as a texture, and hands its
+    /// sound to the game as 16-bit PCM instead of playing it through the speakers. Every CEF callback arrives on a
+    /// CEF thread; everything the game reads is copied under a lock. No Vintage Story references.
+    /// </summary>
+    public sealed class WebBrowser : IDisposable
+    {
+        public readonly int Width, Height;
+
+        private readonly object frameLock = new object();
+        private int[] view;          // latest view paint
+        private int[] popup;         // <select> dropdowns etc.
+        private CefRectangle popupRect;
+        private bool popupShown;
+        private bool frameDirty;
+        private long frameCount;
+
+        private CefBrowser browser;
+        private readonly Client client;
+        private string pendingUrl;
+        private bool disposed;
+
+        public volatile string Address = "";
+        public volatile string Title = "";
+        public volatile bool IsLoading;
+        public volatile bool CanGoBack, CanGoForward;
+        public volatile string LastError;
+
+        /// <summary>Main-frame address changed (link clicked, redirect...). Called on a CEF thread.</summary>
+        public event Action<string> AddressChanged;
+
+        /// <summary>Sound coming out of the page, or null when sound capture is off.</summary>
+        public readonly AudioCapture Audio;
+
+        public long FramesPainted => System.Threading.Interlocked.Read(ref frameCount);
+        public bool IsCreated => browser != null;
+
+        public WebBrowser(string url, int width, int height, int frameRate, bool captureAudio)
+        {
+            if (CefEnvironment.State != CefState.Ready) throw new InvalidOperationException("CEF is not ready");
+            Width = width;
+            Height = height;
+            view = new int[width * height];
+            Audio = captureAudio ? new AudioCapture() : null;
+            client = new Client(this);
+
+            var info = CefWindowInfo.Create();
+            info.SetAsWindowless(IntPtr.Zero, false);
+            var bs = new CefBrowserSettings
+            {
+                WindowlessFrameRate = Math.Clamp(frameRate, 1, 60),
+                BackgroundColor = new CefColor(255, 255, 255, 255),
+            };
+            pendingUrl = null;
+            CefBrowserHost.CreateBrowser(info, client, bs, string.IsNullOrWhiteSpace(url) ? "about:blank" : url);
+        }
+
+        // ------------------------------------------------------------------ frames
+
+        /// <summary>Copy the newest frame into <paramref name="target"/> (Width*Height BGRA ints). False if nothing new.</summary>
+        public bool TakeFrame(int[] target)
+        {
+            lock (frameLock)
+            {
+                if (!frameDirty) return false;
+                frameDirty = false;
+                Array.Copy(view, target, view.Length);
+                if (popupShown && popup != null)
+                {
+                    var r = popupRect;
+                    for (int y = 0; y < r.Height; y++)
+                    {
+                        int ty = r.Y + y;
+                        if (ty < 0 || ty >= Height) continue;
+                        int x0 = Math.Max(0, -r.X), x1 = Math.Min(r.Width, Width - r.X);
+                        if (x1 > x0) Array.Copy(popup, y * r.Width + x0, target, ty * Width + r.X + x0, x1 - x0);
+                    }
+                }
+                return true;
+            }
+        }
+
+        private void OnPaint(CefPaintElementType type, IntPtr buffer, int w, int h)
+        {
+            lock (frameLock)
+            {
+                if (type == CefPaintElementType.View)
+                {
+                    if (w != Width || h != Height) return;
+                    Marshal.Copy(buffer, view, 0, w * h);
+                }
+                else
+                {
+                    if (popup == null || popup.Length != w * h) popup = new int[w * h];
+                    Marshal.Copy(buffer, popup, 0, w * h);
+                }
+                frameDirty = true;
+            }
+            System.Threading.Interlocked.Increment(ref frameCount);
+        }
+
+        // ------------------------------------------------------------------ navigation
+
+        public void LoadUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return;
+            if (browser == null) { pendingUrl = url; return; }
+            browser.GetMainFrame()?.LoadUrl(url);
+        }
+
+        public void GoBack() => browser?.GoBack();
+        public void GoForward() => browser?.GoForward();
+        public void Reload() => browser?.Reload();
+        public void Stop() => browser?.StopLoad();
+
+        public void SetMuted(bool muted) => browser?.GetHost().SetAudioMuted(muted);
+
+        /// <summary>Tell Chromium nobody is looking (it then stops painting and throttles timers).</summary>
+        public void SetHidden(bool hidden) => browser?.GetHost().WasHidden(hidden);
+
+        public void ExecuteJavaScript(string code) => browser?.GetMainFrame()?.ExecuteJavaScript(code, "about:blank", 0);
+
+        // ------------------------------------------------------------------ input (coordinates in browser pixels)
+
+        public void MouseMove(int x, int y, CefEventFlags mods) =>
+            browser?.GetHost().SendMouseMoveEvent(new CefMouseEvent(x, y, mods), false);
+
+        public void MouseLeave() =>
+            browser?.GetHost().SendMouseMoveEvent(new CefMouseEvent(0, 0, CefEventFlags.None), true);
+
+        public void MouseButton(int x, int y, CefMouseButtonType button, bool up, int clickCount, CefEventFlags mods) =>
+            browser?.GetHost().SendMouseClickEvent(new CefMouseEvent(x, y, mods), button, up, clickCount);
+
+        public void MouseWheel(int x, int y, int dx, int dy, CefEventFlags mods) =>
+            browser?.GetHost().SendMouseWheelEvent(new CefMouseEvent(x, y, mods), dx, dy);
+
+        public void Focus(bool focus) => browser?.GetHost().SetFocus(focus);
+
+        public void SendKey(CefKeyEvent e) => browser?.GetHost().SendKeyEvent(e);
+
+        // ------------------------------------------------------------------ lifetime
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            AddressChanged = null;
+            var b = browser;
+            browser = null;
+            try { b?.GetHost().CloseBrowser(true); } catch { }
+            Audio?.Clear();
+        }
+
+        private void OnCreated(CefBrowser b)
+        {
+            if (disposed) { b.GetHost().CloseBrowser(true); return; }
+            browser = b;
+            if (pendingUrl != null) { b.GetMainFrame()?.LoadUrl(pendingUrl); pendingUrl = null; }
+        }
+
+        // ------------------------------------------------------------------ CEF handlers
+
+        private sealed class Client : CefClient
+        {
+            private readonly WebBrowser owner;
+            private readonly RenderHandler render;
+            private readonly LifeSpan life;
+            private readonly Display display;
+            private readonly Load load;
+            private readonly Dialogs dialogs;
+            private readonly Menu menu;
+            private readonly AudioHandler audio;
+
+            public Client(WebBrowser owner)
+            {
+                this.owner = owner;
+                render = new RenderHandler(owner);
+                life = new LifeSpan(owner);
+                display = new Display(owner);
+                load = new Load(owner);
+                dialogs = new Dialogs();
+                menu = new Menu();
+                audio = owner.Audio != null ? new AudioHandler(owner.Audio) : null;
+            }
+
+            protected override CefRenderHandler GetRenderHandler() => render;
+            protected override CefLifeSpanHandler GetLifeSpanHandler() => life;
+            protected override CefDisplayHandler GetDisplayHandler() => display;
+            protected override CefLoadHandler GetLoadHandler() => load;
+            protected override CefJSDialogHandler GetJSDialogHandler() => dialogs;
+            protected override CefContextMenuHandler GetContextMenuHandler() => menu;
+            protected override CefAudioHandler GetAudioHandler() => audio;
+        }
+
+        private sealed class RenderHandler : CefRenderHandler
+        {
+            private readonly WebBrowser o;
+            public RenderHandler(WebBrowser o) { this.o = o; }
+
+            protected override CefAccessibilityHandler GetAccessibilityHandler() => null;
+
+            protected override void GetViewRect(CefBrowser browser, out CefRectangle rect) => rect = new CefRectangle(0, 0, o.Width, o.Height);
+
+            protected override bool GetScreenInfo(CefBrowser browser, CefScreenInfo screenInfo)
+            {
+                screenInfo.DeviceScaleFactor = 1f;
+                screenInfo.Rectangle = new CefRectangle(0, 0, o.Width, o.Height);
+                screenInfo.AvailableRectangle = screenInfo.Rectangle;
+                return true;
+            }
+
+            protected override void OnPopupSize(CefBrowser browser, CefRectangle rect)
+            {
+                lock (o.frameLock) o.popupRect = rect;
+            }
+
+            protected override void OnPopupShow(CefBrowser browser, bool show)
+            {
+                lock (o.frameLock)
+                {
+                    o.popupShown = show;
+                    if (!show) { o.popup = null; o.frameDirty = true; }
+                }
+            }
+
+            protected override void OnPaint(CefBrowser browser, CefPaintElementType type, CefRectangle[] dirtyRects, IntPtr buffer, int width, int height)
+                => o.OnPaint(type, buffer, width, height);
+
+            protected override void OnAcceleratedPaint(CefBrowser browser, CefPaintElementType type, CefRectangle[] dirtyRects, IntPtr sharedHandle) { }
+            protected override void OnScrollOffsetChanged(CefBrowser browser, double x, double y) { }
+            protected override void OnImeCompositionRangeChanged(CefBrowser browser, CefRange selectedRange, CefRectangle[] characterBounds) { }
+        }
+
+        private sealed class LifeSpan : CefLifeSpanHandler
+        {
+            private readonly WebBrowser o;
+            public LifeSpan(WebBrowser o) { this.o = o; }
+
+            protected override void OnAfterCreated(CefBrowser browser) => o.OnCreated(browser);
+
+            /// <summary>No extra windows: links that would open a new window/tab open in this screen instead.</summary>
+            protected override bool OnBeforePopup(CefBrowser browser, CefFrame frame, string targetUrl, string targetFrameName,
+                CefWindowOpenDisposition targetDisposition, bool userGesture, CefPopupFeatures popupFeatures, CefWindowInfo windowInfo,
+                ref CefClient client, CefBrowserSettings settings, ref CefDictionaryValue extraInfo, ref bool noJavascriptAccess)
+            {
+                if (!string.IsNullOrEmpty(targetUrl)) browser.GetMainFrame()?.LoadUrl(targetUrl);
+                return true;
+            }
+        }
+
+        private sealed class Display : CefDisplayHandler
+        {
+            private readonly WebBrowser o;
+            public Display(WebBrowser o) { this.o = o; }
+
+            protected override void OnAddressChange(CefBrowser browser, CefFrame frame, string url)
+            {
+                if (!frame.IsMain) return;
+                o.Address = url ?? "";
+                try { o.AddressChanged?.Invoke(o.Address); } catch { }
+            }
+
+            protected override void OnTitleChange(CefBrowser browser, string title) => o.Title = title ?? "";
+        }
+
+        private sealed class Load : CefLoadHandler
+        {
+            private readonly WebBrowser o;
+            public Load(WebBrowser o) { this.o = o; }
+
+            protected override void OnLoadingStateChange(CefBrowser browser, bool isLoading, bool canGoBack, bool canGoForward)
+            {
+                o.IsLoading = isLoading;
+                o.CanGoBack = canGoBack;
+                o.CanGoForward = canGoForward;
+            }
+
+            protected override void OnLoadError(CefBrowser browser, CefFrame frame, CefErrorCode errorCode, string errorText, string failedUrl)
+            {
+                if (!frame.IsMain || errorCode == CefErrorCode.Aborted) return;
+                o.LastError = $"{errorText} ({errorCode})";
+                string safe = System.Net.WebUtility.HtmlEncode(failedUrl ?? "");
+                string err = System.Net.WebUtility.HtmlEncode(errorText ?? errorCode.ToString());
+                frame.LoadUrl("data:text/html;charset=utf-8," + Uri.EscapeDataString(
+                    "<html><body style='font-family:sans-serif;background:#1d2733;color:#e8eef5;padding:40px'>" +
+                    "<h2>This page could not be opened</h2><p>" + safe + "</p><p style='color:#9fb3c8'>" + err + "</p></body></html>"));
+            }
+        }
+
+        /// <summary>alert/confirm/prompt have no window to show in: answer them silently.</summary>
+        private sealed class Dialogs : CefJSDialogHandler
+        {
+            protected override bool OnJSDialog(CefBrowser browser, string originUrl, CefJSDialogType dialogType, string message_text,
+                string default_prompt_text, CefJSDialogCallback callback, out bool suppress_message)
+            {
+                suppress_message = true;
+                return false;
+            }
+
+            protected override bool OnBeforeUnloadDialog(CefBrowser browser, string messageText, bool isReload, CefJSDialogCallback callback)
+            {
+                callback.Continue(true, "");
+                return true;
+            }
+
+            protected override void OnResetDialogState(CefBrowser browser) { }
+            protected override void OnDialogClosed(CefBrowser browser) { }
+        }
+
+        /// <summary>Right-click menus would need a native window: turn them off.</summary>
+        private sealed class Menu : CefContextMenuHandler
+        {
+            protected override void OnBeforeContextMenu(CefBrowser browser, CefFrame frame, CefContextMenuParams state, CefMenuModel model) => model.Clear();
+        }
+
+        private sealed class AudioHandler : CefAudioHandler
+        {
+            private readonly AudioCapture cap;
+            public AudioHandler(AudioCapture cap) { this.cap = cap; }
+
+            protected override bool GetAudioParameters(CefBrowser browser, CefAudioParameters parameters)
+            {
+                parameters.ChannelLayout = CefChannelLayout.Stereo;
+                parameters.SampleRate = 48000;
+                return true;
+            }
+
+            protected override void OnAudioStreamStarted(CefBrowser browser, in CefAudioParameters parameters, int channels)
+                => cap.Start(parameters.SampleRate, channels);
+
+            protected override void OnAudioStreamPacket(CefBrowser browser, IntPtr data, int frames, long pts)
+                => cap.Packet(data, frames);
+
+            protected override void OnAudioStreamStopped(CefBrowser browser) => cap.Stop();
+
+            protected override void OnAudioStreamError(CefBrowser browser, string message) => cap.Stop();
+        }
+    }
+
+    /// <summary>
+    /// PCM from the page, converted to interleaved 16-bit stereo chunks. Written on CEF's audio thread,
+    /// read on the game's main thread.
+    /// </summary>
+    public sealed class AudioCapture
+    {
+        private readonly object sync = new object();
+        private readonly Queue<short[]> chunks = new Queue<short[]>();
+        private int channels = 2;
+        private int queuedFrames;
+
+        public volatile int SampleRate = 48000;
+        public volatile bool Streaming;
+        public long TotalFrames;
+
+        /// <summary>Above this many queued frames (about 1 s) old audio is dropped so sound never lags far behind.</summary>
+        public int MaxQueuedFrames => SampleRate;
+
+        public void Start(int sampleRate, int ch)
+        {
+            lock (sync)
+            {
+                SampleRate = sampleRate > 0 ? sampleRate : 48000;
+                channels = Math.Max(1, ch);
+                Streaming = true;
+            }
+        }
+
+        public void Stop() { Streaming = false; }
+
+        public unsafe void Packet(IntPtr data, int frames)
+        {
+            if (frames <= 0 || data == IntPtr.Zero) return;
+            float** planes = (float**)data;
+            int ch;
+            lock (sync) ch = channels;
+            var pcm = new short[frames * 2];
+            float* left = planes[0];
+            float* right = ch > 1 ? planes[1] : planes[0];
+            for (int i = 0; i < frames; i++)
+            {
+                pcm[i * 2] = ToShort(left[i]);
+                pcm[i * 2 + 1] = ToShort(right[i]);
+            }
+            lock (sync)
+            {
+                chunks.Enqueue(pcm);
+                queuedFrames += frames;
+                while (queuedFrames > MaxQueuedFrames && chunks.Count > 1)
+                    queuedFrames -= chunks.Dequeue().Length / 2;
+            }
+            System.Threading.Interlocked.Add(ref TotalFrames, frames);
+        }
+
+        private static short ToShort(float f)
+        {
+            if (f > 1f) f = 1f; else if (f < -1f) f = -1f;
+            return (short)(f * 32767f);
+        }
+
+        /// <summary>Next stereo chunk or null.</summary>
+        public short[] Take()
+        {
+            lock (sync)
+            {
+                if (chunks.Count == 0) return null;
+                var c = chunks.Dequeue();
+                queuedFrames -= c.Length / 2;
+                return c;
+            }
+        }
+
+        public void Clear()
+        {
+            lock (sync) { chunks.Clear(); queuedFrames = 0; }
+        }
+    }
+}

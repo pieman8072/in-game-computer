@@ -1,0 +1,14 @@
+bin/
+obj/
+dist/
+vs/
+vsdata/
+cefdata/
+ci-results/
+external/
+helper/bin/
+helper/obj/
+harness/bin/
+harness/obj/
+*.user
+.vs/

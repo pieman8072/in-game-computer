@@ -1,0 +1,23 @@
+{
+  "block-computer-*": "Computer",
+  "blockdesc-computer-*": "A screen with a real web browser. Right-click to use it: everyone nearby sees the page and hears its sound coming from the screen.",
+  "tabname-ingamecomputer": "In-Game Computer",
+  "blockhelp-use": "Use computer",
+  "gui-title": "Computer",
+  "gui-home": "Home",
+  "gui-go": "Go",
+  "gui-sounds": "Sounds",
+  "gui-urlhint": "Type an address or search",
+  "status-disabled": "The web browser is turned off (EnableBrowser in ModConfig/ingamecomputer-client.json)",
+  "status-starting": "Starting the screen...",
+  "status-loading": "Loading...",
+  "sounds-title": "Sounds",
+  "sounds-play": "Play",
+  "sounds-search": "Search sounds",
+  "sounds-none": "No sounds match",
+  "sounds-count": "{0} shown of {1} sounds",
+  "error-badurl": "That address can't be opened on a computer",
+  "error-blocked": "This server doesn't allow that website",
+  "info-showing": "Showing: {0}",
+  "info-volume": "Volume: {0}%"
+}

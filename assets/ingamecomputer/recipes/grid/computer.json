@@ -1,0 +1,30 @@
+[
+  {
+    "ingredientPattern": "GGG,CRC,PPP",
+    "ingredients": {
+      "G": {
+        "type": "block",
+        "code": "game:glass-plain"
+      },
+      "C": {
+        "type": "item",
+        "code": "game:ingot-copper"
+      },
+      "R": {
+        "type": "item",
+        "code": "game:gear-rusty"
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-iron"
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "block",
+      "code": "ingamecomputer:computer-north",
+      "quantity": 1
+    }
+  }
+]

@@ -1,0 +1,52 @@
+# In-Game Computer: notes for Claude sessions
+
+Follows the project's `claude/mod-workflow.md`. Mod id `ingamecomputer`, repo `pieman8072/in-game-computer` (private).
+A computer block whose screen runs a real Chromium browser (like WebDisplays + MCEF for Minecraft).
+
+## Layout
+- `src/Browser/` (**no Vintage Story references**, also compiled into the CI browser test):
+  - `CefEnvironment.cs`: the one CEF runtime per process. `Begin()` downloads the CEF native package from nuget.org
+    (`chromiumembeddedframework.runtime.win-x64` / `cef.redist.linux64`, version `CefVersion` = 120.1.8) into
+    `VintagestoryData/ingamecomputer/cef-<ver>-<rid>/`, unpacks the helper, then initialises CEF **on the game's main
+    thread** (via `EnqueueMainThreadTask`). CEF can't be started twice in a process: it is never shut down on world
+    leave. `MultiThreadedMessageLoop = true` on both platforms (no pumping). Flags in `CefFlags`: no GPU (software
+    compositing so Chromium never touches the game's GL context), autoplay without a gesture, CefGlue's YouTube fix.
+    `libcef` is resolved with `NativeLibrary.SetDllImportResolver` on our assembly (CefGlue is compiled into our DLL),
+    which also routes our OpenAL imports (`NativeResolvers.Extra`). Only one resolver per assembly is allowed.
+  - `WebBrowser.cs`: one off-screen browser. `OnPaint` copies BGRA into `int[]` (popups composited on top);
+    `TakeFrame` hands it to the game. Popups/new windows open in the same browser; JS dialogs and context menus are
+    suppressed; load errors show a data: error page. `AudioCapture` turns CEF's planar float PCM into 16-bit stereo
+    chunks (max ~1 s queued). Setting a `CefAudioHandler` makes CEF stop playing to the speakers itself.
+  - `KeyMap.cs`: GlKeys numbers → Windows VK codes (CEF wants VK on all platforms); Enter also sends Char '\r'.
+    `UrlRules.Normalize`: address-bar text → URL (adds https://, search otherwise, refuses file:/javascript:/data:/chrome:).
+- `helper/`: the CEF subprocess (`IngameComputer.CefHelper`), framework-dependent net10.0, built for win-x64 and
+  linux-x64 by `tools/build_helpers.sh`, zipped and **embedded in the mod DLL** (`ingamecomputer.cefhelper-<rid>.zip`),
+  unpacked to `VintagestoryData/ingamecomputer/helper/<asm version>-<mvid>/`. The game passes `--igc-cef-dir` to every
+  child via `OnBeforeChildProcessLaunch`. Windows: `DOTNET_ROOT` is set from the game's runtime dir so the helper
+  finds .NET (VS 1.22 is framework-dependent on .NET 10 too).
+- `external/cefglue/` (git-ignored): CefGlue sources (MIT) at a pinned commit, fetched by `tools/fetch_cefglue.sh`,
+  each file prefixed with `#pragma warning disable`. Run it before any local build.
+- VS side: `BlockComputer` (variant `side` = way the screen faces, placed facing the player, `FacingTowards`),
+  `BlockEntityComputer` (server owns `Url` + `Volume`, BE packets 1001 navigate / 1002 volume / 1003 play sound,
+  claims checked, `TrySetUrl` applies `UrlRules` + `BlockedHosts`), `ScreenManager` (client: sessions for the nearest
+  `MaxActiveScreens` computers within `ScreenRange`; the window's computer always; one Opaque renderer draws each
+  texture on a quad with the standard shader like vanilla `BlockEntitySignRenderer`; engine auto-starts only if already
+  downloaded, otherwise on first window open), `ScreenSession` (browser + `LoadedTexture` via
+  `LoadOrUpdateTextureFromBgra` + `WorldAudio`), `WorldAudio` (P/Invoke into **the game's own OpenAL module** found in
+  `Process.Modules`, current context check; mono mix-down so OpenAL positions it; relative source placed with the camera
+  view matrix; distance fade in the gain, rolloff 0; fallback = CEF plays to speakers, muted beyond range),
+  `GuiDialogComputer` (address bar etc.; page drawn with `Render2DTexture` at z 80; mouse/keys forwarded while the page
+  has focus; `CaptureAllInputs` while focused), `GuiDialogComputerSounds` (all `sounds/*.ogg` assets, dropdown of 200 matches).
+- Only the client whose window is open on a computer reports address changes (link clicks) to the server; others follow.
+- Screen geometry (`ScreenGeometry`) must match `tools/gen_assets.py` (model faces north, screen 14 x 7.875 px,
+  centre y 8.4375, front at z 6.9). Matrixf rotation for the +Z quad: S 0, E 90, N 180, W 270.
+- `assets/` and `modicon.png` are **generated**: edit `tools/gen_assets.py`, run `python3 tools/gen_assets.py .`.
+
+## CI (`build.yml`)
+- `build`: fetch CefGlue, build helpers, build mod (`-warnaserror`), zip checks, server test + self-test (`src/SelfTest.cs`)
+  with Vintage Doctor.
+- `browser` (ubuntu under xvfb + windows): builds `harness/BrowserTest` (src/Browser + CefGlue), downloads CEF exactly
+  like the mod (cached), starts it with the real helper and checks painting/BGRA, typing, backspace, Enter, click,
+  wheel scroll, captured sound, target=_blank, example.com, error page, a second browser; screenshot `screen-<rid>.png`.
+- `publish`: merges all results to `ci-results-<branch>`, releases (tag v<version>) only if both jobs passed.
+- Not testable in CI: anything drawn in the game (in-world quad, window), OpenAL output in the game, VS key/mouse events.

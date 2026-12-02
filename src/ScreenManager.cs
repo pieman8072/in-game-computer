@@ -1,0 +1,272 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using IngameComputer.Browser;
+using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Config;
+using Vintagestory.API.MathTools;
+using Vintagestory.API.Util;
+
+namespace IngameComputer
+{
+    /// <summary>
+    /// Client side: runs a browser for each nearby computer (nearest first, up to MaxActiveScreens), draws it on the
+    /// screen in the world and in the computer's window, and plays its sound from the screen.
+    /// </summary>
+    public sealed class ScreenManager : IRenderer
+    {
+        private readonly ICoreClientAPI capi;
+        private readonly Mod mod;
+        private readonly Dictionary<BlockPos, BlockEntityComputer> known = new Dictionary<BlockPos, BlockEntityComputer>();
+        private readonly Dictionary<BlockPos, ScreenSession> sessions = new Dictionary<BlockPos, ScreenSession>();
+        private readonly long tickId;
+        private MeshRef quad;
+        private GuiDialogComputer dialog;
+        private bool audioChecked;
+        private bool disposed;
+
+        public string DataDir { get; }
+        public double RenderOrder => 0.5;
+        public int RenderRange => 64;
+        public ClientConfig Cfg => IngameComputerModSystem.ClientSettings;
+
+        public ScreenManager(ICoreClientAPI capi, Mod mod)
+        {
+            this.capi = capi;
+            this.mod = mod;
+            DataDir = Path.Combine(GamePaths.DataPath, "ingamecomputer");
+            capi.Event.RegisterRenderer(this, EnumRenderStage.Opaque, "ingamecomputer-screens");
+            tickId = capi.Event.RegisterGameTickListener(_ => UpdateSessions(), 500);
+            capi.Event.LeaveWorld += Dispose;
+
+            MeshData m = QuadMeshUtil.GetQuad();
+            m.Uv = new float[] { 1, 1, 0, 1, 0, 0, 1, 0 };
+            m.Rgba = new byte[16];
+            m.Rgba.Fill((byte)255);
+            quad = capi.Render.UploadMesh(m);
+        }
+
+        // ------------------------------------------------------------------ computers coming and going
+
+        public void Register(BlockEntityComputer be)
+        {
+            if (disposed) return;
+            known[be.Pos.Copy()] = be;
+        }
+
+        public void Unregister(BlockPos pos)
+        {
+            known.Remove(pos);
+            if (sessions.TryGetValue(pos, out var s)) { s.Dispose(); sessions.Remove(pos); }
+            if (dialog != null && dialog.Pos.Equals(pos)) dialog.TryClose();
+        }
+
+        /// <summary>The server changed a computer's page: load it on our side.</summary>
+        public void OnServerUrl(BlockEntityComputer be)
+        {
+            if (sessions.TryGetValue(be.Pos, out var s)) s.ServerUrlChanged(be.Url);
+        }
+
+        // ------------------------------------------------------------------ the window
+
+        public void OpenDialog(BlockEntityComputer be)
+        {
+            if (disposed) return;
+            if (dialog != null && dialog.IsOpened()) dialog.TryClose();
+            dialog = new GuiDialogComputer(capi, this, be);
+            dialog.TryOpen();
+            if (Cfg.EnableBrowser) StartEngine();
+            UpdateSessions();
+        }
+
+        public void DialogClosed(GuiDialogComputer d)
+        {
+            if (dialog == d) dialog = null;
+        }
+
+        public ScreenSession SessionAt(BlockPos pos) => sessions.TryGetValue(pos, out var s) ? s : null;
+
+        /// <summary>Send something to the server for this computer.</summary>
+        public void Send(BlockPos pos, int packetId, string text)
+        {
+            capi.Network.SendBlockEntityPacket(pos, packetId, Encoding.UTF8.GetBytes(text ?? ""));
+        }
+
+        // ------------------------------------------------------------------ engine
+
+        public void StartEngine()
+        {
+            if (!Cfg.EnableBrowser || CefEnvironment.State != CefState.NotStarted) return;
+            Directory.CreateDirectory(DataDir);
+            mod.Logger.Notification("Starting the web browser engine (data in {0})", DataDir);
+            CefEnvironment.Begin(DataDir, InstallHelper,
+                action => capi.Event.EnqueueMainThreadTask(action, "ingamecomputer-cef"),
+                msg => mod.Logger.Notification("[browser] {0}", msg));
+        }
+
+        /// <summary>Unpack the Chromium helper program for this platform from our DLL.</summary>
+        private void InstallHelper(string dir)
+        {
+            string res = "ingamecomputer.cefhelper-" + CefEnvironment.Rid + ".zip";
+            using Stream s = typeof(ScreenManager).Assembly.GetManifestResourceStream(res)
+                ?? throw new FileNotFoundException("The mod has no browser helper for " + CefEnvironment.Rid, res);
+            using var zip = new ZipArchive(s, ZipArchiveMode.Read);
+            zip.ExtractToDirectory(dir, true);
+        }
+
+        // ------------------------------------------------------------------ which screens run a browser
+
+        private void UpdateSessions()
+        {
+            if (disposed) return;
+            EntityPlayer me = capi.World.Player?.Entity;
+            if (me == null) return;
+            Vec3d eye = me.Pos.XYZ;
+            double range = Cfg.ScreenRange;
+
+            // Stale entries (chunk unloaded without telling us).
+            foreach (var pos in known.Where(kv => capi.World.BlockAccessor.GetBlockEntity(kv.Key) != kv.Value).Select(kv => kv.Key).ToList())
+                Unregister(pos);
+
+            var wanted = known.Values
+                .Select(be => (be, dist: be.Pos.ToVec3d().Add(0.5, 0.5, 0.5).DistanceTo(eye)))
+                .Where(t => t.dist <= range || (dialog != null && dialog.Pos.Equals(t.be.Pos)))
+                .OrderBy(t => dialog != null && dialog.Pos.Equals(t.be.Pos) ? -1 : t.dist)
+                .Take(Math.Max(1, Cfg.MaxActiveScreens))
+                .Select(t => t.be)
+                .ToList();
+
+            // Turn off what's no longer wanted.
+            foreach (var pos in sessions.Keys.Where(p => !wanted.Any(w => w.Pos.Equals(p))).ToList())
+            {
+                sessions[pos].Dispose();
+                sessions.Remove(pos);
+            }
+
+            if (!Cfg.EnableBrowser || wanted.Count == 0) return;
+            // Walking up to a computer starts the engine only if it's already downloaded; opening one downloads it.
+            if (CefEnvironment.State == CefState.NotStarted && CefEnvironment.IsDownloaded(DataDir)) StartEngine();
+            if (CefEnvironment.State != CefState.Ready) return;
+
+            if (!audioChecked)
+            {
+                audioChecked = true;
+                if (Cfg.InWorldSound && !OpenAL.TryInit())
+                    mod.Logger.Warning("In-world web sound is off ({0}); pages play through your speakers instead.", OpenAL.Problem);
+            }
+
+            foreach (var be in wanted)
+            {
+                if (sessions.ContainsKey(be.Pos)) continue;
+                try
+                {
+                    sessions[be.Pos.Copy()] = new ScreenSession(capi, this, be);
+                }
+                catch (Exception e)
+                {
+                    mod.Logger.Error("Could not start a browser for the computer at {0}: {1}", be.Pos, e);
+                    break;
+                }
+            }
+        }
+
+        public bool InWorldSound => Cfg.InWorldSound && OpenAL.Ready;
+
+        /// <summary>A page asked to go somewhere: only the player using the computer's window tells the server.</summary>
+        public void OnBrowserAddress(ScreenSession s, string url)
+        {
+            if (dialog == null || !dialog.Pos.Equals(s.Pos) || !dialog.IsOpened()) return;
+            if (url.StartsWith("data:") || url == s.Computer.Url) return;
+            if (UrlRules.Normalize(url) == null) return;
+            Send(s.Pos, BlockEntityComputer.PacketNavigate, url);
+        }
+
+        // ------------------------------------------------------------------ drawing and sound
+
+        public void OnRenderFrame(float dt, EnumRenderStage stage)
+        {
+            if (disposed || sessions.Count == 0) return;
+            IRenderAPI rpi = capi.Render;
+            Vec3d cam = capi.World.Player.Entity.CameraPos;
+            float[] view = rpi.CameraMatrixOriginf;
+
+            foreach (var s in sessions.Values)
+            {
+                s.UploadFrame();
+                s.UpdateSound(cam, view);
+                if (s.Texture == null || s.Texture.TextureId == 0) continue;
+                BlockPos pos = s.Pos;
+                if (!rpi.DefaultFrustumCuller.SphereInFrustum(pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, 1)) continue;
+
+                var prog = rpi.PreparedStandardShader(pos.X, pos.InternalY, pos.Z);
+                prog.ViewMatrix = view;
+                prog.ProjectionMatrix = rpi.CurrentProjectionMatrix;
+                prog.NormalShaded = 0;
+                prog.ExtraGodray = 0;
+                prog.SsaoAttn = 0;
+                prog.AlphaTest = 0f;
+                prog.OverlayOpacity = 0;
+                prog.RgbaLightIn = new Vec4f(1, 1, 1, 1); // the screen glows: it doesn't get darker at night
+                prog.Tex2D = s.Texture.TextureId;
+                prog.ModelMatrix = ScreenGeometry.ModelMatrix(s.ModelMat, pos, s.Computer.Facing, cam).Values;
+                rpi.RenderMesh(quad);
+                prog.Stop();
+            }
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            capi.Event.LeaveWorld -= Dispose;
+            capi.Event.UnregisterGameTickListener(tickId);
+            capi.Event.UnregisterRenderer(this, EnumRenderStage.Opaque);
+            foreach (var s in sessions.Values) s.Dispose();
+            sessions.Clear();
+            known.Clear();
+            dialog?.TryClose();
+            quad?.Dispose();
+            quad = null;
+        }
+    }
+
+    /// <summary>Where the picture sits on the block model (shapes/block/computer.json, screen facing north).</summary>
+    public static class ScreenGeometry
+    {
+        public const float Width = 14f / 16f, Height = 7.875f / 16f;
+        public const float CenterY = 8.4375f / 16f;
+        /// <summary>Distance of the picture in front of the block centre, towards the way it faces.</summary>
+        public const float Front = 1.2f / 16f;
+
+        /// <summary>Rotation (degrees) that turns the +Z facing quad to face <paramref name="facing"/>.</summary>
+        public static float RotY(BlockFacing facing)
+        {
+            switch (facing.Code)
+            {
+                case "north": return 180;
+                case "east": return 90;
+                case "west": return 270;
+                default: return 0;
+            }
+        }
+
+        public static Matrixf ModelMatrix(Matrixf m, BlockPos pos, BlockFacing facing, Vec3d cam)
+        {
+            return m.Identity()
+                .Translate(pos.X - cam.X + 0.5, pos.InternalY - cam.Y + CenterY, pos.Z - cam.Z + 0.5)
+                .RotateY(RotY(facing) * GameMath.DEG2RAD)
+                .Translate(0, 0, Front)
+                .Scale(0.5f * Width, 0.5f * Height, 1f);
+        }
+
+        /// <summary>World position of the screen centre.</summary>
+        public static Vec3d Center(BlockPos pos, BlockFacing facing)
+        {
+            return new Vec3d(pos.X + 0.5 + facing.Normalf.X * Front, pos.InternalY + CenterY, pos.Z + 0.5 + facing.Normalf.Z * Front);
+        }
+    }
+}

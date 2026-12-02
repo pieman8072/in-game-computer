@@ -1,0 +1,252 @@
+name: Build & test
+
+on:
+  push:
+    branches: [main, "work/**", "ci/**"]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a GitHub release for the modinfo.json version after the tests pass"
+        type: boolean
+        default: false
+      game_version:
+        description: "Game version to build and test against (empty = newest stable)"
+        type: string
+        default: ""
+      extraMods:
+        description: "Mod DB mod ids to load alongside in the server test (comma separated)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  MODID: ingamecomputer
+  CEF_VERSION: "120.1.8"
+
+jobs:
+  # ------------------------------------------------------------------ the mod: compile, package, server test
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Resolve game version
+        env:
+          INPUT_VERSION: ${{ inputs.game_version }}
+          VAR_VERSION: ${{ vars.VS_VERSION }}
+        run: |
+          curl -fsSL https://api.vintagestory.at/stable.json -o stable.json
+          V="${INPUT_VERSION:-$VAR_VERSION}"
+          [ -z "$V" ] && V=$(jq -r 'keys_unsorted[0]' stable.json)
+          URL=$(jq -r --arg v "$V" '.[$v].linuxserver.urls.cdn // empty' stable.json)
+          [ -z "$URL" ] && URL="https://cdn.vintagestory.at/gamefiles/stable/vs_server_linux-x64_${V}.tar.gz"
+          echo "VS_VERSION=$V" >> "$GITHUB_ENV"
+          echo "VS_URL=$URL" >> "$GITHUB_ENV"
+          echo "Building against Vintage Story $V ($URL)"
+
+      - name: Cache Vintage Story server
+        id: cache-vs
+        uses: actions/cache@v4
+        with:
+          path: vs
+          key: vs-server-linux-${{ env.VS_VERSION }}
+
+      - name: Download Vintage Story server
+        if: steps.cache-vs.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p vs
+          curl -fSL --retry 3 "$VS_URL" -o vs.tar.gz
+          tar -xzf vs.tar.gz -C vs
+          rm vs.tar.gz
+
+      - name: Locate game files
+        run: |
+          DLL=$(find "$GITHUB_WORKSPACE/vs" -name VintagestoryServer.dll | head -n1)
+          [ -z "$DLL" ] && { echo "::error::VintagestoryServer.dll not found in the server archive"; exit 1; }
+          echo "VINTAGE_STORY=$(dirname "$DLL")" >> "$GITHUB_ENV"
+
+      - name: Check versions (modinfo.json, csproj, CHANGELOG)
+        run: |
+          mkdir -p ci-results
+          python3 tools/check_versions.py . 2>&1 | tee ci-results/versions.txt; exit ${PIPESTATUS[0]}
+
+      - name: Validate assets
+        run: python3 tools/validate_assets.py . "$VINTAGE_STORY" 2>&1 | tee ci-results/validate.txt; exit ${PIPESTATUS[0]}
+
+      - name: Fetch CefGlue bindings
+        run: bash tools/fetch_cefglue.sh .
+
+      - name: Build browser helpers (win-x64, linux-x64)
+        run: |
+          bash tools/build_helpers.sh . 2>&1 | tee ci-results/helpers.txt
+          [ "${PIPESTATUS[0]}" -eq 0 ] || exit 1
+
+      - name: Build and package
+        run: |
+          # build.txt goes to the ci-results branch so sessions can read compiler errors
+          dotnet build IngameComputer.csproj -c Release -warnaserror 2>&1 | tee ci-results/build.txt
+          [ "${PIPESTATUS[0]}" -eq 0 ] || { grep -E "error|warning" ci-results/build.txt | sort -u > ci-results/build-errors.txt; exit 1; }
+          VER=$(jq -r .version modinfo.json)
+          echo "MOD_ZIP=bin/Release/${MODID}_${VER}.zip" >> "$GITHUB_ENV"
+
+      - name: Check zip contents
+        run: |
+          unzip -l "$MOD_ZIP" | tee ci-results/zip.txt
+          unzip -p "$MOD_ZIP" modinfo.json | jq -e --arg m "$MODID" '.modid == $m' > /dev/null \
+            || { echo "::error::modinfo.json missing from the zip root or wrong modid"; exit 1; }
+          for f in modicon.png CHANGELOG.md IngameComputer.dll LICENSE-CefGlue.txt "assets/$MODID/blocktypes/" "assets/$MODID/shapes/"; do
+            unzip -l "$MOD_ZIP" | grep -q " $f" || { echo "::error::$f missing from the zip"; exit 1; }
+          done
+          if unzip -Z1 "$MOD_ZIP" | grep -q '\\'; then echo "::error::backslashes in zip entry names (no assets would load on Linux)"; exit 1; fi
+          if [ -f moddb.json ]; then unzip -l "$MOD_ZIP" | grep -q " moddb.json" || { echo "::error::moddb.json missing from the zip"; exit 1; }; fi
+
+      - name: Upload mod zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-zip
+          path: ${{ env.MOD_ZIP }}
+
+      - name: Server test (boot server with Vintage Doctor, run self-test)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/server_test.sh "$VINTAGE_STORY" "$MOD_ZIP" "$MODID" ci-results "${{ inputs.extraMods }}" "$VS_VERSION"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-build
+          path: ci-results/
+
+  # ------------------------------------------------------------------ the browser: real Chromium on Linux and Windows
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Fetch CefGlue bindings
+        run: bash tools/fetch_cefglue.sh .
+
+      - name: Build helper and test program
+        run: |
+          mkdir -p ci-results
+          dotnet publish helper/CefHelper.csproj -c Release -r ${{ matrix.rid }} --self-contained false -o helper-out -nologo 2>&1 | tee ci-results/browser-build-${{ matrix.rid }}.txt
+          dotnet build harness/BrowserTest.csproj -c Release -o harness-out -nologo 2>&1 | tee -a ci-results/browser-build-${{ matrix.rid }}.txt
+          [ -f helper-out/IngameComputer.CefHelper.dll ] && [ -f harness-out/BrowserTest.dll ]
+
+      - name: Cache Chromium (CEF)
+        uses: actions/cache@v4
+        with:
+          path: cefdata/cef-${{ env.CEF_VERSION }}-${{ matrix.rid }}
+          key: cef-${{ env.CEF_VERSION }}-${{ matrix.rid }}-v1
+
+      - name: Install Chromium's Linux libraries and a virtual display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb libnss3 libgbm1 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 \
+            libxfixes3 libpango-1.0-0 libcairo2 libdrm2 libx11-xcb1 libxshmfence1 >/dev/null
+          for alts in "libasound2t64 libasound2" "libcups2t64 libcups2" "libatk1.0-0t64 libatk1.0-0" "libatk-bridge2.0-0t64 libatk-bridge2.0-0"; do
+            for p in $alts; do sudo apt-get install -y -q "$p" >/dev/null 2>&1 && break; done
+          done
+
+      - name: Run the browser test
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a dotnet harness-out/BrowserTest.dll cefdata helper-out ci-results 2>&1 | tee ci-results/browser-log-${{ matrix.rid }}.txt
+          else
+            dotnet harness-out/BrowserTest.dll cefdata helper-out ci-results 2>&1 | tee ci-results/browser-log-${{ matrix.rid }}.txt
+          fi
+          RC=${PIPESTATUS[0]}
+          cp cefdata/chromium.log ci-results/chromium-${{ matrix.rid }}.log 2>/dev/null || true
+          ls -la cefdata/cef-${{ env.CEF_VERSION }}-${{ matrix.rid }} > ci-results/cef-files-${{ matrix.rid }}.txt 2>&1 || true
+          find cefdata/cef-${{ env.CEF_VERSION }}-${{ matrix.rid }} -maxdepth 3 | head -80 >> ci-results/cef-files-${{ matrix.rid }}.txt 2>&1 || true
+          exit $RC
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-browser-${{ matrix.rid }}
+          path: ci-results/
+
+  # ------------------------------------------------------------------ results branch + release
+  publish:
+    needs: [build, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect results
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Push results to ci-results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ci-results
+          for d in artifacts/results-*; do [ -d "$d" ] && cp -r "$d"/. ci-results/; done
+          # screenshots: BMP -> PNG so they're small enough to look at
+          pip install -q --break-system-packages pillow >/dev/null 2>&1 || true
+          for f in ci-results/*.bmp; do
+            [ -f "$f" ] && python3 -c "import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + '.png')" "$f" && rm "$f"
+          done
+          REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          BR="ci-results-$(echo "$REF" | tr '/' '-')"
+          {
+            echo "# CI results"
+            echo "- commit: $GITHUB_SHA"
+            echo "- run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- build: ${{ needs.build.result }}"
+            echo "- browser: ${{ needs.browser.result }}"
+          } > ci-results/README.md
+          cd ci-results
+          git init -q
+          git checkout -q -b "$BR"
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "CI results for $GITHUB_SHA (run $GITHUB_RUN_ID)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BR"
+          echo "Results pushed to branch $BR"
+
+      - name: Publish GitHub release
+        # Also on a push to main whose commit message contains [release]: sessions can't dispatch workflows.
+        if: >-
+          needs.build.result == 'success' && needs.browser.result == 'success' && (
+          github.event_name == 'release' ||
+          (github.event_name == 'workflow_dispatch' && inputs.release) ||
+          (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]')))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(jq -r .version modinfo.json)
+          ZIP="artifacts/mod-zip/${MODID}_${VER}.zip"
+          [ -f "$ZIP" ] || { echo "::error::tested zip $ZIP not found"; ls -R artifacts; exit 1; }
+          bash tools/release.sh "$ZIP"

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Chromium child-process helper. CI publishes it framework-dependent (it runs on the same .NET the game runs on)
+    for win-x64 and linux-x64; the mod embeds both and unpacks the right one on first use.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>IngameComputer.CefHelper</AssemblyName>
+    <RootNamespace>IngameComputer.CefHelper</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SelfContained>false</SelfContained>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../src/Browser/CefEnvironment.cs" />
+    <Compile Include="../external/cefglue/**/*.cs" />
+  </ItemGroup>
+
+</Project>
