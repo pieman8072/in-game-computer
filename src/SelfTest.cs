@@ -271,16 +271,13 @@ namespace IngameComputer
             Check("address saved and loaded", copy.Url == "https://www.vintagestory.at/", copy.Url);
             Check("volume saved and loaded", copy.Volume == 42, copy.Volume.ToString());
 
-            var sound = sapi.Assets.GetLocations("sounds/").FirstOrDefault(l => l.Path.EndsWith(".ogg"));
-            Check("game has sounds to play", sound != null, "no sounds/ assets on the server");
-            if (sound != null)
-            {
-                Check($"{sound} is playable", BlockEntityComputer.IsPlayableSound(sapi, sound), "refused");
-                Check("Sounds app plays a sound", be.PlaySound(sound, "selftest"), "refused");
-                Check("Sounds app is rate limited", !be.PlaySound(sound, "selftest"), "played twice at once");
-                Info($"{sapi.Assets.GetLocations("sounds/").Count} sound files available");
-            }
-            Check("missing sound refused", !BlockEntityComputer.IsPlayableSound(sapi, new AssetLocation("game:sounds/nope/nothing.ogg")), "accepted");
+            var sound = new AssetLocation("game:sounds/block/anvil1.ogg");
+            Check($"{sound} is playable", BlockEntityComputer.IsPlayableSound(sapi, sound), "refused");
+            Check("Sounds app plays a sound", be.PlaySound(sound, "selftest"), "refused");
+            Check("Sounds app is rate limited", !be.PlaySound(sound, "selftest"), "played twice at once");
+            Check("non-sound path refused", !BlockEntityComputer.IsPlayableSound(sapi, new AssetLocation("game:music/x.ogg")), "accepted");
+            Check("path escape refused", !BlockEntityComputer.IsPlayableSound(sapi, new AssetLocation("game:sounds/../music/x.ogg")), "accepted");
+            Check("unknown mod domain refused", !BlockEntityComputer.IsPlayableSound(sapi, new AssetLocation("nosuchmod:sounds/x.ogg")), "accepted");
             Check("non-sound asset refused", !BlockEntityComputer.IsPlayableSound(sapi, new AssetLocation(M, "shapes/block/computer.json")), "accepted");
 
             ItemStack[] drops = block.GetDrops(world, pos, null);

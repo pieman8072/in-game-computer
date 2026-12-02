@@ -202,6 +202,8 @@ namespace IngameComputer.Browser
                     string name = e.FullName.Replace('\\', '/');
                     if (name.StartsWith("_rels/") || name.StartsWith("package/") || name.EndsWith(".nuspec") ||
                         name == "[Content_Types].xml" || name.EndsWith("/")) continue;
+                    // CefSharp's base package carries x86/x64/arm64 copies: keep only ours.
+                    if (name.StartsWith("CEF/win-") && !name.StartsWith("CEF/" + Rid + "/")) continue;
                     string outPath = Path.GetFullPath(Path.Combine(tmpDir, name));
                     if (!outPath.StartsWith(Path.GetFullPath(tmpDir) + Path.DirectorySeparatorChar)) continue; // zip-slip guard
                     Directory.CreateDirectory(Path.GetDirectoryName(outPath));
@@ -218,7 +220,8 @@ namespace IngameComputer.Browser
             CefDir = Path.GetDirectoryName(lib);
             string res = Directory.EnumerateFiles(cefRoot, "resources.pak", SearchOption.AllDirectories).FirstOrDefault();
             ResourcesDir = res != null ? Path.GetDirectoryName(res) : CefDir;
-            string loc = Directory.EnumerateFiles(cefRoot, "en-US.pak", SearchOption.AllDirectories).FirstOrDefault();
+            var locs = Directory.EnumerateFiles(cefRoot, "en-US.pak", SearchOption.AllDirectories).ToList();
+            string loc = locs.FirstOrDefault(p => p.Replace('\\', '/').Contains("/" + Rid + "/")) ?? locs.FirstOrDefault();
             LocalesDir = loc != null ? Path.GetDirectoryName(loc) : Path.Combine(ResourcesDir, "locales");
 
             // Chromium looks for icudtl.dat and the V8 snapshots next to libcef.

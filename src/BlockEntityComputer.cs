@@ -118,12 +118,16 @@ namespace IngameComputer
             MarkDirty(true);
         }
 
-        /// <summary>Only game sound files (sounds/... .ogg that exist) may be played from the Sounds app.</summary>
+        /// <summary>
+        /// Only game sound files (sounds/....ogg) may be played from the Sounds app. A dedicated server has no sound
+        /// files, so only the client can check the file exists; the server checks the name.
+        /// </summary>
         public static bool IsPlayableSound(ICoreAPI api, AssetLocation loc)
         {
-            if (loc == null || loc.Path == null) return false;
-            if (!loc.Path.StartsWith("sounds/") || !loc.Path.EndsWith(".ogg")) return false;
-            return api.Assets.Exists(loc);
+            if (loc == null || loc.Path == null || loc.Domain == null) return false;
+            if (!loc.Path.StartsWith("sounds/") || !loc.Path.EndsWith(".ogg") || loc.Path.Contains("..")) return false;
+            if (loc.Domain != "game" && !api.ModLoader.IsModEnabled(loc.Domain)) return false;
+            return api.Side == EnumAppSide.Server || api.Assets.Exists(loc);
         }
 
         /// <summary>Server: play a game sound from this computer for everyone nearby. False if refused.</summary>
