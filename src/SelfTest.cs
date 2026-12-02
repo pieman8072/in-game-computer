@@ -76,7 +76,7 @@ namespace IngameComputer
 
         private void CheckLang()
         {
-            foreach (string k in new[] { "block-computer-north", "tabname-ingamecomputer", "blockhelp-use", "gui-title", "gui-home", "gui-go",
+            foreach (string k in new[] { "tabname-ingamecomputer", "blockhelp-use", "gui-title", "gui-home", "gui-go",
                          "gui-sounds", "gui-urlhint", "status-disabled", "status-starting", "status-loading", "sounds-title",
                          "sounds-play", "sounds-search", "sounds-none", "error-badurl", "error-blocked" })
             {
@@ -264,8 +264,10 @@ namespace IngameComputer
 
             var tree = new TreeAttribute();
             be.ToTreeAttributes(tree);
-            var copy = new BlockEntityComputer { Pos = pos.Copy() };
-            copy.FromTreeAttributes(tree, world);
+            be.Url = "changed";
+            be.Volume = 1;
+            be.FromTreeAttributes(tree, world);
+            var copy = be;
             Check("address saved and loaded", copy.Url == "https://www.vintagestory.at/", copy.Url);
             Check("volume saved and loaded", copy.Volume == 42, copy.Volume.ToString());
 

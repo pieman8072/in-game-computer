@@ -60,6 +60,9 @@ namespace IngameComputer.Browser
             _ => null
         };
 
+        /// <summary>Extra packages: on Windows the locale files (.pak) ship separately in CefSharp's base package.</summary>
+        public static string[] ExtraPackageIds => Rid == "win-x64" ? new[] { "chromiumembeddedframework.runtime" } : new string[0];
+
         public static string PackageUrl(string id, string version) =>
             $"https://api.nuget.org/v3-flatcontainer/{id.ToLowerInvariant()}/{version}/{id.ToLowerInvariant()}.{version}.nupkg";
 
@@ -143,13 +146,21 @@ namespace IngameComputer.Browser
                 if (Directory.Exists(cefRoot)) Directory.Delete(cefRoot, true);
                 string tmp = cefRoot + ".download";
                 Directory.CreateDirectory(Path.GetDirectoryName(cefRoot));
-                string url = PackageUrl(PackageId, CefVersion);
-                log($"Downloading the browser engine (Chromium {CefVersion}) from {url}");
-                Download(url, tmp);
-                state = EngineState.Extracting;
-                Progress = 0;
-                ExtractNative(tmp, cefRoot);
-                File.Delete(tmp);
+                string staging = cefRoot + ".tmp";
+                if (Directory.Exists(staging)) Directory.Delete(staging, true);
+                foreach (string id in new[] { PackageId }.Concat(ExtraPackageIds))
+                {
+                    string url = PackageUrl(id, CefVersion);
+                    log($"Downloading the browser engine (Chromium {CefVersion}) from {url}");
+                    state = EngineState.Downloading;
+                    Progress = 0;
+                    Download(url, tmp);
+                    state = EngineState.Extracting;
+                    Progress = 0;
+                    ExtractNative(tmp, staging);
+                    File.Delete(tmp);
+                }
+                Directory.Move(staging, cefRoot);
                 File.WriteAllText(marker, CefVersion);
                 log("Browser engine unpacked to " + cefRoot);
             }
@@ -177,10 +188,9 @@ namespace IngameComputer.Browser
         }
 
         /// <summary>Unpack only the native runtime files (skips NuGet metadata). Folder layout inside is kept.</summary>
-        private static void ExtractNative(string nupkg, string cefRoot)
+        private static void ExtractNative(string nupkg, string tmpDir)
         {
-            string tmpDir = cefRoot + ".tmp";
-            if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, true);
+            Directory.CreateDirectory(tmpDir);
             using (var zip = ZipFile.OpenRead(nupkg))
             {
                 var entries = zip.Entries.Where(e => e.Length > 0 || !string.IsNullOrEmpty(e.Name)).ToList();
@@ -198,7 +208,6 @@ namespace IngameComputer.Browser
                     e.ExtractToFile(outPath, true);
                 }
             }
-            Directory.Move(tmpDir, cefRoot);
         }
 
         /// <summary>Find libcef, the .pak resources and the locales folder wherever the package keeps them.</summary>
@@ -375,6 +384,10 @@ namespace IngameComputer.Browser
             cl.AppendSwitch("disable-features", "FirstPartySets");
             cl.AppendSwitch("disable-extensions");
             cl.AppendSwitch("no-first-run");
+            // Off-screen rendering settings CefGlue uses too.
+            cl.AppendSwitch("enable-begin-frame-scheduling");
+            // Linux: Chromium's zygote forks the helper to make child processes, which a .NET program can't survive.
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) cl.AppendSwitch("no-zygote");
         }
     }
 }

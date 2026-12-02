@@ -73,7 +73,7 @@ namespace IngameComputer.BrowserTest
             var files = new List<string>();
             foreach (var f in Directory.EnumerateFileSystemEntries(data, "*", SearchOption.AllDirectories))
                 files.Add(Path.GetRelativePath(data, f) + (File.Exists(f) ? "  " + new FileInfo(f).Length : "/"));
-            File.WriteAllLines(Path.Combine(results, $"cef-files-{CefEnvironment.Rid}.txt"), files);
+            File.WriteAllLines(Path.Combine(results, $"cef-tree-{CefEnvironment.Rid}.txt"), files);
         }
 
         private const string TestPage = @"<!doctype html><html><head><title>ready</title><style>
