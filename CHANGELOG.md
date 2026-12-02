@@ -5,6 +5,7 @@ All notable changes to In-Game Computer. Each section becomes the GitHub release
 ## [1.0.1] - 2026-12-02
 
 ### Fixed
+- **Blank white screen.** Pages loaded (their title showed under the window) but the screen stayed white, in the window and in the world, so there was nothing to click. Each new picture of the page is now written straight into the screen's texture.
 - **Creative menu tab name.** The mod's tab showed "tabname-ingamecomputer" instead of "In-Game Computer".
 
 ## [1.0.0] - 2026-12-02

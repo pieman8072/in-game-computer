@@ -56,8 +56,19 @@ namespace IngameComputer
         public void UploadFrame()
         {
             if (disposed || !Browser.TakeFrame(pixels)) return;
-            if (Texture == null) Texture = new LoadedTexture(capi, 0, Browser.Width, Browser.Height);
-            capi.Render.LoadOrUpdateTextureFromBgra(pixels, true, 0, ref Texture);
+            bool first = Texture == null;
+            if (first)
+            {
+                // The game creates the texture; later frames are written straight into it (see GlUpload).
+                Texture = new LoadedTexture(capi, 0, Browser.Width, Browser.Height);
+                capi.Render.LoadOrUpdateTextureFromBgra(pixels, true, 0, ref Texture);
+            }
+            if (GlUpload.TryInit()) GlUpload.Update(capi, Texture, pixels, Browser.Width, Browser.Height, first);
+            else
+            {
+                if (first) capi.Logger.Warning("[ingamecomputer] Direct texture updates unavailable ({0}); using the game's upload.", GlUpload.Problem);
+                if (!first) capi.Render.LoadOrUpdateTextureFromBgra(pixels, true, 0, ref Texture);
+            }
         }
 
         /// <summary>Feed the page's sound to OpenAL, from the screen's position relative to the camera.</summary>

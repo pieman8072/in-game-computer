@@ -51,8 +51,11 @@ namespace IngameComputer.BrowserTest
             try { RunTests(); }
             catch (Exception e) { Fail("tests", "exception: " + e); }
 
-            try { CefRuntime.Shutdown(); } catch (Exception e) { Add("INFO shutdown: " + e.Message); }
-            return Finish();
+            // Like the game, never shut CEF down (closing it right after the browsers crashes on Linux); just exit.
+            int code = Finish();
+            Console.Out.Flush();
+            Environment.Exit(code);
+            return code;
         }
 
         /// <summary>Can the helper run at all, and what did the package unpack? (written for CI debugging)</summary>
