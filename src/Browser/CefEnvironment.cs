@@ -41,6 +41,17 @@ namespace IngameComputer.Browser
         public static string HelperPath { get; private set; }
         public static string DataDir { get; private set; }
 
+        /// <summary>
+        /// "firefox": the browser says it is Firefox (user agent, no Chromium client hints). Google refuses sign-ins from
+        /// embedded Chromium; this sometimes gets past that. Anything else: Chromium's normal user agent.
+        /// Read once when the engine starts (it can't change until the game restarts).
+        /// </summary>
+        public static string UserAgentMode = "";
+        public static bool FirefoxMode => string.Equals(UserAgentMode?.Trim(), "firefox", StringComparison.OrdinalIgnoreCase);
+        public static string FirefoxUserAgent => IsWindows
+            ? "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0"
+            : "Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0";
+
         public static string Rid
         {
             get
@@ -306,11 +317,12 @@ namespace IngameComputer.Browser
                 LogSeverity = CefLogSeverity.Warning,
                 BackgroundColor = new CefColor(255, 255, 255, 255),
             };
+            if (FirefoxMode) settings.UserAgent = FirefoxUserAgent;
             var app = new IgcCefApp(CefDir);
             string exe = Environment.ProcessPath;
             CefRuntime.Initialize(new CefMainArgs(new[] { string.IsNullOrEmpty(exe) ? "VintageStory" : exe }), settings, app, IntPtr.Zero);
             state = EngineState.Ready;
-            log($"Browser engine ready (Chromium {CefRuntime.ChromeVersion})");
+            log($"Browser engine ready (Chromium {CefRuntime.ChromeVersion}{(FirefoxMode ? ", says it is Firefox" : "")})");
         }
 
         /// <summary>Human readable status for the GUI.</summary>
@@ -386,7 +398,8 @@ namespace IngameComputer.Browser
             // CEF 120 crashes on some YouTube pages without this (chromiumembedded/cef#3643, same fix as CefGlue).
             // CalculateNativeWinOcclusion: Chromium decides an off-screen browser is "covered" while a full-screen game
             // window is in front and stops painting it (pages froze in game on Windows, only navigation repainted).
-            cl.AppendSwitch("disable-features", "FirstPartySets,CalculateNativeWinOcclusion");
+            // Firefox mode: also no Sec-CH-UA headers / navigator.userAgentData, which would still say "Chromium".
+            cl.AppendSwitch("disable-features", "FirstPartySets,CalculateNativeWinOcclusion" + (CefEnvironment.FirefoxMode ? ",UserAgentClientHint" : ""));
             // Never slow a page down for being "in the background": it is always on a screen in the world.
             cl.AppendSwitch("disable-backgrounding-occluded-windows");
             cl.AppendSwitch("disable-renderer-backgrounding");

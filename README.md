@@ -34,6 +34,7 @@ Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runti
 - `ScreenWidth`, `ScreenHeight`, `FrameRate`: picture size and smoothness (default 1280 x 720 at 30 fps).
 - `InWorldSound`: `true` plays page sound from the screen in the world; `false` plays it through your speakers (muted when you're far away).
 - `SoundRange`, `Volume`: how far page sound carries and how loud it is overall.
+- `UserAgent`: `"firefox"` makes the browser say it is Firefox, which sometimes gets past Google's sign-in block for embedded browsers (or type `.igc useragent firefox` in chat). Restart the game after changing it.
 
 ## Installing
 Drop the zip, still zipped, into the `Mods` folder on the server and on every player's game.

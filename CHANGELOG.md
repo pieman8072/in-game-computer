@@ -2,7 +2,10 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
-## [Unreleased]
+## [1.0.10] - 2026-12-02
+
+### Added
+- **Firefox mode for Google sign-in.** Google refuses sign-ins from browsers built into other programs ("This browser or app may not be secure"). Type `.igc useragent firefox` in chat and restart the game: the browser then tells websites it is Firefox, which sometimes gets past that block. Google can still detect it, so it may not work. `.igc useragent normal` switches back. Also in `ModConfig/ingamecomputer-client.json` as `"UserAgent": "firefox"`.
 
 ### Changed
 - Notes for future development (repo only).

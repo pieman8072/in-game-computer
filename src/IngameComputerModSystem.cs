@@ -43,6 +43,26 @@ namespace IngameComputer
             base.StartClientSide(capi);
             ClientSettings = LoadConfig(capi, ModId + "-client.json", () => new ClientConfig());
             Screens = new ScreenManager(capi, Mod);
+
+            capi.ChatCommands.Create("igc")
+                .WithDescription("In-Game Computer settings")
+                .BeginSubCommand("useragent")
+                    .WithDescription("Let the browser say it is Firefox (may get past Google's sign-in block) or normal. Restart the game afterwards.")
+                    .WithArgs(capi.ChatCommands.Parsers.OptionalWordRange("mode", "normal", "firefox"))
+                    .HandleWith(args =>
+                    {
+                        var cfg = ClientSettings;
+                        string now = string.Equals(cfg.UserAgent, "firefox", StringComparison.OrdinalIgnoreCase) ? "firefox" : "normal";
+                        if (args.Parsers[0].IsMissing)
+                            return TextCommandResult.Success($"The browser's user agent is '{now}'. Use .igc useragent firefox or .igc useragent normal");
+                        string mode = (string)args[0];
+                        cfg.UserAgent = mode == "firefox" ? "firefox" : "";
+                        capi.StoreModConfig(cfg, ModId + "-client.json");
+                        return TextCommandResult.Success(mode == "firefox"
+                            ? "The browser will say it is Firefox after you restart the game (for Google sign-in). If sites misbehave, use .igc useragent normal"
+                            : "The browser will use its normal user agent after you restart the game.");
+                    })
+                .EndSubCommand();
         }
 
         private T LoadConfig<T>(ICoreAPI api, string file, Func<T> make) where T : class
@@ -111,5 +131,11 @@ namespace IngameComputer
 
         /// <summary>Overall loudness of web page sound, 0..1.</summary>
         public float Volume { get; set; } = 1f;
+
+        /// <summary>
+        /// "firefox" = the browser says it is Firefox, which sometimes gets past Google's block on signing in from embedded
+        /// browsers. "" = normal. Takes effect after restarting the game. Command: .igc useragent firefox|normal
+        /// </summary>
+        public string UserAgent { get; set; } = "";
     }
 }

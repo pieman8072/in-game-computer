@@ -28,6 +28,7 @@ namespace IngameComputer.BrowserTest
             string helperSrc = Path.GetFullPath(args[1]);
             results = Path.GetFullPath(args[2]);
             Directory.CreateDirectory(results);
+            if (args.Length > 3) CefEnvironment.UserAgentMode = args[3];
             Add($"INFO platform {CefEnvironment.Rid}, .NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
 
             var sw = Stopwatch.StartNew();
@@ -201,6 +202,20 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                 System.Threading.Thread.Sleep(3000);
                 Check("duckduckgo.com loads without crashing the renderer", b.RendererRestarts == before && b.Title.Length > 0,
                     $"title '{b.Title}', renderer crashes {b.RendererRestarts - before}");
+            }
+
+            // User agent: normal Chromium, or Firefox mode (Google sign-in workaround).
+            {
+                string ua = "data:text/html;charset=utf-8," + Uri.EscapeDataString(
+                    "<html><head><title>ua</title></head><body><script>document.title='UA:'+(navigator.userAgentData?'hints ':'')+navigator.userAgent</script></body></html>");
+                b.LoadUrl(ua);
+                Wait(() => b.Title.StartsWith("UA:"), 10);
+                Add($"INFO user agent mode '{CefEnvironment.UserAgentMode}': {b.Title}");
+                if (CefEnvironment.FirefoxMode)
+                    Check("Firefox mode: the page sees Firefox and no Chromium client hints",
+                        b.Title.StartsWith("UA:Mozilla/") && b.Title.Contains("Firefox/") && !b.Title.Contains("Chrome/"), $"title '{b.Title}'");
+                else
+                    Check("normal mode: the page sees Chrome", b.Title.Contains("Chrome/"), $"title '{b.Title}'");
             }
 
             // Several screens at once (MaxActiveScreens).

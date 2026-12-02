@@ -10,7 +10,8 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
     `VintagestoryData/ingamecomputer/cef-<ver>-<rid>/`, unpacks the helper, then initialises CEF **on the game's main
     thread** (via `EnqueueMainThreadTask`). CEF can't be started twice in a process: it is never shut down on world
     leave. `MultiThreadedMessageLoop = true` on both platforms (no pumping). Flags in `CefFlags`: no GPU (software
-    compositing so Chromium never touches the game's GL context), autoplay without a gesture, CefGlue's YouTube fix.
+    compositing so Chromium never touches the game's GL context), autoplay without a gesture, CefGlue's YouTube fix. `UserAgentMode` "firefox" (client config `UserAgent`, `.igc useragent`):
+    Firefox UA + `UserAgentClientHint` disabled, a Google sign-in workaround (Google blocks CEF); CI's Windows harness runs in it.
     `libcef` is resolved with `NativeLibrary.SetDllImportResolver` on our assembly (CefGlue is compiled into our DLL),
     which also routes our OpenAL imports (`NativeResolvers.Extra`). Only one resolver per assembly is allowed.
   - `WebBrowser.cs`: one off-screen browser. `OnPaint` copies BGRA into `int[]` (popups composited on top);

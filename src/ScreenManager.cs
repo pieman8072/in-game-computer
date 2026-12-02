@@ -105,6 +105,7 @@ namespace IngameComputer
             if (!Cfg.EnableBrowser || CefEnvironment.State != EngineState.NotStarted) return;
             Directory.CreateDirectory(DataDir);
             mod.Logger.Notification("Starting the web browser engine (data in {0})", DataDir);
+            CefEnvironment.UserAgentMode = Cfg.UserAgent ?? "";
             CefEnvironment.Begin(DataDir, InstallHelper,
                 action => capi.Event.EnqueueMainThreadTask(action, "ingamecomputer-cef"),
                 msg => mod.Logger.Notification("[browser] {0}", msg));

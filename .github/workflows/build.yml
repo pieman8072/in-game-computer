@@ -181,7 +181,8 @@ jobs:
           if [ "$RUNNER_OS" = "Linux" ]; then
             xvfb-run -a dotnet harness-out/BrowserTest.dll cefdata helper-out ci-results 2>&1 | tee ci-results/browser-log-${{ matrix.rid }}.txt
           else
-            dotnet harness-out/BrowserTest.dll cefdata helper-out ci-results 2>&1 | tee ci-results/browser-log-${{ matrix.rid }}.txt
+            # Windows runs in Firefox mode (the Google sign-in workaround), Linux with the normal user agent.
+            dotnet harness-out/BrowserTest.dll cefdata helper-out ci-results firefox 2>&1 | tee ci-results/browser-log-${{ matrix.rid }}.txt
           fi
           RC=${PIPESTATUS[0]}
           cp cefdata/chromium.log ci-results/chromium-${{ matrix.rid }}.log 2>/dev/null || true
