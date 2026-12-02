@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [Unreleased]
+
+### Changed
+- Notes for future development (repo only).
+
 ## [1.0.9] - 2026-12-02
 
 ### Fixed

@@ -50,3 +50,18 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
   wheel scroll, captured sound, target=_blank, example.com, error page, a second browser; screenshot `screen-<rid>.png`.
 - `publish`: merges all results to `ci-results-<branch>`, releases (tag v<version>) only if both jobs passed.
 - Not testable in CI: anything drawn in the game (in-world quad, window), OpenAL output in the game, VS key/mouse events.
+
+## Lessons from the first in-game tests (1.0.1 - 1.0.9, Windows, Ryzen 5950X, many mods)
+- `LoadOrUpdateTextureFromBgra` on an existing texture didn't show new frames: create once with it, then
+  `BindTexture2d` + `glTexSubImage2D` via P/Invoke into the game's loaded `opengl32.dll`/`libGL.so` (`GlUpload`).
+- Page input: the page is a `GuiElement` (`GuiElementBrowserView`) so the composer routes mouse/keys; overriding the
+  dialog's mouse handlers didn't work.
+- Native module lookup must match exact native names (`openal32.dll`, `soft_oal.dll`, `libopenal.so*`): the module list
+  also holds managed `OpenTK.Audio.OpenAL.dll`.
+- Never `enable-begin-frame-scheduling` (only navigation repaints without an external frame clock).
+- **The real freeze: the helper exe crashed as renderer (ProcessCrashed every second) on the user's PC but never on CI.**
+  Fixed by `<CETCompat>false</CETCompat>` in helper/CefHelper.csproj (.NET 9+ apphosts opt into CET shadow stacks; V8
+  isn't compatible; only CPUs with CET, e.g. Ryzen 5000+, crash). Also 8 MiB stack (`tools/set_stack.py`, like Chrome).
+  `OnRenderProcessTerminated` logs + reloads; `ScreenManager.WatchHelpers` logs helper exit codes (Windows).
+- CI runners can't reproduce CPU-feature or display-scaling issues: ask for `client-main.log`; the window logs repaint
+  counts and click diagnostics.
