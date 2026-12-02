@@ -176,6 +176,7 @@ jobs:
 
       - name: Run the browser test
         run: |
+          set +e
           if [ "$RUNNER_OS" = "Linux" ]; then
             xvfb-run -a dotnet harness-out/BrowserTest.dll cefdata helper-out ci-results 2>&1 | tee ci-results/browser-log-${{ matrix.rid }}.txt
           else

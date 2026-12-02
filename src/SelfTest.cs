@@ -76,7 +76,7 @@ namespace IngameComputer
 
         private void CheckLang()
         {
-            foreach (string k in new[] { "block-computer-*", "tabname-ingamecomputer", "blockhelp-use", "gui-title", "gui-home", "gui-go",
+            foreach (string k in new[] { "block-computer-north", "tabname-ingamecomputer", "blockhelp-use", "gui-title", "gui-home", "gui-go",
                          "gui-sounds", "gui-urlhint", "status-disabled", "status-starting", "status-loading", "sounds-title",
                          "sounds-play", "sounds-search", "sounds-none", "error-badurl", "error-blocked" })
             {
@@ -118,19 +118,21 @@ namespace IngameComputer
             Check("computer recipe loaded", ours != null, $"not among {total} grid recipes");
             if (ours == null) return;
             // Every ingredient must name a real block or item, or the recipe can never be crafted.
-            if (Member(ours, "Ingredients") is IDictionary ings)
+            var ingredients = new List<object>();
+            if (Member(ours, "ResolvedIngredients") is IEnumerable resolved)
+                foreach (object o in resolved) if (o != null) ingredients.Add(o);
+            if (ingredients.Count == 0 && Member(ours, "Ingredients") is IDictionary ings)
+                foreach (DictionaryEntry e in ings) ingredients.Add(e.Value);
+            Check("computer recipe has 9 ingredients", ingredients.Count == 9, ingredients.Count.ToString());
+            foreach (object ing in ingredients.Distinct())
             {
-                foreach (DictionaryEntry e in ings)
-                {
-                    string code = Member(e.Value, "Code")?.ToString() ?? "";
-                    var loc = new AssetLocation(code);
-                    bool exists = loc.Path.Contains('*')
-                        ? sapi.World.SearchItems(loc).Length + sapi.World.SearchBlocks(loc).Length > 0
-                        : sapi.World.GetItem(loc) != null || (sapi.World.GetBlock(loc)?.Id ?? 0) != 0;
-                    Check($"recipe ingredient {e.Key} = {code} exists", exists, "no such block or item");
-                }
+                string code = Member(ing, "Code")?.ToString() ?? "";
+                var loc = new AssetLocation(code);
+                bool exists = loc.Path.Contains('*')
+                    ? sapi.World.SearchItems(loc).Length + sapi.World.SearchBlocks(loc).Length > 0
+                    : sapi.World.GetItem(loc) != null || (sapi.World.GetBlock(loc)?.Id ?? 0) != 0;
+                Check($"recipe ingredient {code} exists", exists, "no such block or item");
             }
-            else Info("recipe ingredients not readable (API changed?)");
         }
 
         // ---------------- client-only parts that can still be checked here ----------------
@@ -262,7 +264,7 @@ namespace IngameComputer
 
             var tree = new TreeAttribute();
             be.ToTreeAttributes(tree);
-            var copy = new BlockEntityComputer();
+            var copy = new BlockEntityComputer { Pos = pos.Copy() };
             copy.FromTreeAttributes(tree, world);
             Check("address saved and loaded", copy.Url == "https://www.vintagestory.at/", copy.Url);
             Check("volume saved and loaded", copy.Volume == 42, copy.Volume.ToString());

@@ -46,12 +46,34 @@ namespace IngameComputer.BrowserTest
             Check("browser engine ready", CefEnvironment.State == EngineState.Ready, CefEnvironment.State + ": " + CefEnvironment.Error);
             Add($"INFO engine ready after {sw.Elapsed.TotalSeconds:0} s (cef dir {CefEnvironment.CefDir})");
             if (CefEnvironment.State != EngineState.Ready) return Finish();
+            Diagnostics(data);
 
             try { RunTests(); }
             catch (Exception e) { Fail("tests", "exception: " + e); }
 
             try { CefRuntime.Shutdown(); } catch (Exception e) { Add("INFO shutdown: " + e.Message); }
             return Finish();
+        }
+
+        /// <summary>Can the helper run at all, and what did the package unpack? (written for CI debugging)</summary>
+        private static void Diagnostics(string data)
+        {
+            Add($"INFO helper {CefEnvironment.HelperPath}");
+            Add($"INFO resources {CefEnvironment.ResourcesDir}, locales {CefEnvironment.LocalesDir} (en-US.pak {(File.Exists(Path.Combine(CefEnvironment.LocalesDir ?? "", "en-US.pak")) ? "found" : "MISSING")})");
+            try
+            {
+                if (!OperatingSystem.IsWindows()) Add($"INFO helper mode {File.GetUnixFileMode(CefEnvironment.HelperPath)}");
+                var psi = new ProcessStartInfo(CefEnvironment.HelperPath) { RedirectStandardError = true, RedirectStandardOutput = true, UseShellExecute = false };
+                using var p = Process.Start(psi);
+                string err = p.StandardError.ReadToEnd() + p.StandardOutput.ReadToEnd();
+                p.WaitForExit(20000);
+                Add($"INFO helper run without arguments: exit {p.ExitCode}, said: {err.Trim().Replace('\n', ' ')}");
+            }
+            catch (Exception e) { Add("INFO helper could not be started: " + e.Message); }
+            var files = new List<string>();
+            foreach (var f in Directory.EnumerateFileSystemEntries(data, "*", SearchOption.AllDirectories))
+                files.Add(Path.GetRelativePath(data, f) + (File.Exists(f) ? "  " + new FileInfo(f).Length : "/"));
+            File.WriteAllLines(Path.Combine(results, $"cef-files-{CefEnvironment.Rid}.txt"), files);
         }
 
         private const string TestPage = @"<!doctype html><html><head><title>ready</title><style>
@@ -105,9 +127,13 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             // Sound: the page plays a tone; it must arrive as PCM instead of going to the speakers.
             Check("page sound is captured", Wait(() => System.Threading.Interlocked.Read(ref b.Audio.TotalFrames) > 4800, 10),
                 $"{b.Audio.TotalFrames} frames, streaming={b.Audio.Streaming}");
-            short[] chunk = b.Audio.Take();
             int peak = 0;
-            if (chunk != null) foreach (short s in chunk) peak = Math.Max(peak, Math.Abs((int)s));
+            Wait(() =>
+            {
+                short[] chunk;
+                while ((chunk = b.Audio.Take()) != null) foreach (short s in chunk) peak = Math.Max(peak, Math.Abs((int)s));
+                return peak > 1000;
+            }, 5);
             Check("captured sound is not silent", peak > 1000, $"peak {peak}");
             Add($"INFO audio sample rate {b.Audio.SampleRate}");
 
