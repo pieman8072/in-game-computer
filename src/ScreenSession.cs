@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using IngameComputer.Browser;
 using Vintagestory.API.Client;
 using Vintagestory.API.MathTools;
@@ -15,6 +16,13 @@ namespace IngameComputer
         private bool disposed;
         public bool Disposed => disposed;
         private string requestedUrl;
+        /// <summary>A page another player opened that waits for this player to allow it (a notice shows instead).</summary>
+        public string PendingUrl { get; private set; }
+
+        private long driveUntilMs;
+        /// <summary>This player is using the screen (window open or touched lately): its pages go where they like.</summary>
+        public bool Driving => Environment.TickCount64 < System.Threading.Interlocked.Read(ref driveUntilMs);
+        public void Drive(long ms) => System.Threading.Interlocked.Exchange(ref driveUntilMs, Environment.TickCount64 + ms);
 
         public readonly BlockPos Pos;
         /// <summary>The game may swap the block entity object (chunk re-sent); the session follows it.</summary>
@@ -39,8 +47,14 @@ namespace IngameComputer
             pixels = new int[w * h];
             bool worldSound = manager.InWorldSound;
             requestedUrl = string.IsNullOrEmpty(be.Url) ? "about:blank" : be.Url;
-            Browser = new WebBrowser(requestedUrl, w, h, cfg.FrameRate, worldSound);
+            Browser = new WebBrowser(PageFor(requestedUrl), w, h, cfg.FrameRate, worldSound);
             Browser.SetZoom(display.Zoom(cfg));
+            // Every page change (links, scripts, redirects) passes the same safety rules as pages from the server.
+            Browser.NavigationFilter = (url, gesture) => manager.MayNavigate(this, url);
+            Browser.NavigationBlocked += url => capi.Event.EnqueueMainThreadTask(() =>
+            {
+                if (!disposed) Blocked(url);
+            }, "ingamecomputer-blocked");
             Browser.RendererGone += why => capi.Logger.Warning("[ingamecomputer] The page renderer for the computer at {0} stopped ({1}); reloading the page", Pos, why);
             Browser.Created += () => capi.Logger.Notification("[ingamecomputer] Browser for the computer at {0} is ready ({1}x{2})", Pos, w, h);
             Browser.AddressChanged += url => capi.Event.EnqueueMainThreadTask(() =>
@@ -57,9 +71,61 @@ namespace IngameComputer
         /// <summary>The server says this computer shows a new page.</summary>
         public void ServerUrlChanged(string url)
         {
-            if (string.IsNullOrEmpty(url) || url == Browser.Address || url == requestedUrl) return;
+            if (string.IsNullOrEmpty(url) || url == requestedUrl) return;
             requestedUrl = url;
+            if (url == Browser.Address) { PendingUrl = null; return; } // our own page went there
+            Browser.LoadUrl(PageFor(url));
+        }
+
+        /// <summary>The page itself, or (if this player hasn't allowed it) a notice saying who opened what.</summary>
+        private string PageFor(string url)
+        {
+            if (manager.MayLoad(Computer, url)) { PendingUrl = null; return url; }
+            PendingUrl = url;
+            return Notice(url, Computer.OpenedBy);
+        }
+
+        /// <summary>The player allowed the waiting page (clicked it): load it, and trust its site for this game session.</summary>
+        public bool Approve()
+        {
+            if (PendingUrl == null) return false;
+            string url = PendingUrl;
+            PendingUrl = null;
+            manager.ApproveSite(url);
             Browser.LoadUrl(url);
+            return true;
+        }
+
+        /// <summary>The page tried to go somewhere the safety rules don't allow (a redirect, a script, a short link).</summary>
+        private void Blocked(string url)
+        {
+            if (manager.Cfg.BlockLinkShorteners && UrlRules.IsLinkShortener(url))
+            {
+                PendingUrl = null;
+                Browser.LoadUrl(Page("&#9940;", "Short links are turned off", UrlRules.Host(url) +
+                    " hides where a link really goes.<br>You can turn this off under Settings, Safety."));
+                return;
+            }
+            PendingUrl = url;
+            Browser.LoadUrl(Page("&#128274;", "The page tried to open " + UrlRules.Host(url),
+                "Pages other players open only go where you allow.<br>Click here (or right-click the screen) to load it."));
+        }
+
+        public static string Notice(string url, string by) =>
+            Page("&#128274;", (string.IsNullOrEmpty(by) ? "Another player" : by) + " opened " + UrlRules.Host(url),
+                "Pages other players open only load when you allow them.<br>Click here (or right-click the screen) to load it.");
+
+        /// <summary>A notice page. <paramref name="title"/> is encoded; <paramref name="html"/> must be safe already
+        /// apart from the host names put in by the callers, which are encoded here too.</summary>
+        private static string Page(string icon, string title, string html)
+        {
+            string t = System.Net.WebUtility.HtmlEncode(title);
+            string body = string.Join("<br>", html.Split(new[] { "<br>" }, StringSplitOptions.None).Select(System.Net.WebUtility.HtmlEncode));
+            return "data:text/html;charset=utf-8," + Uri.EscapeDataString(
+                "<html><body style='margin:0;height:100vh;display:flex;align-items:center;justify-content:center;" +
+                "font-family:sans-serif;background:#1d2733;color:#e8eef5;cursor:pointer;text-align:center'><div>" +
+                "<div style='font-size:7vh'>" + icon + "</div><h1 style='font-size:5vh'>" + t + "</h1>" +
+                "<p style='font-size:3vh;color:#9fb3c8'>" + body + "</p></div></body></html>");
         }
 
         /// <summary>Copy a new frame (if any) into the texture. Main thread.</summary>

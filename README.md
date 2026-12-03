@@ -28,6 +28,15 @@ Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runti
 - Chromium here has the free codecs only: YouTube and most sites work; a few sites that need H.264 video (e.g. Twitch) may not play.
 - Screens more than 24 blocks away switch off, and at most 4 run at once (nearest first). Both can be changed.
 
+## Safety: read this before using it on a public server
+The computers run a real Chromium browser (version 120, from late 2023, without Chromium's usual sandbox) on every nearby player's PC. A page one player opens loads on everyone nearby, so a harmful website opened by someone you don't know could attack your PC through a browser bug. The mod helps:
+- **Ask before loading pages other players open** (on by default): their pages wait until you click them. Your own pages, the server's home page and trusted sites load straight away, and every page change (links, scripts, redirects) is checked the same way.
+- **Block short links** (on by default), **trusted sites**, and **safe mode** (JavaScript without its JIT compiler: slower, but most real attacks stop working).
+- In single player everything is trusted by default.
+- **Server owners** can allow only certain websites: `AllowedHosts` in `ModConfig/ingamecomputer.json` (e.g. `["youtube.com"]`), or block some with `BlockedHosts`.
+
+You choose these in a window that appears about 45 seconds after you first load a world, and later under Settings, **Safety...**. On a server you don't trust, keep asking on, or turn the browser off (`EnableBrowser: false`).
+
 ## Privacy: what is and isn't shared
 
 **Shared with the server and every player near the computer:**
@@ -49,6 +58,7 @@ Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runti
 The **Settings** button in the computer window changes your own browser settings (DNS with optional ad blocking, browser identity, picture size, frame rate, in-world sound). They're also in the files below.
 
 **Server** (`ModConfig/ingamecomputer.json`):
+- `AllowedHosts`: if not empty, computers may only show these sites (and their subdomains).
 - `HomePage`: what new computers and the Home button open (default DuckDuckGo).
 - `SearchUrl`: where address-bar text that isn't an address is searched.
 - `BlockedHosts`: websites no computer may open, e.g. `["example.com"]` (also blocks `www.example.com`).
@@ -64,6 +74,7 @@ The **Settings** button in the computer window changes your own browser settings
 - `InWorldSound`: `true` plays page sound from the screen in the world; `false` plays it through your speakers (muted when you're far away).
 - `SoundRange`, `Volume`: how far page sound carries and how loud it is overall.
 - `Dns`: `""` (your PC's DNS), `"cloudflare"`, `"cloudflare-malware"`, `"cloudflare-family"`, `"adguard"` (blocks ads and trackers) or your own `https://` DNS-over-HTTPS address.
+- Safety: `AskBeforeOthersPages`, `TrustedHosts`, `BlockLinkShorteners`, `SafeMode`, `TrustAllInSinglePlayer` (see **Safety** above).
 - `UserAgent`: `"firefox"` makes the browser say it is Firefox, which sometimes gets past Google's sign-in block for embedded browsers (or type `.igc useragent firefox` in chat). Restart the game after changing it.
 
 ## Installing

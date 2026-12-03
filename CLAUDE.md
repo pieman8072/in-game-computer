@@ -52,6 +52,12 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
   point (`DisplayInfo.ToPixel`), sneak+right-click = window; looking at a wall = MouseMove; a touched wall reports
   address changes for 60 s.
 - Only the client whose window is open on a computer (or who touched a wall lately) reports address changes; others follow.
+- Safety (1.3.0): server stores `OpenedBy` (player name, set before `TrySetUrl` so it syncs with the URL; "" = home page)
+  and `AllowedHosts`. Client: `ScreenManager.MayLoad` (own/server pages, trusted/approved hosts, single player, ask off)
+  decides whether `ScreenSession` loads a server URL or a data: notice (`PendingUrl`, click/touch = `Approve`);
+  `MayNavigate` runs in `WebBrowser.NavigationFilter` = CEF `OnBeforeBrowse` (redirects too, CEF UI thread: only
+  thread-safe reads) and refuses short links (`UrlRules.LinkShorteners`). Safe mode = `--js-flags=--jitless` (CI Linux
+  harness runs in it: WebAssembly disappears). `GuiDialogComputerSafety` opens 45 s after the first `LevelFinalize`.
 - Screen geometry (`ScreenGeometry`) must match `tools/gen_assets.py` (model faces north, screen 14 x 7.875 px,
   centre y 8.4375, front at z 6.9). Matrixf rotation for the +Z quad: S 0, E 90, N 180, W 270.
 - `assets/` and `modicon.png` are **generated**: edit `tools/gen_assets.py`, run `python3 tools/gen_assets.py .`.

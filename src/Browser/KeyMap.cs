@@ -115,6 +115,24 @@ namespace IngameComputer.Browser
         }
 
         /// <summary>Host of a URL in lower case, or "".</summary>
+        /// <summary>Link shorteners: the address doesn't show where the link really goes.</summary>
+        public static readonly string[] LinkShorteners =
+        {
+            "bit.ly", "bitly.com", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "v.gd", "buff.ly", "rebrand.ly",
+            "cutt.ly", "shorturl.at", "tiny.cc", "rb.gy", "bl.ink", "s.id", "t.ly", "lnkd.in", "shorte.st", "adf.ly",
+            "qrco.de", "tr.im", "short.io", "shorturl.com", "soo.gd", "clck.ru", "u.to", "x.co", "y2u.be", "shorturl.gg",
+            "lnk.to", "trib.al", "dlvr.it", "rebrandly.com", "bitly.ws", "1url.com", "tny.im", "chilp.it",
+        };
+
+        public static bool IsLinkShortener(string url)
+        {
+            string h = Host(url);
+            if (h.StartsWith("www.")) h = h.Substring(4);
+            foreach (string s in LinkShorteners)
+                if (h == s || h.EndsWith("." + s)) return true;
+            return false;
+        }
+
         public static string Host(string url) =>
             System.Uri.TryCreate(url ?? "", System.UriKind.Absolute, out var u) ? u.Host.ToLowerInvariant() : "";
     }

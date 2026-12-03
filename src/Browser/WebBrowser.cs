@@ -46,6 +46,14 @@ namespace IngameComputer.Browser
         public event Action Created;
         /// <summary>The page's renderer process died (reason), on a CEF thread. The browser reloads itself.</summary>
         public event Action<string> RendererGone;
+
+        /// <summary>
+        /// Asked (on CEF's UI thread) before the page goes anywhere, redirects included: (url, user gesture) -> allow?
+        /// Null allows everything.
+        /// </summary>
+        public Func<string, bool, bool> NavigationFilter;
+        /// <summary>A navigation the filter refused (CEF thread).</summary>
+        public event Action<string> NavigationBlocked;
         public volatile int RendererRestarts;
         public bool IsCreated => browser != null;
 
@@ -267,6 +275,18 @@ namespace IngameComputer.Browser
 
             protected override CefResourceRequestHandler GetResourceRequestHandler(CefBrowser browser, CefFrame frame, CefRequest request,
                 bool isNavigation, bool isDownload, string requestInitiator, ref bool disableDefaultHandling) => null;
+
+            protected override bool OnBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, bool userGesture, bool isRedirect)
+            {
+                if (!frame.IsMain) return false;
+                var filter = o.NavigationFilter;
+                string url = request.Url ?? "";
+                bool allow = true;
+                try { allow = filter == null || filter(url, userGesture); } catch { }
+                if (allow) return false;
+                try { o.NavigationBlocked?.Invoke(url); } catch { }
+                return true; // cancel
+            }
 
             protected override void OnRenderProcessTerminated(CefBrowser browser, CefTerminationStatus status)
             {

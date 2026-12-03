@@ -114,6 +114,12 @@ namespace IngameComputer
         /// <summary>Hosts no computer may show (e.g. "example.com" also blocks www.example.com).</summary>
         public List<string> BlockedHosts { get; set; } = new List<string>();
 
+        /// <summary>
+        /// If not empty, computers may only show these sites (e.g. "youtube.com" also allows music.youtube.com).
+        /// For servers with players you don't know: pages one player opens load on everyone nearby.
+        /// </summary>
+        public List<string> AllowedHosts { get; set; } = new List<string>();
+
         /// <summary>How far (blocks) sounds played from the Sounds app carry.</summary>
         public float SoundRange { get; set; } = 24f;
 
@@ -129,6 +135,27 @@ namespace IngameComputer
 
         /// <summary>Screens further away than this (blocks) are switched off on your side.</summary>
         public float ScreenRange { get; set; } = 24f;
+
+        // ---- safety (asked once, ~45 s after the first world load; also under Settings > Safety)
+
+        /// <summary>The safety prompt was answered.</summary>
+        public bool SafetyChosen { get; set; } = false;
+
+        /// <summary>Pages other players open wait for you to click them before they load (yours, the server's home page and
+        /// trusted sites load straight away).</summary>
+        public bool AskBeforeOthersPages { get; set; } = true;
+
+        /// <summary>Sites that always load, even when another player opened them.</summary>
+        public List<string> TrustedHosts { get; set; } = new List<string> { "youtube.com", "duckduckgo.com", "wikipedia.org" };
+
+        /// <summary>Safe mode: Chromium runs JavaScript without its JIT compiler (slower, far fewer ways to attack it). Needs a restart.</summary>
+        public bool SafeMode { get; set; } = false;
+
+        /// <summary>Refuse short links (bit.ly, tinyurl...): they hide where a link really goes.</summary>
+        public bool BlockLinkShorteners { get; set; } = true;
+
+        /// <summary>In single player everything loads without asking.</summary>
+        public bool TrustAllInSinglePlayer { get; set; } = true;
 
         /// <summary>Screens keep running after you walk away (video keeps playing, sound fades out) until their chunk
         /// unloads or nearer screens need the slot. Off: they stop beyond ScreenRange and start over when you come back.</summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using IngameComputer.Browser;
 using Vintagestory.API.Client;
@@ -20,6 +21,8 @@ namespace IngameComputer
         public const int PacketNavigate = 1001, PacketVolume = 1002, PacketSound = 1003;
 
         public string Url = "";
+        /// <summary>Name of the player who opened the current page ("" for the home page / unknown).</summary>
+        public string OpenedBy = "";
         /// <summary>0..100.</summary>
         public int Volume = 80;
 
@@ -65,6 +68,7 @@ namespace IngameComputer
             base.ToTreeAttributes(tree);
             tree.SetString("igcUrl", Url ?? "");
             tree.SetInt("igcVolume", Volume);
+            tree.SetString("igcBy", OpenedBy ?? "");
         }
 
         public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor worldAccessForResolve)
@@ -73,6 +77,7 @@ namespace IngameComputer
             string oldUrl = Url;
             Url = tree.GetString("igcUrl", "") ?? "";
             Volume = GameMath.Clamp(tree.GetInt("igcVolume", 80), 0, 100);
+            OpenedBy = tree.GetString("igcBy", "") ?? "";
             if (Api?.Side == EnumAppSide.Client && oldUrl != Url) IngameComputerModSystem.Screens?.OnServerUrl(this);
         }
 
@@ -91,10 +96,33 @@ namespace IngameComputer
                 : UrlRules.Normalize(text, cfg.SearchUrl);
             if (url == null) { reason = "ingamecomputer:error-badurl"; return false; }
             if (IsBlocked(url, cfg.BlockedHosts)) { reason = "ingamecomputer:error-blocked"; return false; }
+            if (!IsAllowed(url, cfg.AllowedHosts)) { reason = "ingamecomputer:error-notallowed"; return false; }
             if (url == Url) return true;
             Url = url;
             MarkDirty(true);
             return true;
+        }
+
+        /// <summary>True if the server has no allow-list, or the site is on it.</summary>
+        public static bool IsAllowed(string url, List<string> allowedHosts)
+        {
+            if (allowedHosts == null || allowedHosts.Count(h => !string.IsNullOrWhiteSpace(h)) == 0) return true;
+            return HostMatches(url, allowedHosts);
+        }
+
+        /// <summary>The address's host is one of <paramref name="hosts"/> or below one ("youtube.com" matches music.youtube.com).</summary>
+        public static bool HostMatches(string url, IEnumerable<string> hosts)
+        {
+            string host = UrlRules.Host(url);
+            if (host.Length == 0 || hosts == null) return false;
+            foreach (string b in hosts)
+            {
+                string h = (b ?? "").Trim().ToLowerInvariant();
+                if (h.StartsWith("www.")) h = h.Substring(4);
+                if (h.Length == 0) continue;
+                if (host == h || host.EndsWith("." + h)) return true;
+            }
+            return false;
         }
 
         public static bool IsBlocked(string url, List<string> blockedHosts)
@@ -157,8 +185,12 @@ namespace IngameComputer
             {
                 case PacketNavigate:
                     if (text.Length > UrlRules.MaxLength) text = text.Substring(0, UrlRules.MaxLength);
+                    // Who opened it goes out in the same update as the address (clients decide by it whether to load).
+                    string prevBy = OpenedBy;
+                    OpenedBy = fromPlayer.PlayerName ?? "";
                     if (!TrySetUrl(text, out string reason))
                     {
+                        OpenedBy = prevBy;
                         (fromPlayer as IServerPlayer)?.SendIngameError("ingamecomputer-url", Lang.GetL((fromPlayer as IServerPlayer)?.LanguageCode ?? "en", reason));
                         MarkDirty(true);
                     }

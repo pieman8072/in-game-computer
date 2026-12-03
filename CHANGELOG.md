@@ -2,6 +2,21 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.3.0] - 2026-12-03
+
+### Added
+- **Browser safety.** The computers run a real Chromium browser (version 120, without Chromium's usual sandbox) on every nearby player's PC, so on servers with people you don't know, a harmful page opened by someone else could attack your PC. About 45 seconds after you first load a world (so it doesn't slow the start), a **safety window** asks how careful to be. It's also under Settings, **Safety...**:
+  - **Ask before loading pages other players open** (on by default). Their pages show "Player opened site: click to load" until you click the page or right-click the screen. Your own pages, the server's home page and trusted sites load straight away. Every page change is checked too, so a trusted page can't redirect you somewhere else without asking.
+  - **Trusted sites** that always load (default: youtube.com, duckduckgo.com, wikipedia.org).
+  - **Block short links** (bit.ly, tinyurl and the like; on by default): they hide where a link really goes.
+  - **Safe mode**: JavaScript runs without its JIT compiler. Pages are slower, but most real attacks on Chromium stop working. Needs a game restart.
+  - **In single player, trust everything** (on by default).
+  - **Allowed websites**: in single player you can set the websites this world allows. Server owners: `AllowedHosts` in `ModConfig/ingamecomputer.json` (empty = all).
+- The server remembers who opened each page, so screens can say who did.
+
+### Changed
+- Screens start at most one new browser every half second, so placing lots of computers doesn't stall the game.
+
 ## [1.2.1] - 2026-12-03
 
 ### Added

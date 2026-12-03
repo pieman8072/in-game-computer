@@ -40,9 +40,16 @@ namespace IngameComputer
             this.capi = capi;
             this.mod = mod;
             DataDir = Path.Combine(GamePaths.DataPath, "ingamecomputer");
+            isSinglePlayer = capi.IsSinglePlayer;
             capi.Event.RegisterRenderer(this, EnumRenderStage.Opaque, "ingamecomputer-screens");
             tickId = capi.Event.RegisterGameTickListener(_ => UpdateSessions(), 500);
             capi.Event.LeaveWorld += Dispose;
+            // Ask about safety once, a while after the world has loaded (not during the busy start).
+            capi.Event.LevelFinalize += () =>
+            {
+                if (!Cfg.SafetyChosen && Cfg.EnableBrowser)
+                    capi.Event.RegisterCallback(_ => { if (!Cfg.SafetyChosen) ShowSafety(true); }, 45000);
+            };
 
             MeshData m = QuadMeshUtil.GetQuad();
             m.Uv = new float[] { 0, 1, 1, 1, 1, 0, 0, 0 }; // u flipped vs. the sign renderer: pages showed mirrored
@@ -99,6 +106,71 @@ namespace IngameComputer
             UpdateSessions();
         }
 
+        // ------------------------------------------------------------------ safety
+
+        private readonly HashSet<string> approvedSites = new HashSet<string>();
+
+        /// <summary>
+        /// May this player's browser load <paramref name="url"/> without asking? Yes for their own pages, the server's home
+        /// page, trusted and already allowed sites, single player (if trusted) or when asking is turned off.
+        /// </summary>
+        public bool MayLoad(BlockEntityComputer be, string url)
+        {
+            if (string.IsNullOrEmpty(url) || url == "about:blank") return true;
+            if (TrustsEverything) return true;
+            string by = be?.OpenedBy ?? "";
+            if (by.Length == 0 || by == myName) return true;
+            return SiteTrusted(url);
+        }
+
+        /// <summary>
+        /// May a running page go to <paramref name="url"/> (link, script, redirect)? Called on CEF's thread, so it only
+        /// reads settings and thread-safe state. Short links are refused when that's on; otherwise the same rules as
+        /// <see cref="MayLoad"/>, and anything goes while this player is using the screen.
+        /// </summary>
+        public bool MayNavigate(ScreenSession s, string url)
+        {
+            if (url.StartsWith("data:") || url.StartsWith("about:")) return true;
+            if (Cfg.BlockLinkShorteners && UrlRules.IsLinkShortener(url)) return false;
+            if (TrustsEverything || s.Driving) return true;
+            string by = s.Computer?.OpenedBy ?? "";
+            if (by.Length == 0 || by == myName) return true;
+            return SiteTrusted(url);
+        }
+
+        private bool TrustsEverything => (isSinglePlayer && Cfg.TrustAllInSinglePlayer) || !Cfg.AskBeforeOthersPages;
+        private readonly bool isSinglePlayer;
+        private volatile string myName = "";
+
+        private bool SiteTrusted(string url)
+        {
+            if (BlockEntityComputer.HostMatches(url, Cfg.TrustedHosts)) return true;
+            lock (approvedSites) return approvedSites.Contains(UrlRules.Host(url));
+        }
+
+        public void ApproveSite(string url)
+        {
+            string host = UrlRules.Host(url);
+            if (host.Length > 0) lock (approvedSites) approvedSites.Add(host);
+        }
+
+        /// <summary>The safety settings changed: waiting pages that are now allowed load.</summary>
+        public void SafetyChanged()
+        {
+            foreach (var s in sessions.Values)
+                if (s.PendingUrl != null && MayLoad(s.Computer, s.PendingUrl)) s.Approve();
+        }
+
+        public void ShowSafety(bool firstTime)
+        {
+            if (disposed) return;
+            safety?.TryClose();
+            safety = new GuiDialogComputerSafety(capi, this, firstTime);
+            safety.TryOpen();
+        }
+
+        private GuiDialogComputerSafety safety;
+
         /// <summary>Apply the page zoom setting to every running page.</summary>
         public void ApplyZoom()
         {
@@ -133,6 +205,7 @@ namespace IngameComputer
             mod.Logger.Notification("Starting the web browser engine (data in {0})", DataDir);
             CefEnvironment.UserAgentMode = Cfg.UserAgent ?? "";
             CefEnvironment.DnsMode = Cfg.Dns ?? "";
+            CefEnvironment.SafeMode = Cfg.SafeMode;
             CefEnvironment.Begin(DataDir, InstallHelper,
                 action => capi.Event.EnqueueMainThreadTask(action, "ingamecomputer-cef"),
                 msg => mod.Logger.Notification("[browser] {0}", msg));
@@ -156,6 +229,7 @@ namespace IngameComputer
             EntityPlayer me = capi.World.Player?.Entity;
             if (me == null) return;
             Vec3d eye = me.Pos.XYZ;
+            myName = capi.World.Player?.PlayerName ?? "";
             double range = Cfg.ScreenRange;
 
             // Stale entries: the block entity object was replaced (keep the browser) or the computer is gone.
@@ -235,6 +309,8 @@ namespace IngameComputer
                 try
                 {
                     sessions[d.Origin.Copy()] = new ScreenSession(capi, this, d);
+                    // One new browser per update (every 0.5 s): starting several at once is a noticeable hitch.
+                    break;
                 }
                 catch (Exception e)
                 {
@@ -329,10 +405,12 @@ namespace IngameComputer
                 OpenDialog(owner);
                 return;
             }
+            if (s.Approve()) return; // first touch on a waiting page loads it
             if (sel.Face != s.Display.Facing) return;
             Vec3d hit = sel.Position.ToVec3d().Add(sel.HitPosition);
             if (!s.Display.ToPixel(hit, s.Browser.Width, s.Browser.Height, out int px, out int py)) return;
             lastTouchMs[g.Origin.Copy()] = Environment.TickCount64;
+            s.Drive(TouchDriveMs);
             var b = s.Browser;
             b.Focus(true);
             b.MouseMove(px, py, CefEventFlags.None);
@@ -377,6 +455,7 @@ namespace IngameComputer
 
             foreach (var s in sessions.Values)
             {
+                if (IsDialogOn(s.Pos) && dialog.IsOpened()) s.Drive(3000);
                 s.UpdateSound(cam, view);
                 DisplayInfo d = s.Display;
                 Vec3d c = d.Center;
@@ -413,6 +492,7 @@ namespace IngameComputer
             sessions.Clear();
             known.Clear();
             dialog?.TryClose();
+            safety?.TryClose();
             quad?.Dispose();
             quad = null;
         }

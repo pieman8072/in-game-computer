@@ -50,11 +50,12 @@ namespace IngameComputer
             var sound = ElementBounds.Fixed(0, y, 30, 30); y += 30 + gap;
             var keepLabel = ElementBounds.Fixed(40, y + 4, w - 40, label);
             var keep = ElementBounds.Fixed(0, y, 30, 30); y += 30 + gap;
+            var safetyBtn = ElementBounds.Fixed(0, y, 160, 28); y += 28 + gap;
             var notes = Next(60);
 
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, zoomLabel, zoom, sizeLabel, size, rateLabel, rate, detailLabel, detail, maxLabel, max, soundLabel, sound, keepLabel, keep, notes);
+            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, zoomLabel, zoom, sizeLabel, size, rateLabel, rate, detailLabel, detail, maxLabel, max, soundLabel, sound, keepLabel, keep, safetyBtn, notes);
             ElementBounds dialogBounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.RightMiddle)
                 .WithFixedAlignmentOffset(-GuiStyle.DialogToScreenPadding, 0);
 
@@ -107,6 +108,7 @@ namespace IngameComputer
                     .AddStaticText(L("settings-sound"), labelFont, soundLabel)
                     .AddSwitch(OnKeep, keep, "keep")
                     .AddStaticText(L("settings-keep"), labelFont, keepLabel)
+                    .AddSmallButton(L("settings-safety"), () => { manager.ShowSafety(false); return true; }, safetyBtn, EnumButtonStyle.Small, "safety")
                     .AddDynamicText("", help, notes, "notes")
                 .EndChildElements()
                 .Compose();
@@ -194,6 +196,8 @@ namespace IngameComputer
             bool engineRunning = CefEnvironment.State == EngineState.Ready;
             if (engineRunning && CefEnvironment.FirefoxModeFor(Cfg.UserAgent) != CefEnvironment.FirefoxMode)
                 note += L("settings-restart") + "\n";
+            if (engineRunning && Cfg.SafeMode != CefEnvironment.RunningSafeMode)
+                note += L("settings-restart-safe") + "\n";
             if (engineRunning && !string.IsNullOrEmpty(CefEnvironment.DnsStatus))
                 note += L("settings-dns-now", CefEnvironment.DnsStatus);
             SingleComposer.GetDynamicText("notes")?.SetNewText(note.Trim());

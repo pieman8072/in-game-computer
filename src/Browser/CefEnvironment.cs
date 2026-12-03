@@ -110,6 +110,11 @@ namespace IngameComputer.Browser
             protected override void Execute() => action();
         }
 
+        /// <summary>Safe mode: V8 without its JIT compilers (--jitless). Most real Chromium attacks go through the JIT. Read once at start.</summary>
+        public static bool SafeMode;
+        /// <summary>Whether the running engine started in safe mode.</summary>
+        public static bool RunningSafeMode { get; private set; }
+
         public static bool FirefoxMode => FirefoxModeFor(UserAgentMode);
         public static bool FirefoxModeFor(string mode) => string.Equals(mode?.Trim(), "firefox", StringComparison.OrdinalIgnoreCase);
         /// <summary>
@@ -401,11 +406,12 @@ namespace IngameComputer.Browser
                 BackgroundColor = new CefColor(255, 255, 255, 255),
             };
             if (FirefoxMode) settings.UserAgent = FirefoxUserAgent;
+            RunningSafeMode = SafeMode;
             var app = new IgcCefApp(CefDir);
             string exe = Environment.ProcessPath;
             CefRuntime.Initialize(new CefMainArgs(new[] { string.IsNullOrEmpty(exe) ? "VintageStory" : exe }), settings, app, IntPtr.Zero);
             state = EngineState.Ready;
-            log($"Browser engine ready (Chromium {CefRuntime.ChromeVersion}{(FirefoxMode ? ", says it is Firefox" : "")})");
+            log($"Browser engine ready (Chromium {CefRuntime.ChromeVersion}{(FirefoxMode ? ", says it is Firefox" : "")}{(SafeMode ? ", safe mode: no JavaScript JIT" : "")})");
         }
 
         /// <summary>Human readable status for the GUI.</summary>
@@ -494,6 +500,8 @@ namespace IngameComputer.Browser
             cl.AppendSwitch("disable-renderer-backgrounding");
             cl.AppendSwitch("disable-background-timer-throttling");
             cl.AppendSwitch("disable-extensions");
+            // Safe mode: no JavaScript JIT in the page processes (passed on to every renderer).
+            if (CefEnvironment.SafeMode) cl.AppendSwitch("js-flags", "--jitless");
             // Windows display scaling (125 %, 150 %...) made Chromium paint bigger than the screen we asked for.
             cl.AppendSwitch("force-device-scale-factor", "1");
             cl.AppendSwitch("no-first-run");

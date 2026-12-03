@@ -116,7 +116,8 @@ namespace IngameComputer
             Block sb = sapi.World.GetBlock(new AssetLocation(M, "screen-east"));
             string sname = sb?.GetHeldItemName(new ItemStack(sb)) ?? "";
             Check("touch screen name translated", sname == "Touch screen", sname);
-            foreach (string k in new[] { "blockhelp-touch", "blockhelp-open", "info-screen-notrect", "settings-detail" })
+            foreach (string k in new[] { "blockhelp-touch", "blockhelp-open", "info-screen-notrect", "settings-detail",
+                         "safety-title", "safety-intro", "safety-ask", "safety-safe", "safety-single", "safety-short", "error-notallowed" })
                 Check($"lang '{k}' translated", Lang.Get(M + ":" + k) != M + ":" + k, "missing");
             string size = Lang.Get(M + ":info-screen-size", 3, 2);
             Check("screen size text", size.Contains("3") && size.Contains("2"), size);
@@ -303,6 +304,16 @@ namespace IngameComputer
             IngameComputerModSystem.Config.BlockedHosts.Add("blocked.test");
             Check("blocked host refused", !be.TrySetUrl("https://www.blocked.test/", out string r2) && r2 == "ingamecomputer:error-blocked", r2);
             IngameComputerModSystem.Config.BlockedHosts.Remove("blocked.test");
+            var allowed = IngameComputerModSystem.Config.AllowedHosts;
+            allowed.Add("youtube.com");
+            Check("allow-list: other sites refused", !be.TrySetUrl("https://example.org/", out string r3) && r3 == "ingamecomputer:error-notallowed", r3);
+            Check("allow-list: listed site and its subdomains allowed", be.TrySetUrl("https://music.youtube.com/", out _) && be.Url == "https://music.youtube.com/", be.Url);
+            allowed.Remove("youtube.com");
+            Check("allow-list empty = everything allowed", BlockEntityComputer.IsAllowed("https://example.org/", allowed), "");
+            Check("host match ignores www.", BlockEntityComputer.HostMatches("https://www.wikipedia.org/x", new[] { "www.wikipedia.org" }), "");
+            Check("short links recognised", UrlRules.IsLinkShortener("https://bit.ly/abc") && UrlRules.IsLinkShortener("https://www.tinyurl.com/x")
+                && !UrlRules.IsLinkShortener("https://www.youtube.com/") && !UrlRules.IsLinkShortener("https://notbit.ly/"), "");
+            Check("host match doesn't match look-alikes", !BlockEntityComputer.HostMatches("https://notyoutube.com/", new[] { "youtube.com" }), "");
             Check("empty address = home page", be.TrySetUrl("", out _) && be.Url == home, be.Url);
             be.TrySetUrl("https://www.vintagestory.at/", out _);
 
@@ -316,10 +327,12 @@ namespace IngameComputer
             be.ToTreeAttributes(tree);
             be.Url = "changed";
             be.Volume = 1;
+            be.OpenedBy = "nobody";
             be.FromTreeAttributes(tree, world);
             var copy = be;
             Check("address saved and loaded", copy.Url == "https://www.vintagestory.at/", copy.Url);
             Check("volume saved and loaded", copy.Volume == 42, copy.Volume.ToString());
+            Check("who opened the page saved and loaded", copy.OpenedBy == "", copy.OpenedBy);
 
             var sound = new AssetLocation("game:sounds/block/anvil1.ogg");
             Check($"{sound} is playable", BlockEntityComputer.IsPlayableSound(sapi, sound), "refused");

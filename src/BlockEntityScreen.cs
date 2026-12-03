@@ -26,6 +26,7 @@ namespace IngameComputer
                     {
                         Url = other.Url;
                         Volume = other.Volume;
+                        OpenedBy = other.OpenedBy;
                         break;
                     }
                 }
@@ -55,9 +56,10 @@ namespace IngameComputer
             foreach (BlockPos p in Group(Api.World.BlockAccessor).Members)
             {
                 if (p.Equals(Pos) || !(Api.World.BlockAccessor.GetBlockEntity(p) is BlockEntityScreen other)) continue;
-                if (other.Url == Url && other.Volume == Volume) continue;
+                if (other.Url == Url && other.Volume == Volume && other.OpenedBy == OpenedBy) continue;
                 other.Url = Url;
                 other.Volume = Volume;
+                other.OpenedBy = OpenedBy;
                 other.MarkDirty(true);
                 changed++;
             }

@@ -28,7 +28,8 @@ namespace IngameComputer.BrowserTest
             string helperSrc = Path.GetFullPath(args[1]);
             results = Path.GetFullPath(args[2]);
             Directory.CreateDirectory(results);
-            if (args.Length > 3) CefEnvironment.UserAgentMode = args[3];
+            if (args.Length > 3) CefEnvironment.UserAgentMode = args[3] == "normal" ? "" : args[3];
+            if (args.Length > 4 && args[4] == "safe") CefEnvironment.SafeMode = true;
             Add($"INFO platform {CefEnvironment.Rid}, .NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
 
             var sw = Stopwatch.StartNew();
@@ -239,6 +240,35 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                 Wait(() => !b.IsLoading && b.LastError == null && b.Address.Contains("googlesyndication"), 30);
                 System.Threading.Thread.Sleep(2000);
                 Add($"INFO ad server with normal DNS again: address '{b.Address}', error {b.LastError}");
+            }
+
+            // Safe mode = V8 without JIT; WebAssembly needs the JIT, so it disappears (a cheap way to see the flag works).
+            {
+                string jp = "data:text/html;charset=utf-8," + Uri.EscapeDataString(
+                    "<html><head><title>j</title></head><body><script>document.title='WASM:'+(typeof WebAssembly)</script></body></html>");
+                b.LoadUrl(jp);
+                Wait(() => b.Title.StartsWith("WASM:"), 10);
+                if (CefEnvironment.SafeMode)
+                    Check("safe mode: JavaScript runs without the JIT (no WebAssembly)", b.Title == "WASM:undefined", $"title '{b.Title}'");
+                else
+                    Check("normal mode: JIT on (WebAssembly there)", b.Title == "WASM:object", $"title '{b.Title}'");
+            }
+
+            // Navigation filter (safety): a script or redirect to a refused site is stopped before it loads.
+            {
+                string blockedTo = null;
+                b.NavigationFilter = (url, gesture) => !url.Contains("example.net") && !UrlRules.IsLinkShortener(url);
+                b.NavigationBlocked += url => blockedTo = url;
+                string np = "data:text/html;charset=utf-8," + Uri.EscapeDataString(
+                    "<html><head><title>nav</title></head><body><script>setTimeout(function(){location.href='https://example.net/'},200)</script></body></html>");
+                b.LoadUrl(np);
+                bool stopped = Wait(() => blockedTo != null, 10);
+                Check("a page script going to a refused site is stopped", stopped && blockedTo.Contains("example.net") && !b.Address.Contains("example.net"),
+                    $"blocked '{blockedTo}', address '{b.Address}'");
+                blockedTo = null;
+                b.LoadUrl("https://bit.ly/3example");
+                Check("a short link is stopped", Wait(() => blockedTo != null, 10) && blockedTo.Contains("bit.ly"), $"blocked '{blockedTo}', address '{b.Address}'");
+                b.NavigationFilter = null;
             }
 
             // Page zoom (settings): 200 % makes the page see twice the device pixel ratio.
