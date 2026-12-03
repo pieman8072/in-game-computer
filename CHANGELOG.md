@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [Unreleased]
+
+### Changed
+- README: a Privacy section on what is and isn't shared with the server and other players (repo only).
+
 ## [1.0.13] - 2026-12-03
 
 ### Fixed

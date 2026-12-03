@@ -17,9 +17,26 @@ Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runti
 
 ## Good to know
 - Each player's game runs its own copy of the page: everyone sees the same address, but not the same scroll position or video time. The page follows whoever uses the computer.
-- Logins and cookies are kept on your own computer (`VintagestoryData/ingamecomputer/profile`).
+- Logins and cookies are kept on your own computer only; see **Privacy** below.
 - Chromium here has the free codecs only: YouTube and most sites work; a few sites that need H.264 video (e.g. Twitch) may not play.
 - Screens more than 24 blocks away switch off, and at most 4 run at once (nearest first). Both can be changed.
+
+## Privacy: what is and isn't shared
+
+**Shared with the server and every player near the computer:**
+- The web address the computer is on (the full address, including anything after `?` or `#`).
+- The computer's volume, and sounds played from the Sounds app.
+- The server saves the address and volume with the world.
+
+**Never leaves your own PC:**
+- Your logins, cookies, passwords you type, site data and browsing history. They're kept in `VintagestoryData/ingamecomputer/profile` on your PC. The server and other players never get them.
+- What the page looks like for you. Each player's game loads the address with its own browser, so if you're logged in to a site, other players load the same address and see it logged out, or logged in as themselves.
+- What you type into a page, your scrolling and your clicks. Only the address changes when a click opens a new page.
+
+**Good to know:**
+- Your logins work on every computer, in every world and on every server you play on, because there's one profile per PC. To log out of everything, close the game and delete the `profile` folder.
+- A few sites put private things in the address itself (for example password-reset links, private share links or one-time codes). Don't open those on a computer other players are near: they'd get the same address.
+- The mod downloads the Chromium browser engine once, from nuget.org. Websites you visit see your own internet connection, like any browser.
 
 ## Settings
 **Server** (`ModConfig/ingamecomputer.json`):
