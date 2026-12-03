@@ -39,6 +39,8 @@ Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runti
 - The mod downloads the Chromium browser engine once, from nuget.org. Websites you visit see your own internet connection, like any browser.
 
 ## Settings
+The **Settings** button in the computer window changes your own browser settings (DNS with optional ad blocking, browser identity, picture size, frame rate, in-world sound). They're also in the files below.
+
 **Server** (`ModConfig/ingamecomputer.json`):
 - `HomePage`: what new computers and the Home button open (default DuckDuckGo).
 - `SearchUrl`: where address-bar text that isn't an address is searched.
@@ -51,6 +53,7 @@ Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runti
 - `ScreenWidth`, `ScreenHeight`, `FrameRate`: picture size and smoothness (default 1280 x 720 at 30 fps).
 - `InWorldSound`: `true` plays page sound from the screen in the world; `false` plays it through your speakers (muted when you're far away).
 - `SoundRange`, `Volume`: how far page sound carries and how loud it is overall.
+- `Dns`: `""` (your PC's DNS), `"cloudflare"`, `"cloudflare-malware"`, `"cloudflare-family"`, `"adguard"` (blocks ads and trackers) or your own `https://` DNS-over-HTTPS address.
 - `UserAgent`: `"firefox"` makes the browser say it is Firefox, which sometimes gets past Google's sign-in block for embedded browsers (or type `.igc useragent firefox` in chat). Restart the game after changing it.
 
 ## Installing

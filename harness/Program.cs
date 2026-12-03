@@ -218,6 +218,29 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                     Check("normal mode: the page sees Chrome", b.Title.Contains("Chrome/"), $"title '{b.Title}'");
             }
 
+            // Encrypted DNS with an ad-blocking provider (settings window): normal sites load, ad servers don't.
+            {
+                CefEnvironment.ApplyDns("adguard");
+                bool set = Wait(() => (CefEnvironment.DnsStatus ?? "").Contains("adguard"), 10);
+                Check("DNS over HTTPS can be switched on (AdGuard)", set, $"status '{CefEnvironment.DnsStatus}'");
+                b.LastError = null;
+                b.LoadUrl("https://example.com/");
+                Check("with AdGuard DNS a normal site still loads", Wait(() => b.Title == "Example Domain" && !b.IsLoading, 30),
+                    $"title '{b.Title}' error {b.LastError}");
+                b.LastError = null;
+                b.LoadUrl("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js");
+                bool blocked = Wait(() => b.LastError != null, 30);
+                Check("with AdGuard DNS an ad server is blocked", blocked, $"address '{b.Address}', error {b.LastError}");
+                Add($"INFO ad server with AdGuard DNS: {b.LastError}");
+                CefEnvironment.ApplyDns("");
+                Wait(() => CefEnvironment.DnsStatus == "normal DNS", 10);
+                b.LastError = null;
+                b.LoadUrl("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js");
+                Wait(() => !b.IsLoading && b.LastError == null && b.Address.Contains("googlesyndication"), 30);
+                System.Threading.Thread.Sleep(2000);
+                Add($"INFO ad server with normal DNS again: address '{b.Address}', error {b.LastError}");
+            }
+
             // Several screens at once (MaxActiveScreens).
             using var b2 = new WebBrowser("about:blank", 640, 360, 15, captureAudio: false);
             Check("a second browser runs alongside", Wait(() => b2.IsCreated && b2.FramesPainted > 0, 20), $"{b2.FramesPainted} frames");

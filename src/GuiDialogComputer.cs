@@ -22,6 +22,7 @@ namespace IngameComputer
         private ElementBounds pageBounds;
         private string lastShownAddress;
         private GuiDialogComputerSounds sounds;
+        private GuiDialogComputerSettings settings;
 
         public BlockPos Pos => be.Pos;
         public override string ToggleKeyCombinationCode => null;
@@ -44,16 +45,17 @@ namespace IngameComputer
             ElementBounds fwd = ElementBounds.Fixed(36, top, 32, bh);
             ElementBounds reload = ElementBounds.Fixed(72, top, 32, bh);
             ElementBounds home = ElementBounds.Fixed(108, top, 50, bh);
-            ElementBounds url = ElementBounds.Fixed(164, top, 506, bh);
-            ElementBounds go = ElementBounds.Fixed(676, top, 40, bh);
-            ElementBounds snd = ElementBounds.Fixed(722, top, 80, bh);
+            ElementBounds url = ElementBounds.Fixed(164, top, 420, bh);
+            ElementBounds go = ElementBounds.Fixed(590, top, 40, bh);
+            ElementBounds snd = ElementBounds.Fixed(636, top, 80, bh);
+            ElementBounds set = ElementBounds.Fixed(722, top, 80, bh);
             ElementBounds vol = ElementBounds.Fixed(810, top + 3, 150, 20);
             pageBounds = ElementBounds.Fixed(0, top + bh + 8, PageW, PageH);
             ElementBounds status = ElementBounds.Fixed(0, top + bh + 8 + PageH + 6, PageW, 20);
 
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(back, fwd, reload, home, url, go, snd, vol, pageBounds, status);
+            bg.WithChildren(back, fwd, reload, home, url, go, snd, set, vol, pageBounds, status);
             ElementBounds dialogBounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.CenterMiddle);
 
             CairoFont small = CairoFont.WhiteSmallText();
@@ -68,6 +70,7 @@ namespace IngameComputer
                     .AddTextInput(url, _ => { }, small, "url")
                     .AddSmallButton(Lang.Get("ingamecomputer:gui-go"), () => { Navigate(); return true; }, go, EnumButtonStyle.Small, "go")
                     .AddSmallButton(Lang.Get("ingamecomputer:gui-sounds"), () => { OpenSounds(); return true; }, snd, EnumButtonStyle.Small, "sounds")
+                    .AddSmallButton(Lang.Get("ingamecomputer:gui-settings"), () => { OpenSettings(); return true; }, set, EnumButtonStyle.Small, "settings")
                     .AddSlider(OnVolume, vol, "volume")
                     .AddInset(pageBounds, 2, 0.6f)
                     .AddInteractiveElement(new GuiElementBrowserView(capi, pageBounds, () => Session), "page")
@@ -97,9 +100,18 @@ namespace IngameComputer
             FocusPage();
         }
 
+        private void OpenSettings()
+        {
+            if (settings != null && settings.IsOpened()) { settings.TryClose(); return; }
+            sounds?.TryClose();
+            settings = new GuiDialogComputerSettings(capi, manager);
+            settings.TryOpen();
+        }
+
         private void OpenSounds()
         {
             if (sounds != null && sounds.IsOpened()) { sounds.TryClose(); return; }
+            settings?.TryClose();
             sounds = new GuiDialogComputerSounds(capi, manager, be);
             sounds.TryOpen();
         }
@@ -168,6 +180,7 @@ namespace IngameComputer
             base.OnGuiClosed();
             (SingleComposer.GetElement("page") as GuiElementBrowserView)?.Release();
             sounds?.TryClose();
+            settings?.TryClose();
             capi.Event.UnregisterGameTickListener(tickId);
             manager.DialogClosed(this);
         }

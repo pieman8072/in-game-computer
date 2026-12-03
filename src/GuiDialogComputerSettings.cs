@@ -1,0 +1,156 @@
+using System;
+using System.Linq;
+using IngameComputer.Browser;
+using Vintagestory.API.Client;
+using Vintagestory.API.Config;
+
+namespace IngameComputer
+{
+    /// <summary>
+    /// Your own browser settings (this PC only, saved in ModConfig/ingamecomputer-client.json): DNS, browser identity,
+    /// picture size, frame rate and in-world sound. Opens beside the computer window from its Settings button.
+    /// </summary>
+    public class GuiDialogComputerSettings : GuiDialog
+    {
+        private static readonly string[] Sizes = { "1280x720", "1600x900", "1920x1080", "2560x1440" };
+        private static readonly string[] Rates = { "15", "30", "60" };
+
+        private readonly ScreenManager manager;
+        private readonly long tickId;
+
+        public override string ToggleKeyCombinationCode => null;
+
+        public GuiDialogComputerSettings(ICoreClientAPI capi, ScreenManager manager) : base(capi)
+        {
+            this.manager = manager;
+            Compose();
+            tickId = capi.Event.RegisterGameTickListener(_ => UpdateNotes(), 500);
+        }
+
+        private static ClientConfig Cfg => IngameComputerModSystem.ClientSettings;
+        private static string L(string key, params object[] args) => Lang.Get("ingamecomputer:" + key, args);
+
+        private void Compose()
+        {
+            const double w = 380, label = 20, box = 28, gap = 10;
+            double y = GuiStyle.TitleBarHeight + 6;
+            ElementBounds Next(double h) { var b = ElementBounds.Fixed(0, y, w, h); y += h; return b; }
+
+            var dnsLabel = Next(label); var dns = Next(box); var dnsHelp = Next(36); y += gap;
+            var uaLabel = Next(label); var ua = Next(box); var uaHelp = Next(36); y += gap;
+            var sizeLabel = Next(label); var size = Next(box); y += gap;
+            var rateLabel = Next(label); var rate = Next(box); y += gap;
+            var soundLabel = ElementBounds.Fixed(40, y + 4, w - 40, label);
+            var sound = ElementBounds.Fixed(0, y, 30, 30); y += 30 + gap;
+            var notes = Next(60);
+
+            ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
+            bg.BothSizing = ElementSizing.FitToChildren;
+            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, sizeLabel, size, rateLabel, rate, soundLabel, sound, notes);
+            ElementBounds dialogBounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.RightMiddle)
+                .WithFixedAlignmentOffset(-GuiStyle.DialogToScreenPadding, 0);
+
+            // DNS: presets, plus the custom address from the config file if there is one.
+            var dnsCodes = CefEnvironment.DnsPresets.Select(p => p.code).ToList();
+            var dnsNames = CefEnvironment.DnsPresets.Select(p => p.name).ToList();
+            string curDns = Cfg.Dns ?? "";
+            int dnsIndex = dnsCodes.FindIndex(c => string.Equals(c, curDns, StringComparison.OrdinalIgnoreCase));
+            if (dnsIndex < 0) { dnsCodes.Add(curDns); dnsNames.Add(L("settings-dns-custom", curDns)); dnsIndex = dnsCodes.Count - 1; }
+
+            string[] uaCodes = { "", "firefox" };
+            string[] uaNames = { L("settings-ua-normal"), L("settings-ua-firefox") };
+            int uaIndex = CefEnvironment.FirefoxModeFor(Cfg.UserAgent) ? 1 : 0;
+
+            var sizes = Sizes.ToList();
+            string curSize = $"{Cfg.ScreenWidth}x{Cfg.ScreenHeight}";
+            if (!sizes.Contains(curSize)) sizes.Add(curSize);
+            var rates = Rates.ToList();
+            if (!rates.Contains(Cfg.FrameRate.ToString())) rates.Add(Cfg.FrameRate.ToString());
+
+            CairoFont labelFont = CairoFont.WhiteSmallText();
+            CairoFont help = CairoFont.WhiteDetailText();
+            SingleComposer = capi.Gui.CreateCompo("ingamecomputer-settings", dialogBounds)
+                .AddShadedDialogBG(bg)
+                .AddDialogTitleBar(L("settings-title"), () => TryClose())
+                .BeginChildElements(bg)
+                    .AddStaticText(L("settings-dns"), labelFont, dnsLabel)
+                    .AddDropDown(dnsCodes.ToArray(), dnsNames.ToArray(), dnsIndex, OnDns, dns, "dns")
+                    .AddStaticText(L("settings-dns-help"), help, dnsHelp)
+                    .AddStaticText(L("settings-ua"), labelFont, uaLabel)
+                    .AddDropDown(uaCodes, uaNames, uaIndex, OnUserAgent, ua, "ua")
+                    .AddStaticText(L("settings-ua-help"), help, uaHelp)
+                    .AddStaticText(L("settings-size"), labelFont, sizeLabel)
+                    .AddDropDown(sizes.ToArray(), sizes.ToArray(), sizes.IndexOf(curSize), OnSize, size, "size")
+                    .AddStaticText(L("settings-rate"), labelFont, rateLabel)
+                    .AddDropDown(rates.ToArray(), rates.Select(r => r + " fps").ToArray(), rates.IndexOf(Cfg.FrameRate.ToString()), OnRate, rate, "rate")
+                    .AddSwitch(OnSound, sound, "sound")
+                    .AddStaticText(L("settings-sound"), labelFont, soundLabel)
+                    .AddDynamicText("", help, notes, "notes")
+                .EndChildElements()
+                .Compose();
+            SingleComposer.GetSwitch("sound").SetValue(Cfg.InWorldSound);
+            UpdateNotes();
+        }
+
+        private void Save() => IngameComputerModSystem.SaveClientSettings(capi);
+
+        private void OnDns(string code, bool selected)
+        {
+            Cfg.Dns = code ?? "";
+            Save();
+            CefEnvironment.ApplyDns(Cfg.Dns); // takes effect right away
+            manager.ReloadScreens();
+            UpdateNotes();
+        }
+
+        private void OnUserAgent(string code, bool selected)
+        {
+            Cfg.UserAgent = code ?? "";
+            Save();
+            UpdateNotes();
+        }
+
+        private void OnSize(string code, bool selected)
+        {
+            var parts = (code ?? "").Split('x');
+            if (parts.Length != 2 || !int.TryParse(parts[0], out int w) || !int.TryParse(parts[1], out int h)) return;
+            Cfg.ScreenWidth = w;
+            Cfg.ScreenHeight = h;
+            Save();
+            manager.RestartScreens();
+        }
+
+        private void OnRate(string code, bool selected)
+        {
+            if (!int.TryParse(code, out int fps)) return;
+            Cfg.FrameRate = fps;
+            Save();
+            manager.RestartScreens();
+        }
+
+        private void OnSound(bool on)
+        {
+            Cfg.InWorldSound = on;
+            Save();
+            manager.RestartScreens();
+        }
+
+        private void UpdateNotes()
+        {
+            if (!IsOpened() || SingleComposer == null) return;
+            string note = "";
+            bool engineRunning = CefEnvironment.State == EngineState.Ready;
+            if (engineRunning && CefEnvironment.FirefoxModeFor(Cfg.UserAgent) != CefEnvironment.FirefoxMode)
+                note += L("settings-restart") + "\n";
+            if (engineRunning && !string.IsNullOrEmpty(CefEnvironment.DnsStatus))
+                note += L("settings-dns-now", CefEnvironment.DnsStatus);
+            SingleComposer.GetDynamicText("notes")?.SetNewText(note.Trim());
+        }
+
+        public override void OnGuiClosed()
+        {
+            base.OnGuiClosed();
+            capi.Event.UnregisterGameTickListener(tickId);
+        }
+    }
+}

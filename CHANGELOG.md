@@ -2,10 +2,18 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-03
+
+### Added
+- **Settings button** in the computer window. It opens your own browser settings beside it (they're for you only and saved on your PC):
+  - **DNS:** your PC's normal DNS, Cloudflare, Cloudflare blocking malware, Cloudflare blocking malware + adult sites, or **AdGuard, which blocks most ads and trackers** (not YouTube ads). Encrypted, only for the in-game browser, and it switches right away.
+  - **Browser identity:** normal or Firefox (can help with Google sign-in; needs a game restart).
+  - **Picture size** (720p up to 1440p) and **frame rate** (15, 30 or 60 fps), applied right away.
+  - **Page sound from the screen in the world** on or off.
+- `"Dns"` in `ModConfig/ingamecomputer-client.json` also takes your own DNS-over-HTTPS address.
 
 ### Changed
-- README: a Privacy section on what is and isn't shared with the server and other players (repo only).
+- README: a Privacy section on what is and isn't shared with the server and other players.
 
 ## [1.0.13] - 2026-12-03
 

@@ -90,6 +90,20 @@ namespace IngameComputer
             if (dialog == d) dialog = null;
         }
 
+        /// <summary>Close every running browser; they start again (with the current settings) within half a second.</summary>
+        public void RestartScreens()
+        {
+            foreach (var s in sessions.Values) s.Dispose();
+            sessions.Clear();
+            UpdateSessions();
+        }
+
+        /// <summary>Reload every running page (e.g. after a DNS change).</summary>
+        public void ReloadScreens()
+        {
+            foreach (var s in sessions.Values) s.Browser.Reload();
+        }
+
         public ScreenSession SessionAt(BlockPos pos) => sessions.TryGetValue(pos, out var s) ? s : null;
 
         /// <summary>Send something to the server for this computer.</summary>
@@ -106,6 +120,7 @@ namespace IngameComputer
             Directory.CreateDirectory(DataDir);
             mod.Logger.Notification("Starting the web browser engine (data in {0})", DataDir);
             CefEnvironment.UserAgentMode = Cfg.UserAgent ?? "";
+            CefEnvironment.DnsMode = Cfg.Dns ?? "";
             CefEnvironment.Begin(DataDir, InstallHelper,
                 action => capi.Event.EnqueueMainThreadTask(action, "ingamecomputer-cef"),
                 msg => mod.Logger.Notification("[browser] {0}", msg));
@@ -163,10 +178,10 @@ namespace IngameComputer
 
             WatchHelpers();
 
-            if (!audioChecked)
+            if (!audioChecked && Cfg.InWorldSound)
             {
                 audioChecked = true;
-                if (Cfg.InWorldSound && !OpenAL.TryInit())
+                if (!OpenAL.TryInit())
                     mod.Logger.Warning("In-world web sound is off ({0}); pages play through your speakers instead.", OpenAL.Problem);
             }
 

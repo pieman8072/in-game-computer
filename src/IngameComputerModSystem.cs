@@ -9,6 +9,13 @@ namespace IngameComputer
     public class IngameComputerModSystem : ModSystem
     {
         public const string ModId = "ingamecomputer";
+        public const string ClientConfigFile = ModId + "-client.json";
+
+        public static void SaveClientSettings(ICoreClientAPI capi)
+        {
+            try { capi.StoreModConfig(ClientSettings, ClientConfigFile); }
+            catch (Exception e) { capi.Logger.Warning("[ingamecomputer] Could not save the client settings: {0}", e.Message); }
+        }
 
         /// <summary>Server settings (ModConfig/ingamecomputer.json).</summary>
         public static ServerConfig Config { get; private set; } = new ServerConfig();
@@ -41,7 +48,7 @@ namespace IngameComputer
         public override void StartClientSide(ICoreClientAPI capi)
         {
             base.StartClientSide(capi);
-            ClientSettings = LoadConfig(capi, ModId + "-client.json", () => new ClientConfig());
+            ClientSettings = LoadConfig(capi, ClientConfigFile, () => new ClientConfig());
             Screens = new ScreenManager(capi, Mod);
 
             capi.ChatCommands.Create("igc")
@@ -62,7 +69,7 @@ namespace IngameComputer
                         }
                         string mode = (string)args[0];
                         cfg.UserAgent = mode == "firefox" ? "firefox" : "";
-                        capi.StoreModConfig(cfg, ModId + "-client.json");
+                        SaveClientSettings(capi);
                         return TextCommandResult.Success(mode == "firefox"
                             ? "The browser will say it is Firefox after you restart the game (for Google sign-in). If sites misbehave, use .igc useragent normal"
                             : "The browser will use its normal user agent after you restart the game.");
@@ -142,5 +149,12 @@ namespace IngameComputer
         /// browsers. "" = normal. Takes effect after restarting the game. Command: .igc useragent firefox|normal
         /// </summary>
         public string UserAgent { get; set; } = "";
+
+        /// <summary>
+        /// Encrypted DNS for the in-game browser: "" (your PC's DNS), "cloudflare", "cloudflare-malware",
+        /// "cloudflare-family", "adguard" (blocks ads + trackers) or your own https:// DNS-over-HTTPS address.
+        /// Changes right away from the computer's Settings window.
+        /// </summary>
+        public string Dns { get; set; } = "";
     }
 }

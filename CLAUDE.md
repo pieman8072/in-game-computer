@@ -12,6 +12,8 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
     leave. `MultiThreadedMessageLoop = true` on both platforms (no pumping). Flags in `CefFlags`: no GPU (software
     compositing so Chromium never touches the game's GL context), autoplay without a gesture, CefGlue's YouTube fix. `UserAgentMode` "firefox" (client config `UserAgent`, `.igc useragent`):
     Firefox UA + `UserAgentClientHint` disabled, a Google sign-in workaround (Google blocks CEF); CI's Windows harness runs in it.
+    `DnsMode`/`ApplyDns`: DNS over HTTPS via global prefs `dns_over_https.mode/templates` (CefPreferenceManager, UI thread,
+    first in `OnContextInitialized`); live switchable; harness checks AdGuard blocks an ad server.
     `libcef` is resolved with `NativeLibrary.SetDllImportResolver` on our assembly (CefGlue is compiled into our DLL),
     which also routes our OpenAL imports (`NativeResolvers.Extra`). Only one resolver per assembly is allowed.
   - `WebBrowser.cs`: one off-screen browser. `OnPaint` copies BGRA into `int[]` (popups composited on top);
@@ -39,7 +41,8 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
   Chromium syncs video as if sound plays instantly; recreated when the game's OpenAL context changes
   (toggling directional audio makes a new one; `WorldAudio.StillValid`); fallback = CEF plays to speakers, muted beyond range),
   `GuiDialogComputer` (address bar etc.; page drawn with `Render2DTexture` at z 80; mouse/keys forwarded while the page
-  has focus; `CaptureAllInputs` while focused), `GuiDialogComputerSounds` (all `sounds/*.ogg` assets, dropdown of 200 matches).
+  has focus; `CaptureAllInputs` while focused), `GuiDialogComputerSettings` (per-player client settings, saved to the client config; size/fps/sound
+  restart sessions via `ScreenManager.RestartScreens`), `GuiDialogComputerSounds` (all `sounds/*.ogg` assets, dropdown of 200 matches).
 - Only the client whose window is open on a computer reports address changes (link clicks) to the server; others follow.
 - Screen geometry (`ScreenGeometry`) must match `tools/gen_assets.py` (model faces north, screen 14 x 7.875 px,
   centre y 8.4375, front at z 6.9). Matrixf rotation for the +Z quad: S 0, E 90, N 180, W 270.

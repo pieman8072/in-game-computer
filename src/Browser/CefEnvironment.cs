@@ -47,7 +47,71 @@ namespace IngameComputer.Browser
         /// Read once when the engine starts (it can't change until the game restarts).
         /// </summary>
         public static string UserAgentMode = "";
-        public static bool FirefoxMode => string.Equals(UserAgentMode?.Trim(), "firefox", StringComparison.OrdinalIgnoreCase);
+        /// <summary>
+        /// Encrypted DNS (DNS over HTTPS) for the in-game browser only: "" = the PC's normal DNS, a preset name from
+        /// <see cref="DnsPresets"/>, or a custom https:// DoH address. Can change while running (<see cref="ApplyDns"/>).
+        /// </summary>
+        public static volatile string DnsMode = "";
+        /// <summary>Result of the last DNS change, for the settings window.</summary>
+        public static volatile string DnsStatus = "";
+
+        public static readonly (string code, string name, string url)[] DnsPresets =
+        {
+            ("", "Your PC's normal DNS", null),
+            ("cloudflare", "Cloudflare (fast, private)", "https://cloudflare-dns.com/dns-query"),
+            ("cloudflare-malware", "Cloudflare: block malware", "https://security.cloudflare-dns.com/dns-query"),
+            ("cloudflare-family", "Cloudflare: block malware + adult", "https://family.cloudflare-dns.com/dns-query"),
+            ("adguard", "AdGuard: block ads + trackers", "https://dns.adguard-dns.com/dns-query"),
+        };
+
+        /// <summary>The DoH address for a mode, or null for the normal DNS.</summary>
+        public static string DnsTemplate(string mode)
+        {
+            mode = (mode ?? "").Trim();
+            if (mode.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return mode;
+            foreach (var p in DnsPresets) if (string.Equals(p.code, mode, StringComparison.OrdinalIgnoreCase)) return p.url;
+            return null;
+        }
+
+        /// <summary>Switch DNS now (if the engine runs) or once it starts.</summary>
+        public static void ApplyDns(string mode)
+        {
+            DnsMode = mode ?? "";
+            if (state == EngineState.Ready) CefRuntime.PostTask(CefThreadId.UI, new ActionTask(ApplyDnsNow));
+        }
+
+        /// <summary>CEF UI thread. Chromium's own DoH settings live in its global ("local state") preferences.</summary>
+        internal static void ApplyDnsNow()
+        {
+            try
+            {
+                var pm = CefPreferenceManager.GetGlobalPreferenceManager();
+                if (pm == null) { DnsStatus = "no global preferences"; return; }
+                string tpl = DnsTemplate(DnsMode);
+                string err = SetPref(pm, "dns_over_https.templates", tpl ?? "")
+                    ?? SetPref(pm, "dns_over_https.mode", tpl == null ? "automatic" : "secure");
+                DnsStatus = err ?? (tpl == null ? "normal DNS" : "encrypted DNS via " + tpl);
+                log("DNS: " + DnsStatus);
+            }
+            catch (Exception e) { DnsStatus = e.Message; log("DNS change failed: " + e.Message); }
+        }
+
+        private static string SetPref(CefPreferenceManager pm, string name, string value)
+        {
+            var v = CefValue.Create();
+            v.SetString(value);
+            return pm.SetPreference(name, v, out string error) ? null : $"{name}: {error}";
+        }
+
+        private sealed class ActionTask : CefTask
+        {
+            private readonly Action action;
+            public ActionTask(Action action) { this.action = action; }
+            protected override void Execute() => action();
+        }
+
+        public static bool FirefoxMode => FirefoxModeFor(UserAgentMode);
+        public static bool FirefoxModeFor(string mode) => string.Equals(mode?.Trim(), "firefox", StringComparison.OrdinalIgnoreCase);
         /// <summary>
         /// Current Firefox release, worked out from today's date (146 came out 2025-12-09, a new one every 4 weeks), so
         /// the browser never looks out of date to sites (Google refuses old browsers too).
@@ -393,6 +457,12 @@ namespace IngameComputer.Browser
         {
             private readonly string cefDir;
             public Handler(string cefDir) { this.cefDir = cefDir; }
+
+            protected override void OnContextInitialized()
+            {
+                // Global preferences exist from here on.
+                CefEnvironment.ApplyDnsNow();
+            }
 
             protected override void OnBeforeChildProcessLaunch(CefCommandLine commandLine)
             {
