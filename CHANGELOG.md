@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.13] - 2026-12-03
+
+### Fixed
+- **Computer sound stopped for good after changing sound settings** (e.g. turning directional audio off and on). The game restarts its sound system then; the computer's in-world sound now notices and starts again.
+
 ## [1.0.12] - 2026-12-03
 
 ### Fixed

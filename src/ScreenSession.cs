@@ -84,12 +84,38 @@ namespace IngameComputer
             double dist = Math.Sqrt(dx * dx + dy * dy + dz * dz);
             float range = Math.Max(1f, cfg.SoundRange);
 
-            if (audio == null || Browser.Audio == null)
+            if (Browser.Audio == null)
             {
                 // Sound goes straight to the speakers: at least stop hearing it from far away.
                 bool muted = dist > range || cfg.Volume <= 0 || Computer.Volume <= 0;
                 if (muted != lastMuted) { Browser.SetMuted(muted); lastMuted = muted; }
                 return;
+            }
+
+            if (audio != null && !audio.StillValid)
+            {
+                // The game restarted its sound (e.g. directional audio toggled in the settings): our source is gone.
+                audio.Dispose();
+                audio = null;
+                restartLogged = false;
+            }
+            if (audio == null)
+            {
+                Browser.Audio.Clear();
+                if (Environment.TickCount64 < nextAudioTry || OpenAL.alcGetCurrentContext() == IntPtr.Zero) return;
+                nextAudioTry = Environment.TickCount64 + 1000;
+                try
+                {
+                    audio = new WorldAudio();
+                    if (!restartLogged) capi.Logger.Notification("[ingamecomputer] In-world sound for the computer at {0} (re)started", Pos);
+                    restartLogged = true;
+                }
+                catch (Exception e)
+                {
+                    if (!restartLogged) capi.Logger.Warning("[ingamecomputer] Could not start in-world sound yet: {0}", e.Message);
+                    restartLogged = true;
+                    return;
+                }
             }
 
             float fade = (float)Math.Max(0, 1 - dist / range);
@@ -104,6 +130,8 @@ namespace IngameComputer
         }
 
         private bool lastMuted;
+        private long nextAudioTry;
+        private bool restartLogged = true;
 
         public void Dispose()
         {

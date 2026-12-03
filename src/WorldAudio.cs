@@ -32,8 +32,24 @@ namespace IngameComputer
 
         public static bool Available => OpenAL.Ready;
 
+        /// <summary>The OpenAL context this sound lives in. The game makes a new one when sound settings change
+        /// (e.g. directional audio on/off); our source then no longer exists and must be made again.</summary>
+        public readonly IntPtr Context;
+
+        /// <summary>False once the game switched OpenAL context or our source vanished: make a new WorldAudio.</summary>
+        public bool StillValid
+        {
+            get
+            {
+                IntPtr cur = OpenAL.alcGetCurrentContext();
+                return cur != IntPtr.Zero && cur == Context && OpenAL.alIsSource(source) != 0;
+            }
+        }
+
         public WorldAudio()
         {
+            Context = OpenAL.alcGetCurrentContext();
+            if (Context == IntPtr.Zero) throw new InvalidOperationException("no current OpenAL context");
             OpenAL.alGetError();
             OpenAL.alGenSources(1, out source);
             OpenAL.alGenBuffers(allBuffers.Length, allBuffers);
@@ -91,6 +107,8 @@ namespace IngameComputer
         {
             if (disposed) return;
             disposed = true;
+            // In another context (the game's sound restarted) our ids mean nothing or something else: leave them.
+            if (OpenAL.alcGetCurrentContext() != Context) return;
             try
             {
                 OpenAL.alSourceStop(source);
@@ -151,6 +169,7 @@ namespace IngameComputer
 
         [DllImport(Lib)] public static extern IntPtr alcGetCurrentContext();
         [DllImport(Lib)] public static extern int alGetError();
+        [DllImport(Lib)] public static extern byte alIsSource(uint source);
         [DllImport(Lib)] public static extern void alGenSources(int n, out uint source);
         [DllImport(Lib)] public static extern void alDeleteSources(int n, ref uint source);
         [DllImport(Lib)] public static extern void alGenBuffers(int n, [Out] uint[] buffers);
