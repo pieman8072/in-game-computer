@@ -39,24 +39,27 @@ namespace IngameComputer
         {
             var cfg = IngameComputerModSystem.ClientSettings;
             bool single = capi.IsSinglePlayer;
-            const double w = 520, gap = 10;
+            const double w = 560, gap = 10;
+            CairoFont text = CairoFont.WhiteSmallText();
+            CairoFont help = CairoFont.WhiteDetailText();
             double y = GuiStyle.TitleBarHeight + 6;
             ElementBounds Next(double h) { var b = ElementBounds.Fixed(0, y, w, h); y += h; return b; }
-            (ElementBounds sw, ElementBounds label) Switch(double h)
+            (ElementBounds sw, ElementBounds label) Switch(string key)
             {
+                double h = TextHeight(text, L(key), w - 40);
                 var sw = ElementBounds.Fixed(0, y, 30, 30);
                 var lb = ElementBounds.Fixed(40, y + 2, w - 40, h);
                 y += Math.Max(30, h) + gap;
                 return (sw, lb);
             }
 
-            var intro = Next(110); y += gap;
-            var (askSw, askLabel) = Switch(44);
-            var (safeSw, safeLabel) = Switch(44);
-            var (shortSw, shortLabel) = Switch(44);
-            var (spSw, spLabel) = Switch(44);
-            var trustedLabel = Next(20); var trusted = Next(30); y += gap;
-            var allowedLabel = Next(single ? 20 : 40); ElementBounds allowed = single ? Next(30) : null; y += gap;
+            var intro = Next(TextHeight(help, L("safety-intro"), w)); y += gap;
+            var (askSw, askLabel) = Switch("safety-ask");
+            var (safeSw, safeLabel) = Switch("safety-safe");
+            var (shortSw, shortLabel) = Switch("safety-short");
+            var (spSw, spLabel) = Switch("safety-single");
+            var trustedLabel = Next(TextHeight(text, L("safety-trusted"), w)); var trusted = Next(30); y += gap;
+            var allowedLabel = Next(single ? TextHeight(text, L("safety-allowed"), w) : TextHeight(help, L("safety-allowed-server"), w)); ElementBounds allowed = single ? Next(30) : null; y += gap;
             var save = ElementBounds.Fixed(0, y, 160, 30); y += 30;
 
             var children = new List<ElementBounds> { intro, askSw, askLabel, safeSw, safeLabel, shortSw, shortLabel, spSw, spLabel, trustedLabel, trusted, allowedLabel, save };
@@ -66,8 +69,6 @@ namespace IngameComputer
             bg.WithChildren(children.ToArray());
             ElementBounds dialogBounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.CenterMiddle);
 
-            CairoFont text = CairoFont.WhiteSmallText();
-            CairoFont help = CairoFont.WhiteDetailText();
             var c = capi.Gui.CreateCompo("ingamecomputer-safety", dialogBounds)
                 .AddShadedDialogBG(bg)
                 .AddDialogTitleBar(L("safety-title"), () => TryClose())
@@ -97,6 +98,17 @@ namespace IngameComputer
             SingleComposer.GetTextInput("trusted").SetValue(string.Join(", ", cfg.TrustedHosts ?? new List<string>()));
             if (allowed != null)
                 SingleComposer.GetTextInput("allowed").SetValue(string.Join(", ", IngameComputerModSystem.Config?.AllowedHosts ?? new List<string>()));
+        }
+
+        /// <summary>Height (unscaled GUI units) that <paramref name="text"/> needs when wrapped to <paramref name="width"/>.</summary>
+        private double TextHeight(CairoFont font, string text, double width)
+        {
+            try
+            {
+                double h = capi.Gui.Text.GetMultilineTextHeight(font, text, GuiElement.scaled(width)) / RuntimeEnv.GUIScale;
+                return Math.Ceiling(h * 1.08) + 2;
+            }
+            catch { return 22 * Math.Ceiling(text.Length / (width / 8.0)); }
         }
 
         private static List<string> Hosts(string text) =>

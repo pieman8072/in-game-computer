@@ -35,20 +35,24 @@ namespace IngameComputer
 
         private void Compose()
         {
-            const double w = 380, label = 20, box = 28, gap = 10;
+            const double w = 440, box = 28, gap = 10;
+            CairoFont labelFont = CairoFont.WhiteSmallText();
+            CairoFont help = CairoFont.WhiteDetailText();
+            ElementBounds Label(string key) => Next(TextHeight(labelFont, L(key), w));
+            ElementBounds Help(string key) => Next(TextHeight(help, L(key), w));
             double y = GuiStyle.TitleBarHeight + 6;
             ElementBounds Next(double h) { var b = ElementBounds.Fixed(0, y, w, h); y += h; return b; }
 
-            var dnsLabel = Next(label); var dns = Next(box); var dnsHelp = Next(36); y += gap;
-            var uaLabel = Next(label); var ua = Next(box); var uaHelp = Next(36); y += gap;
-            var zoomLabel = Next(label); var zoom = Next(box); y += gap;
-            var sizeLabel = Next(label); var size = Next(box); y += gap;
-            var rateLabel = Next(label); var rate = Next(box); y += gap;
-            var detailLabel = Next(label); var detail = Next(box); y += gap;
-            var maxLabel = Next(label); var max = Next(box); y += gap;
-            var soundLabel = ElementBounds.Fixed(40, y + 4, w - 40, label);
+            var dnsLabel = Label("settings-dns"); var dns = Next(box); var dnsHelp = Help("settings-dns-help"); y += gap;
+            var uaLabel = Label("settings-ua"); var ua = Next(box); var uaHelp = Help("settings-ua-help"); y += gap;
+            var zoomLabel = Label("settings-zoom"); var zoom = Next(box); y += gap;
+            var sizeLabel = Label("settings-size"); var size = Next(box); y += gap;
+            var rateLabel = Label("settings-rate"); var rate = Next(box); y += gap;
+            var detailLabel = Label("settings-detail"); var detail = Next(box); y += gap;
+            var maxLabel = Label("settings-max"); var max = Next(box); y += gap;
+            var soundLabel = ElementBounds.Fixed(40, y + 4, w - 40, 22);
             var sound = ElementBounds.Fixed(0, y, 30, 30); y += 30 + gap;
-            var keepLabel = ElementBounds.Fixed(40, y + 4, w - 40, label);
+            var keepLabel = ElementBounds.Fixed(40, y + 4, w - 40, 22);
             var keep = ElementBounds.Fixed(0, y, 30, 30); y += 30 + gap;
             var safetyBtn = ElementBounds.Fixed(0, y, 160, 28); y += 28 + gap;
             var notes = Next(60);
@@ -82,8 +86,6 @@ namespace IngameComputer
             var rates = Rates.ToList();
             if (!rates.Contains(Cfg.FrameRate.ToString())) rates.Add(Cfg.FrameRate.ToString());
 
-            CairoFont labelFont = CairoFont.WhiteSmallText();
-            CairoFont help = CairoFont.WhiteDetailText();
             SingleComposer = capi.Gui.CreateCompo("ingamecomputer-settings", dialogBounds)
                 .AddShadedDialogBG(bg)
                 .AddDialogTitleBar(L("settings-title"), () => TryClose())
@@ -115,6 +117,17 @@ namespace IngameComputer
             SingleComposer.GetSwitch("sound").SetValue(Cfg.InWorldSound);
             SingleComposer.GetSwitch("keep").SetValue(Cfg.KeepRunning);
             UpdateNotes();
+        }
+
+        /// <summary>Height (unscaled GUI units) that <paramref name="text"/> needs when wrapped to <paramref name="width"/>.</summary>
+        private double TextHeight(CairoFont font, string text, double width)
+        {
+            try
+            {
+                double h = capi.Gui.Text.GetMultilineTextHeight(font, text, GuiElement.scaled(width)) / RuntimeEnv.GUIScale;
+                return Math.Ceiling(h * 1.08) + 2;
+            }
+            catch { return 22 * Math.Ceiling(text.Length / (width / 8.0)); }
         }
 
         private void Save() => IngameComputerModSystem.SaveClientSettings(capi);

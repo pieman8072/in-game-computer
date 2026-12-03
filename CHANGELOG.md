@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.3.2] - 2026-12-03
+
+### Fixed
+- Long labels in the Settings and Safety windows ran into the next row. Each label now gets the room its wrapped text needs (also with other GUI scales and languages), and the Settings window is a bit wider.
+
 ## [1.3.1] - 2026-12-03
 
 ### Fixed
