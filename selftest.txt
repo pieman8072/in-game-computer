@@ -1,0 +1,231 @@
+PASS block computer-north registered
+PASS computer-north uses BlockComputer
+PASS computer-north has the computer block entity
+PASS computer-north faces north
+PASS computer-north is in the mod's creative tab
+PASS block computer-east registered
+PASS computer-east uses BlockComputer
+PASS computer-east has the computer block entity
+PASS computer-east faces east
+PASS computer-east is not in the mod's creative tab
+PASS block computer-south registered
+PASS computer-south uses BlockComputer
+PASS computer-south has the computer block entity
+PASS computer-south faces south
+PASS computer-south is not in the mod's creative tab
+PASS block computer-west registered
+PASS computer-west uses BlockComputer
+PASS computer-west has the computer block entity
+PASS computer-west faces west
+PASS computer-west is not in the mod's creative tab
+PASS block screen-north registered
+PASS screen-north uses BlockScreen
+PASS screen-north has the screen block entity
+PASS screen-north faces north
+PASS screen-north selection box is a thin plate at the back
+PASS block screen-east registered
+PASS screen-east uses BlockScreen
+PASS screen-east has the screen block entity
+PASS screen-east faces east
+PASS screen-east selection box is a thin plate at the back
+PASS block screen-south registered
+PASS screen-south uses BlockScreen
+PASS screen-south has the screen block entity
+PASS screen-south faces south
+PASS screen-south selection box is a thin plate at the back
+PASS block screen-west registered
+PASS screen-west uses BlockScreen
+PASS screen-west has the screen block entity
+PASS screen-west faces west
+PASS screen-west selection box is a thin plate at the back
+PASS screen block entity class registered
+PASS block entity class registered
+PASS shape exists
+PASS lang 'blockhelp-use' translated
+PASS lang 'gui-title' translated
+PASS lang 'gui-home' translated
+PASS lang 'gui-go' translated
+PASS lang 'gui-sounds' translated
+PASS lang 'gui-urlhint' translated
+PASS lang 'status-disabled' translated
+PASS lang 'status-starting' translated
+PASS lang 'status-loading' translated
+PASS lang 'sounds-title' translated
+PASS lang 'sounds-play' translated
+PASS lang 'sounds-search' translated
+PASS lang 'sounds-none' translated
+PASS lang 'error-badurl' translated
+PASS lang 'error-blocked' translated
+PASS creative tab name translated
+PASS sounds count text
+PASS block info text
+PASS volume info text
+PASS block name translated
+PASS touch screen name translated
+PASS lang 'blockhelp-touch' translated
+PASS lang 'blockhelp-open' translated
+PASS lang 'info-screen-notrect' translated
+PASS lang 'settings-detail' translated
+PASS lang 'safety-title' translated
+PASS lang 'safety-intro' translated
+PASS lang 'safety-ask' translated
+PASS lang 'safety-safe' translated
+PASS lang 'safety-single' translated
+PASS lang 'safety-short' translated
+PASS lang 'error-notallowed' translated
+PASS screen size text
+PASS touch screen recipe loaded
+PASS touch screen recipe makes 2
+PASS computer recipe loaded
+PASS computer recipe has 9 ingredients
+PASS recipe ingredient game:glass-plain exists
+PASS recipe ingredient game:glass-plain exists
+PASS recipe ingredient game:glass-plain exists
+PASS recipe ingredient game:ingot-copper exists
+PASS recipe ingredient game:gear-rusty exists
+PASS recipe ingredient game:ingot-copper exists
+PASS recipe ingredient game:metalplate-iron exists
+PASS recipe ingredient game:metalplate-iron exists
+PASS recipe ingredient game:metalplate-iron exists
+PASS browser helper for win-x64 is in the DLL
+PASS helper win-x64 contains IngameComputer.CefHelper.exe
+PASS helper win-x64 contains IngameComputer.CefHelper.dll
+PASS helper win-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+PASS helper win-x64 entries use forward slashes
+PASS browser helper for linux-x64 is in the DLL
+PASS helper linux-x64 contains IngameComputer.CefHelper
+PASS helper linux-x64 contains IngameComputer.CefHelper.dll
+PASS helper linux-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+PASS helper linux-x64 entries use forward slashes
+PASS CEF package url
+PASS DNS presets: normal DNS has no DoH address
+PASS DNS presets: AdGuard
+PASS DNS presets: every preset but the first has an https address
+PASS DNS: a custom https address is used as is
+PASS Firefox version is current (from the date)
+PASS address 'example.com' -> https://example.com
+PASS address 'https://www.youtube.com/watch?v=x' -> https://www.youtube.com/watch?v=x
+PASS address 'http://localhost:8080/a' -> http://localhost:8080/a
+PASS address 'localhost:8080' -> https://localhost:8080
+PASS address 'vintage story wiki' -> https://duckduckgo.com/?q=vintage%20story%20wiki
+PASS address 'javascript:alert(1)' -> refused
+PASS address 'file:///etc/passwd' -> refused
+PASS address 'chrome://settings' -> refused
+PASS address 'data:text/html,hi' -> refused
+PASS address '' -> refused
+PASS address 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com' -> refused
+PASS address 'about:blank' -> about:blank
+PASS blocked host
+PASS blocked subdomain
+PASS other host not blocked
+PASS screen placed with the player at (10.5,5) faces north
+PASS screen placed with the player at (10.5,16) faces south
+PASS screen placed with the player at (16,10.6) faces east
+PASS screen placed with the player at (3,10.4) faces west
+PASS screen picture faces north at 180 deg
+PASS very wide walls are capped at 2560 pixels
+PASS screen right: north -> west
+PASS screen right: east -> north
+PASS screen centre is in front of the north face
+PASS key A -> VK 0x41
+PASS key Enter -> VK 0x0D
+PASS key Backspace -> VK 0x08
+PASS key F5 -> VK 0x74
+PASS GlKeys.A is 83
+PASS GlKeys.Enter is 49
+PASS GlKeys.Slash is 128
+PASS GlKeys.F1 is 10
+PASS GlKeys.Keypad0 is 67
+PASS placed computer has its block entity
+PASS new computer shows the home page
+PASS block entity knows its facing
+PASS typing an address
+PASS javascript: refused
+PASS blocked host refused
+PASS allow-list: other sites refused
+PASS allow-list: listed site and its subdomains allowed
+PASS allow-list empty = everything allowed
+PASS host match ignores www.
+PASS short links recognised
+PASS host match doesn't match look-alikes
+PASS empty address = home page
+PASS volume capped at 100
+PASS volume at least 0
+PASS address saved and loaded
+PASS volume saved and loaded
+PASS who opened the page saved and loaded
+PASS a page saved before 1.3.0 counts as opened by someone unknown (asks first)
+PASS game:sounds/block/anvil1.ogg is playable
+PASS Sounds app plays a sound
+PASS Sounds app is rate limited
+PASS non-sound path refused
+PASS path escape refused
+PASS unknown mod domain refused
+PASS non-sound asset refused
+PASS breaking drops one north-facing computer
+PASS removed computer leaves no block entity
+PASS screen wall facing north: a panel has the screen block entity
+PASS screen wall facing north: new panels show the wall's page
+PASS screen wall facing north: six panels join into 3 x 2
+PASS screen wall facing north: the bottom-left panel (seen from the front) holds the page
+PASS screen wall facing north: only the bottom-left panel draws
+PASS screen wall facing north: changing the page on any panel changes all
+PASS screen wall facing north: volume is shared
+PASS screen wall facing north: picture size 1080 x 720
+PASS screen wall facing north: the middle of the wall is the middle of the page
+PASS screen wall facing north: the top-left corner is the page's top-left
+PASS screen wall facing north: touching the bottom-left panel hits the page's lower left
+PASS screen wall facing north: a seventh panel copies the page
+PASS screen wall facing north: 7 panels are not a rectangle
+PASS screen wall facing north: 8 panels make 4 x 2 again
+PASS screen wall facing north: a panel facing the other way stays separate
+PASS screen wall facing north: a panel drops a screen
+PASS screen wall facing east: a panel has the screen block entity
+PASS screen wall facing east: new panels show the wall's page
+PASS screen wall facing east: six panels join into 3 x 2
+PASS screen wall facing east: the bottom-left panel (seen from the front) holds the page
+PASS screen wall facing east: only the bottom-left panel draws
+PASS screen wall facing east: changing the page on any panel changes all
+PASS screen wall facing east: volume is shared
+PASS screen wall facing east: picture size 1080 x 720
+PASS screen wall facing east: the middle of the wall is the middle of the page
+PASS screen wall facing east: the top-left corner is the page's top-left
+PASS screen wall facing east: touching the bottom-left panel hits the page's lower left
+PASS screen wall facing east: a seventh panel copies the page
+PASS screen wall facing east: 7 panels are not a rectangle
+PASS screen wall facing east: 8 panels make 4 x 2 again
+PASS screen wall facing east: a panel facing the other way stays separate
+PASS screen wall facing east: a panel drops a screen
+PASS screen wall facing south: a panel has the screen block entity
+PASS screen wall facing south: new panels show the wall's page
+PASS screen wall facing south: six panels join into 3 x 2
+PASS screen wall facing south: the bottom-left panel (seen from the front) holds the page
+PASS screen wall facing south: only the bottom-left panel draws
+PASS screen wall facing south: changing the page on any panel changes all
+PASS screen wall facing south: volume is shared
+PASS screen wall facing south: picture size 1080 x 720
+PASS screen wall facing south: the middle of the wall is the middle of the page
+PASS screen wall facing south: the top-left corner is the page's top-left
+PASS screen wall facing south: touching the bottom-left panel hits the page's lower left
+PASS screen wall facing south: a seventh panel copies the page
+PASS screen wall facing south: 7 panels are not a rectangle
+PASS screen wall facing south: 8 panels make 4 x 2 again
+PASS screen wall facing south: a panel facing the other way stays separate
+PASS screen wall facing south: a panel drops a screen
+PASS screen wall facing west: a panel has the screen block entity
+PASS screen wall facing west: new panels show the wall's page
+PASS screen wall facing west: six panels join into 3 x 2
+PASS screen wall facing west: the bottom-left panel (seen from the front) holds the page
+PASS screen wall facing west: only the bottom-left panel draws
+PASS screen wall facing west: changing the page on any panel changes all
+PASS screen wall facing west: volume is shared
+PASS screen wall facing west: picture size 1080 x 720
+PASS screen wall facing west: the middle of the wall is the middle of the page
+PASS screen wall facing west: the top-left corner is the page's top-left
+PASS screen wall facing west: touching the bottom-left panel hits the page's lower left
+PASS screen wall facing west: a seventh panel copies the page
+PASS screen wall facing west: 7 panels are not a rectangle
+PASS screen wall facing west: 8 panels make 4 x 2 again
+PASS screen wall facing west: a panel facing the other way stays separate
+PASS screen wall facing west: a panel drops a screen
+DONE 230 passed, 0 failed (game 1.22.7)

@@ -1,0 +1,480 @@
+3.12.2026 01:21:07 [Notification] Server logger started.
+3.12.2026 01:21:07 [Notification] Game Version: v1.22.7 (Stable)
+3.12.2026 01:21:08 [Notification] C# Framework: .net 10.0.15
+3.12.2026 01:21:08 [Notification] Zstd Version: 1.5.7
+3.12.2026 01:21:08 [Notification] Operating System: Linux (Ubuntu 26.04.1 LTS) [Kernel 7.0.0.1018]
+3.12.2026 01:21:08 [Notification] CPU Cores: 4
+3.12.2026 01:21:09 [Notification] CPU: Intel(R) Xeon(R) 6975P-C
+3.12.2026 01:21:09 [Notification] Available RAM: 15700 MB
+3.12.2026 01:21:09 [Event] It begins...
+3.12.2026 01:21:09 [Event] Launching server...
+3.12.2026 01:21:09 [Event] It senses...
+3.12.2026 01:21:09 [Event] Server v1.22.7, network v1.22.6, api v1.22.0
+3.12.2026 01:21:09 [Notification] Entering runphase Initialization
+3.12.2026 01:21:09 [Event] Loading configuration...
+3.12.2026 01:21:09 [Notification] Entering runphase Configuration
+3.12.2026 01:21:09 [Notification] serverconfig.json not found, creating new one
+3.12.2026 01:21:09 [Notification] Loading savegame
+3.12.2026 01:21:09 [Notification] Create new save game data. Playstyle: surviveandbuild
+3.12.2026 01:21:09 [Notification] Savegame /tmp/tmp.LtF86UUitc/data/Saves/default.vcdbs loaded
+3.12.2026 01:21:09 [Notification] World size = 1024000 256 1024000
+3.12.2026 01:21:09 [Notification] Start discovering assets
+3.12.2026 01:21:09 [Notification] Found 2 base assets in category blocktypes
+3.12.2026 01:21:09 [Notification] Found 0 base assets in category itemtypes
+3.12.2026 01:21:09 [Notification] Found 35 base assets in category lang
+3.12.2026 01:21:09 [Notification] Found 0 base assets in category patches
+3.12.2026 01:21:09 [Notification] Found 24 base assets in category config
+3.12.2026 01:21:09 [Notification] Found 0 base assets in category worldproperties
+3.12.2026 01:21:09 [Notification] Found 1 base assets in category sounds
+3.12.2026 01:21:09 [Notification] Found 230 base assets in category shapes
+3.12.2026 01:21:09 [Notification] Found 21 base assets in category textures
+3.12.2026 01:21:09 [Notification] Found 0 base assets in category recipes
+3.12.2026 01:21:09 [Notification] Found 0 base assets in category worldgen
+3.12.2026 01:21:09 [Notification] Found 3 base assets in category entities
+3.12.2026 01:21:09 [Notification] Found 316 base assets in total
+3.12.2026 01:21:09 [Event] Building assets...
+3.12.2026 01:21:09 [Notification] Entering runphase LoadAssets
+3.12.2026 01:21:10 [Notification] Will search the following paths for mods:
+3.12.2026 01:21:10 [Notification]     ~/work/in-game-computer/in-game-computer/vs/Mods
+3.12.2026 01:21:10 [Notification]     /tmp/tmp.LtF86UUitc/data/Mods
+3.12.2026 01:21:12 [Notification] Found 5 mods (0 disabled)
+3.12.2026 01:21:12 [Notification] Mods, sorted by dependency: game, ingamecomputer, vintagedoctor, creative, survival
+3.12.2026 01:21:12 [Notification] Instantiated 150 mod systems from 5 enabled mods
+3.12.2026 01:21:12 [Notification] External Origins in load order: modorigin@~/work/in-game-computer/in-game-computer/vs/assets/creative/, modorigin@~/work/in-game-computer/in-game-computer/vs/assets/survival/, mod@ingamecomputer_1.3.2.zip, mod@vintagedoctor_1.9.1.zip
+3.12.2026 01:21:12 [Notification] Found 543 external assets in category blocktypes
+3.12.2026 01:21:12 [Notification] Found 315 external assets in category itemtypes
+3.12.2026 01:21:12 [Notification] Found 2 external assets in category lang
+3.12.2026 01:21:12 [Notification] Found 10 external assets in category patches
+3.12.2026 01:21:12 [Notification] Found 129 external assets in category config
+3.12.2026 01:21:12 [Notification] Found 25 external assets in category worldproperties
+3.12.2026 01:21:12 [Notification] Found 1 external assets in category sounds
+3.12.2026 01:21:12 [Notification] Found 6125 external assets in category shapes
+3.12.2026 01:21:12 [Notification] Found 30 external assets in category textures
+3.12.2026 01:21:12 [Notification] Found 421 external assets in category recipes
+3.12.2026 01:21:12 [Notification] Found 1455 external assets in category worldgen
+3.12.2026 01:21:12 [Notification] Found 74 external assets in category entities
+3.12.2026 01:21:12 [Notification] Found 0 external assets in category compatibility
+3.12.2026 01:21:12 [Notification] Reloaded lang file with mod assets
+3.12.2026 01:21:12 [Notification] Compatibility lib: 0 assets added, 0 assets replaced.
+3.12.2026 01:21:12 [Notification] JsonPatch Loader: 14 patches total, successfully applied 14 patches, unmet conditions on 23 patches, no errors
+3.12.2026 01:21:12 [Event] It remembers...
+3.12.2026 01:21:14 [Notification] Loaded 4468 unique items
+3.12.2026 01:21:14 [Event] All that came before...
+3.12.2026 01:21:18 [Notification] Loaded 14097 unique blocks
+3.12.2026 01:21:19 [Notification] Loaded 820 unique entitiess
+3.12.2026 01:21:19 [Notification] BlockLoader: Entities, Blocks and Items loaded
+3.12.2026 01:21:19 [Event] Remapping blocks and items...
+3.12.2026 01:21:19 [Event] 15 cooking recipes loaded
+3.12.2026 01:21:19 [Event] Taste and smell...
+3.12.2026 01:21:19 [Event] 9 metal alloys loaded
+3.12.2026 01:21:19 [Event] Glimmers in the soil...
+3.12.2026 01:21:20 [Event] 1154 grid recipes loaded from 270 files
+3.12.2026 01:21:20 [Event] Grand inventions...
+3.12.2026 01:21:20 [Event] 44 smithing recipes loaded from 43 files
+3.12.2026 01:21:20 [Event] Burning sparks...
+3.12.2026 01:21:20 [Event] 31 clay forming recipes loaded from 31 files
+3.12.2026 01:21:20 [Event] Molded forms...
+3.12.2026 01:21:20 [Event] 12 knapping recipes loaded from 12 files
+3.12.2026 01:21:20 [Event] Simple tools...
+3.12.2026 01:21:20 [Event] 90 barrel recipe recipes loaded from 41 files
+3.12.2026 01:21:20 [Notification] Tags registry was locked.
+3.12.2026 01:21:20 [Notification] Entering runphase AssetsFinalize
+3.12.2026 01:21:20 [Event] Server assets loaded, parsed, registered and finalized
+3.12.2026 01:21:20 [Event] Initialising systems...
+3.12.2026 01:21:20 [Notification] Entering runphase LoadGamePre
+3.12.2026 01:21:20 [Notification] Reloaded 19 weather patterns, 5 wind patterns and 5 weather events
+3.12.2026 01:21:20 [Notification] [ingamecomputer] SelfTestOnStart is on: the self-test will run once the world is loaded.
+3.12.2026 01:21:20 [Notification] Started 127 systems on Server:
+3.12.2026 01:21:20 [Notification]     Mod 'VSEssentials.dll' (game):
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.Core
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenTerra
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenSnowLayer
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.EntityPartitioning
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ErrorReporter
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenTerraPostProcess
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.ModCompatiblityUtil
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.NoObf.ModJsonPatchLoader
+3.12.2026 01:21:20 [Notification]         FluffyClouds.FluffyCloudsModSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.Systems.ModSystemTfEditFromAttributes
+3.12.2026 01:21:20 [Notification]         Vintagestory.Essentials.PathfindSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.Essentials.PathFindDebug
+3.12.2026 01:21:20 [Notification]         Vintagestory.Essentials.PathfindingAsync
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.JsonExport
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.ModBasicBlocksLoader
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenMaps
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenRockStrataNew
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenHotSprings
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenCreatures
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.ModSystemWorldGenStructures
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemItemRendererOptimizer
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.AiRuntimeConfig
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemSyncHarvestableDropsToClient
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemEmotes
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.LeafBlockDecay
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.POIRegistry
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.RoomRegistry
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.WeatherSystemCommands
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.WeatherSystemServer
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.SystemRemotePlayerTracking
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.WorldMapManager
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenDeposits
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.NoObf.ModRegistryObjectTypeLoader
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.LoadColorMaps
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenCaves
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenStructures
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.WgenCommands
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenBlockLayers
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenPonds
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ClothManager
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenStructuresPosPass
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenVegetationAndPatches
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenRivulets
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenLightSurvival
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.CollectibleBuffDebug
+3.12.2026 01:21:20 [Notification]     Mod 'VSSurvivalMod.dll' (survival):
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemControlPoints
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.SurvivalCoreSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.Systems.StoryLockableDoor
+3.12.2026 01:21:20 [Notification]         Vintagestory.Client.NoObf.StoryGenFailedSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.UpgradeTasks
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.ChiselBlockBulkSetMaterial
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.ModSystemDetailModeSync
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.NpcControl
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.ModSystemTiledDungeons
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemExplosionAffectedStability
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.MyceliumSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModsystemButterflySpawnCondsExtra
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemFishInstaFlee
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemCatchCreature
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.FishingSupportModSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemGliding
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemSnowShoveling
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemSubTongsDurability
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemSwoopDev
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.Timeswitch
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ClutterBookshelfUtil
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ScreenshakeToClientModSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemResoArchiveCommands
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.StoryStructuresSpawnConditions
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemNPCHairStyling
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemSkinnableAdditions
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemVillagerDebug
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemAuction
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemBlockReinforcement
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.Core
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemBoatingSoundAndRatlineStamina
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.CharacterSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.CustomSpawnConditions
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.VariablesModSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModsystemElevator
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ActivityModSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ActivityEditorSystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemFarming
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemCommandHandbook
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemTutorial
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.HeldItemMouseInputHandler
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemCorpseReturnTeleporter
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemNightVision
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.TobiasTeleporter
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModJournal
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.LiquidItemStackRenderer
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemStructureLocator
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModLootRandomizer
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemEntityOwnership
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemRifts
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemRiftWeather
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSleeping
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemSupportBeamPlacer
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.TeleporterManager
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModTemperature
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.SystemTemporalStability
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.TemporalStabilityEffects
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemClimateSpecificTraderTypes
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemWearableStats
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemEditableBook
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.Mechanics.ModSystemWindTurbulence
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.Mechanics.MechanicalPowerMod
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenDungeons
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.GenStoryStructures
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.WgenCommandsExt
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenDevastationLayer
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.RecipeRegistrySystem
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.RecipeLoader
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemFishDepletion
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemWormGrunting
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemFireFromLightning
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemOreMap
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemSnowballs
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.HumanoidOutfits
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.ModSystemDevastationEffects
+3.12.2026 01:21:20 [Notification]         Vintagestory.GameContent.DisableRecipeRegisteringSystem
+3.12.2026 01:21:20 [Notification]     Mod 'VSCreativeMod.dll' (creative):
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.Core
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.WorldEdit.WorldEdit
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenBlockLayersFlat
+3.12.2026 01:21:20 [Notification]         Vintagestory.ServerMods.GenLightCreative
+3.12.2026 01:21:20 [Notification]     Mod 'vintagedoctor_1.9.1.zip' (vintagedoctor):
+3.12.2026 01:21:20 [Notification]         VintageDoctor.VintageDoctorSystem
+3.12.2026 01:21:20 [Notification]     Mod 'ingamecomputer_1.3.2.zip' (ingamecomputer):
+3.12.2026 01:21:20 [Notification]         IngameComputer.IngameComputerModSystem
+3.12.2026 01:21:20 [Event] 26 traits loaded from 1 files
+3.12.2026 01:21:20 [Event] 6 classes loaded from 1 files
+3.12.2026 01:21:22 [Notification] Server map set
+3.12.2026 01:21:22 [Event] A world unbroken...
+3.12.2026 01:21:22 [Notification] Entering runphase GameReady
+3.12.2026 01:21:22 [Notification] Entering runphase WorldReady
+3.12.2026 01:21:22 [Event] The center unfolding...
+3.12.2026 01:21:22 [Event] Starting world generators...
+3.12.2026 01:21:26 [Notification] Reloaded 35 tree generators
+3.12.2026 01:21:26 [Event] Loading 7x7x8 spawn chunks...
+3.12.2026 01:21:26 [Event] 0% (49 in queue)
+3.12.2026 01:21:26 [Event] The carved mountains...
+3.12.2026 01:21:27 [Notification] Dungeon with 115 schematics generated
+3.12.2026 01:21:28 [Event] 0% (49 in queue)
+3.12.2026 01:21:28 [Event] The rolling hills...
+3.12.2026 01:21:30 [Event] 0% (113 in queue)
+3.12.2026 01:21:30 [Event] The sheer cliffs...
+3.12.2026 01:21:32 [Event] 0% (159 in queue)
+3.12.2026 01:21:32 [Event] The endless plains...
+3.12.2026 01:21:34 [Event] 0% (180 in queue)
+3.12.2026 01:21:34 [Event] The winter snows...
+3.12.2026 01:21:34 [Event] Begin game ticking...
+3.12.2026 01:21:34 [Event] ... it calls to you
+3.12.2026 01:21:34 [Notification] Entering runphase RunGame
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block computer-north registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-north uses BlockComputer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-north has the computer block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-north faces north
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-north is in the mod's creative tab
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block computer-east registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-east uses BlockComputer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-east has the computer block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-east faces east
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-east is not in the mod's creative tab
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block computer-south registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-south uses BlockComputer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-south has the computer block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-south faces south
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-south is not in the mod's creative tab
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block computer-west registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-west uses BlockComputer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-west has the computer block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-west faces west
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-west is not in the mod's creative tab
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block screen-north registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-north uses BlockScreen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-north has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-north faces north
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-north selection box is a thin plate at the back
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block screen-east registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-east uses BlockScreen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-east has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-east faces east
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-east selection box is a thin plate at the back
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block screen-south registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-south uses BlockScreen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-south has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-south faces south
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-south selection box is a thin plate at the back
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block screen-west registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-west uses BlockScreen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-west has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-west faces west
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-west selection box is a thin plate at the back
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen block entity class registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block entity class registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS shape exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-use' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-title' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-home' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-go' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-sounds' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-urlhint' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'status-disabled' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'status-starting' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'status-loading' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-title' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-play' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-search' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-none' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'error-badurl' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'error-blocked' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS creative tab name translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS sounds count text
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block info text
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS volume info text
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block name translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS touch screen name translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-touch' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-open' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'info-screen-notrect' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'settings-detail' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-title' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-intro' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-ask' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-safe' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-single' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-short' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'error-notallowed' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen size text
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS touch screen recipe loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS touch screen recipe makes 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer recipe loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer recipe has 9 ingredients
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:glass-plain exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:glass-plain exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:glass-plain exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:ingot-copper exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:gear-rusty exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:ingot-copper exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:metalplate-iron exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:metalplate-iron exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:metalplate-iron exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS browser helper for win-x64 is in the DLL
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.exe
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.dll
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 entries use forward slashes
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS browser helper for linux-x64 is in the DLL
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.dll
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 entries use forward slashes
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS CEF package url
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS DNS presets: normal DNS has no DoH address
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS DNS presets: AdGuard
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS DNS presets: every preset but the first has an https address
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS DNS: a custom https address is used as is
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS Firefox version is current (from the date)
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'example.com' -> https://example.com
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'https://www.youtube.com/watch?v=x' -> https://www.youtube.com/watch?v=x
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'http://localhost:8080/a' -> http://localhost:8080/a
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'localhost:8080' -> https://localhost:8080
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'vintage story wiki' -> https://duckduckgo.com/?q=vintage%20story%20wiki
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'javascript:alert(1)' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'file:///etc/passwd' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'chrome://settings' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'data:text/html,hi' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address '' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'about:blank' -> about:blank
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS blocked host
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS blocked subdomain
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS other host not blocked
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,5) faces north
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,16) faces south
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (16,10.6) faces east
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (3,10.4) faces west
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen picture faces north at 180 deg
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS very wide walls are capped at 2560 pixels
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen right: north -> west
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen right: east -> north
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen centre is in front of the north face
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS key A -> VK 0x41
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS key Enter -> VK 0x0D
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS key Backspace -> VK 0x08
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS key F5 -> VK 0x74
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.A is 83
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Enter is 49
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Slash is 128
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.F1 is 10
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Keypad0 is 67
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS placed computer has its block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS new computer shows the home page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block entity knows its facing
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS typing an address
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS javascript: refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS blocked host refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS allow-list: other sites refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS allow-list: listed site and its subdomains allowed
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS allow-list empty = everything allowed
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS host match ignores www.
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS short links recognised
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS host match doesn't match look-alikes
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS empty address = home page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS volume capped at 100
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS volume at least 0
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address saved and loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS volume saved and loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS who opened the page saved and loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS a page saved before 1.3.0 counts as opened by someone unknown (asks first)
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS game:sounds/block/anvil1.ogg is playable
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS Sounds app plays a sound
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS Sounds app is rate limited
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS non-sound path refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS path escape refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS unknown mod domain refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS non-sound asset refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS breaking drops one north-facing computer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS removed computer leaves no block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: new panels show the wall's page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: six panels join into 3 x 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: only the bottom-left panel draws
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: changing the page on any panel changes all
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: volume is shared
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: picture size 1080 x 720
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a seventh panel copies the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel drops a screen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: new panels show the wall's page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: six panels join into 3 x 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: only the bottom-left panel draws
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: changing the page on any panel changes all
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: volume is shared
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: picture size 1080 x 720
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a seventh panel copies the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel drops a screen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: new panels show the wall's page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: six panels join into 3 x 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: only the bottom-left panel draws
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: changing the page on any panel changes all
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: volume is shared
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: picture size 1080 x 720
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a seventh panel copies the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel drops a screen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: new panels show the wall's page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: six panels join into 3 x 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: only the bottom-left panel draws
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: changing the page on any panel changes all
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: volume is shared
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: picture size 1080 x 720
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a seventh panel copies the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel drops a screen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] DONE 230 passed, 0 failed (game 1.22.7)
+3.12.2026 01:21:34 [Notification] Starting server threads
+3.12.2026 01:21:34 [Event] Dedicated Server now running on Port 42420 and all ips!
+3.12.2026 01:21:34 [Event] Return again.
+3.12.2026 01:21:34 [Notification] Please be aware that as of 1.20, servers default configurations have changed - servers no longer register themselves to the public servers list and are invite-only (whitelisted) out of the box. If you desire so, you can enable server advertising with '/serverconfig advertise on' and disable the whitelist mode with '/serverconfig whitelistmode off'
+3.12.2026 01:21:38 [Notification] [vintagedoctor] Check-up after start-up: nothing wrong (68 ms to read the logs and folders).
+3.12.2026 01:21:44 [Warning] Server overloaded. A tick took 704ms to complete.

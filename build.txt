@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored /home/runner/work/in-game-computer/in-game-computer/IngameComputer.csproj (in 3 ms).
+  IngameComputer -> /home/runner/work/in-game-computer/in-game-computer/bin/Release/IngameComputer.dll
+  Zipping directory "/home/runner/work/in-game-computer/in-game-computer/obj/package/" to "/home/runner/work/in-game-computer/in-game-computer/bin/Release/ingamecomputer_1.3.2.zip".
+  Packaged mod: /home/runner/work/in-game-computer/in-game-computer/bin/Release/ingamecomputer_1.3.2.zip
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.28

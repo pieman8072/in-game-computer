@@ -1,0 +1,56 @@
+== The game (Vintage Story 1.22.7) ==
+✓ No crash reports: the game hasn't crashed on this side.
+✓ All 2 mod(s) loaded and started without the game reporting a problem.
+✓ No errors in the log this session.
+✓ 2 mod file(s) in 2 folder(s), nothing wrong with them.
+  Every file in 2 zip(s) was read to the end.
+✓ 4 config file(s) read without a problem.
+✓ The server keeps up: a tick every 33.3 ms (30 a second).
+  Last minute: average 33.3 ms, 95% under 34 ms, worst 34 ms (121 ticks).
+  Measure where the time goes (20 seconds) (/doctor fix doctor:profile 20)
+✓ 25 creatures and things loaded (0 items on the ground), 392 chunks, 0 player(s).
+  Most of: game:pig 8, game:hare 6, game:fox 6, game:raccoon 5
+  392 chunks loaded for 0 player(s).
+✓ Memory: the game holds 1.2 GB of the 15.3 GB it can use.
+  1002.8 MB in the game's own objects; 10 full clean-ups so far; 4 processor threads.
+• Network: not watched long enough yet (4 s).
+  The network page (/doctor network)
+✓ 89.7 GB free where the world is saved.
+  The save file is 4 KB.
+✓ Nothing in this world comes from a mod that isn't installed.
+✓ Time runs at the normal pace.
+✓ Every block and item that needs code has it.
+✓ No mod tries to change a file that isn't there.
+✓ Every mod that has block and item files has them in the game.
+✓ No mod brings its own copy of a library the game or another mod already has.
+✓ No two mods replace the same file, and none replaces the game's own.
+✓ No recipe from a mod has the same ingredients as another recipe that makes something else (12997 crafting recipes looked at).
+✓ 0 JSON patches in 0 files, no two mods replacing the same thing.
+✓ Every mod's blocks and items have names.
+✓ No formatting tags out of place: no errors about them in the log, and none in the mods' texts.
+✓ No mod changes the game's code.
+• This is the first session the doctor has seen here, so there is nothing to compare with yet.
+  From now on it notes the mods and their versions at every start, and shows here what changed.
+Pick what matches; each opens a page that looks into just that.
+The game crashed (/doctor crash)
+The game is slow or stutters (/doctor perf)
+The connection is slow or uses a lot of data (/doctor network)
+A mod isn't working (/doctor mods)
+Something broke after I added or updated mods (/doctor changes)
+An item looks or acts wrong (hold it first) (/doctor item hand)
+The block I'm looking at looks or acts wrong (/doctor block)
+I can't craft something (/doctor craft hand)
+Show me what happened while the game started (/doctor startup)
+Show me every error and warning (/doctor log)
+Check my Mods folder and config files (/doctor files)
+Are any mods getting in each other's way? (/doctor clashes)
+Which mods change the game's code? (/doctor patches)
+Is my world all right? (/doctor world)
+Put together a report to post (/doctor bugreport)
+For mod authors: what mods told the doctor (/doctor api)
+
+== The other mods ==
+✓ 2 mod(s) have nothing against them
+  In-Game Computer, Vintage Doctor
+Every mod at a glance (/doctor mods)
+Every page is a command: /doctor crash, perf, mods, mod [mod id], log [mod id], startup, files, patches, changes, world, item [code], craft [code], bugreport [mod id], api. A fix: /doctor fix [id] [argument].

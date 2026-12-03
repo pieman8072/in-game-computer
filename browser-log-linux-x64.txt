@@ -1,0 +1,86 @@
+INFO platform linux-x64, .NET 10.0.15, Ubuntu 26.04.1 LTS
+[cef] Browser engine ready (Chromium 120.0.6099.109, safe mode: no JavaScript JIT)
+  Ready 
+PASS browser engine ready
+INFO engine ready after 0 s (cef dir /home/runner/work/in-game-computer/in-game-computer/cefdata/cef-120.1.8-linux-x64/CEF)
+[cef] DNS: normal DNS
+INFO helper /home/runner/work/in-game-computer/in-game-computer/cefdata/helper/1.0.0.0-527a281a/IngameComputer.CefHelper
+INFO resources /home/runner/work/in-game-computer/in-game-computer/cefdata/cef-120.1.8-linux-x64/CEF, locales /home/runner/work/in-game-computer/in-game-computer/cefdata/cef-120.1.8-linux-x64/CEF/locales (en-US.pak found)
+INFO helper mode OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead
+[1203/012052.387802:WARNING:gpu_memory_buffer_support_x11.cc(49)] dri3 extension not supported.
+[1203/012052.388403:WARNING:sandbox_linux.cc(400)] InitializeSandbox() called with multiple threads in process gpu-process.
+INFO helper run without arguments: exit 1, said: IngameComputer.CefHelper is started by the In-Game Computer mod, not by hand.
+PASS browser created
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS test page loaded
+PASS page painted
+[1203/012052.551982:WARNING:audio_manager_linux.cc(53)] Falling back to ALSA for audio output. PulseAudio is not available or could not be initialized.
+[1203/012052.622971:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012052.623019:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012052.623250:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012052.623259:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012052.623264:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+PASS page colours arrive as BGRA (red background = 0xFFFF0000)
+PASS typing reaches the page
+PASS page repaints after typing
+INFO frames painted in 1.5 s with a blinking text cursor: 3
+PASS Chromium paints at the size we asked for
+PASS backspace works
+PASS Enter submits a form
+PASS clicking a button works
+PASS mouse wheel scrolls the page
+PASS page sound is captured
+PASS captured sound is not silent
+INFO audio sample rate 48000
+[1203/012055.235048:WARNING:sync_reader.cc(175)] ASR: No room in socket buffer.: Broken pipe (32)
+PASS new-window links open in the same screen
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS real website loads (example.com)
+INFO screenshot screen-linux-x64.bmp
+PASS back button history
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS unreachable site shows an error page
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS a screen keeps drawing after another screen on the same site was closed
+PASS deep JavaScript recursion runs without crashing the renderer
+INFO deepest recursion reached: DEEP:8000
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS duckduckgo.com loads without crashing the renderer
+INFO user agent mode '': UA:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+PASS normal mode: the page sees Chrome
+[cef] DNS: encrypted DNS via https://dns.adguard-dns.com/dns-query
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS DNS over HTTPS can be switched on (AdGuard)
+PASS with AdGuard DNS a normal site still loads
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS with AdGuard DNS an ad server is blocked
+INFO ad server with AdGuard DNS: ERR_CONNECTION_REFUSED (CONNECTION_REFUSED)
+[cef] DNS: normal DNS
+Warning: disabling flag --expose_wasm due to conflicting flags
+Warning: disabling flag --expose_wasm due to conflicting flags
+INFO ad server with normal DNS again: address 'data:text/html;charset=utf-8,%3Chtml%3E%3Cbody%20style%3D%27font-family%3Asans-serif%3Bbackground%3A%231d2733%3Bcolor%3A%23e8eef5%3Bpadding%3A40px%27%3E%3Ch2%3EThis%20page%20could%20not%20be%20opened%3C%2Fh2%3E%3Cp%3Ehttps%3A%2F%2Fpagead2.googlesyndication.com%2Fpagead%2Fjs%2Fadsbygoogle.js%3C%2Fp%3E%3Cp%20style%3D%27color%3A%239fb3c8%27%3EERR_CONNECTION_REFUSED%3C%2Fp%3E%3C%2Fbody%3E%3C%2Fhtml%3E', error 
+PASS safe mode: JavaScript runs without the JIT (no WebAssembly)
+[1203/012105.475372:ERROR:x11_software_bitmap_presenter.cc(141)] XGetWindowAttributes failed for window 0
+[1203/012105.475625:WARNING:connection.cc(41)] X error received.  Request: CreateGCRequest, Error: DrawableError{.sequence = 19, .bad_value = 0, .minor_opcode = 0, .major_opcode = 55}
+[1203/012105.476307:WARNING:connection.cc(41)] X error received.  Request: FreeGCRequest, Error: GContextError{.sequence = 21, .bad_value = 6291456, .minor_opcode = 0, .major_opcode = 60}
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS a page script going to a refused site is stopped
+[1203/012105.527297:ERROR:x11_software_bitmap_presenter.cc(141)] XGetWindowAttributes failed for window 0
+[1203/012105.527360:WARNING:connection.cc(41)] X error received.  Request: CreateGCRequest, Error: DrawableError{.sequence = 22, .bad_value = 0, .minor_opcode = 0, .major_opcode = 55}
+[1203/012105.527549:WARNING:connection.cc(41)] X error received.  Request: FreeGCRequest, Error: GContextError{.sequence = 24, .bad_value = 6291457, .minor_opcode = 0, .major_opcode = 60}
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS a short link is stopped
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS page zoom 200 % reaches the page
+PASS page zoom back to 100 %
+Warning: disabling flag --expose_wasm due to conflicting flags
+PASS a second browser runs alongside
+DONE 31 passed, 0 failed

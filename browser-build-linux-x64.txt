@@ -1,0 +1,13 @@
+  Determining projects to restore...
+  Restored /home/runner/work/in-game-computer/in-game-computer/helper/CefHelper.csproj (in 68 ms).
+  CefHelper -> /home/runner/work/in-game-computer/in-game-computer/helper/bin/Release/net10.0/linux-x64/IngameComputer.CefHelper.dll
+  CefHelper -> /home/runner/work/in-game-computer/in-game-computer/helper-out/
+  Determining projects to restore...
+  Restored /home/runner/work/in-game-computer/in-game-computer/harness/BrowserTest.csproj (in 2 ms).
+  BrowserTest -> /home/runner/work/in-game-computer/in-game-computer/harness-out/BrowserTest.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.93

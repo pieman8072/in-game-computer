@@ -1,0 +1,466 @@
+3.12.2026 01:21:12 [Notification] External Origins in load order: modorigin@~/work/in-game-computer/in-game-computer/vs/assets/creative/, modorigin@~/work/in-game-computer/in-game-computer/vs/assets/survival/, mod@ingamecomputer_1.3.2.zip, mod@vintagedoctor_1.9.1.zip
+3.12.2026 01:21:12 [Notification] Mods, sorted by dependency: game, ingamecomputer, vintagedoctor, creative, survival
+3.12.2026 01:21:12 [Server Notification] External Origins in load order: modorigin@~/work/in-game-computer/in-game-computer/vs/assets/creative/, modorigin@~/work/in-game-computer/in-game-computer/vs/assets/survival/, mod@ingamecomputer_1.3.2.zip, mod@vintagedoctor_1.9.1.zip
+3.12.2026 01:21:12 [Server Notification] Mods, sorted by dependency: game, ingamecomputer, vintagedoctor, creative, survival
+3.12.2026 01:21:12.128 [VerboseDebug] [ingamecomputer] Check for mod systems in mod /tmp/tmp.LtF86UUitc/data/Cache/unpack/ingamecomputer_1.3.2.zip_1556c2331892/IngameComputer.dll
+3.12.2026 01:21:12.140 [VerboseDebug] [ingamecomputer] Loaded assembly /tmp/tmp.LtF86UUitc/data/Cache/unpack/ingamecomputer_1.3.2.zip_1556c2331892/IngameComputer.dll
+3.12.2026 01:21:12.153 [VerboseDebug] Instantiate mod systems for ingamecomputer
+3.12.2026 01:21:20 [Notification]         IngameComputer.IngameComputerModSystem
+3.12.2026 01:21:20 [Notification]     Mod 'ingamecomputer_1.3.2.zip' (ingamecomputer):
+3.12.2026 01:21:20 [Notification] [ingamecomputer] SelfTestOnStart is on: the self-test will run once the world is loaded.
+3.12.2026 01:21:20 [Server Notification]         IngameComputer.IngameComputerModSystem
+3.12.2026 01:21:20 [Server Notification]     Mod 'ingamecomputer_1.3.2.zip' (ingamecomputer):
+3.12.2026 01:21:20 [Server Notification] [ingamecomputer] SelfTestOnStart is on: the self-test will run once the world is loaded.
+3.12.2026 01:21:20.629 [VerboseDebug] Starting system: IngameComputerModSystem
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] DONE 230 passed, 0 failed (game 1.22.7)
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS CEF package url
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS DNS presets: AdGuard
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS DNS presets: every preset but the first has an https address
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS DNS presets: normal DNS has no DoH address
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS DNS: a custom https address is used as is
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS Firefox version is current (from the date)
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.A is 83
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Enter is 49
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.F1 is 10
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Keypad0 is 67
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Slash is 128
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS Sounds app is rate limited
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS Sounds app plays a sound
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS a page saved before 1.3.0 counts as opened by someone unknown (asks first)
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address '' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'about:blank' -> about:blank
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'chrome://settings' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'data:text/html,hi' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'example.com' -> https://example.com
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'file:///etc/passwd' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'http://localhost:8080/a' -> http://localhost:8080/a
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'https://www.youtube.com/watch?v=x' -> https://www.youtube.com/watch?v=x
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'javascript:alert(1)' -> refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'localhost:8080' -> https://localhost:8080
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address 'vintage story wiki' -> https://duckduckgo.com/?q=vintage%20story%20wiki
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS address saved and loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS allow-list empty = everything allowed
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS allow-list: listed site and its subdomains allowed
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS allow-list: other sites refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block computer-east registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block computer-north registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block computer-south registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block computer-west registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block entity class registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block entity knows its facing
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block info text
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block name translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block screen-east registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block screen-north registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block screen-south registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS block screen-west registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS blocked host
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS blocked host refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS blocked subdomain
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS breaking drops one north-facing computer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS browser helper for linux-x64 is in the DLL
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS browser helper for win-x64 is in the DLL
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer recipe has 9 ingredients
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer recipe loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-east faces east
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-east has the computer block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-east is not in the mod's creative tab
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-east uses BlockComputer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-north faces north
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-north has the computer block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-north is in the mod's creative tab
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-north uses BlockComputer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-south faces south
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-south has the computer block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-south is not in the mod's creative tab
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-south uses BlockComputer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-west faces west
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-west has the computer block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-west is not in the mod's creative tab
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS computer-west uses BlockComputer
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS creative tab name translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS empty address = home page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS game:sounds/block/anvil1.ogg is playable
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.dll
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 entries use forward slashes
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.dll
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.exe
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 entries use forward slashes
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS host match doesn't match look-alikes
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS host match ignores www.
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS javascript: refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS key A -> VK 0x41
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS key Backspace -> VK 0x08
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS key Enter -> VK 0x0D
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS key F5 -> VK 0x74
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-open' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-touch' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-use' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'error-badurl' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'error-blocked' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'error-notallowed' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-go' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-home' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-sounds' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-title' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-urlhint' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'info-screen-notrect' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-ask' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-intro' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-safe' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-short' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-single' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-title' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'settings-detail' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-none' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-play' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-search' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-title' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'status-disabled' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'status-loading' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS lang 'status-starting' translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS new computer shows the home page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS non-sound asset refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS non-sound path refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS other host not blocked
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS path escape refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS placed computer has its block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:gear-rusty exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:glass-plain exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:ingot-copper exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:metalplate-iron exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS removed computer leaves no block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen block entity class registered
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen centre is in front of the north face
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen picture faces north at 180 deg
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,16) faces south
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,5) faces north
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (16,10.6) faces east
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (3,10.4) faces west
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen right: east -> north
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen right: north -> west
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen size text
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel drops a screen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a seventh panel copies the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: changing the page on any panel changes all
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: new panels show the wall's page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: only the bottom-left panel draws
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: picture size 1080 x 720
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: six panels join into 3 x 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: volume is shared
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel drops a screen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a seventh panel copies the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: changing the page on any panel changes all
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: new panels show the wall's page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: only the bottom-left panel draws
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: picture size 1080 x 720
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: six panels join into 3 x 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: volume is shared
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel drops a screen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a seventh panel copies the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: changing the page on any panel changes all
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: new panels show the wall's page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: only the bottom-left panel draws
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: picture size 1080 x 720
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: six panels join into 3 x 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: volume is shared
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel drops a screen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a seventh panel copies the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: changing the page on any panel changes all
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: new panels show the wall's page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: only the bottom-left panel draws
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: picture size 1080 x 720
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: six panels join into 3 x 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: volume is shared
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-east faces east
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-east has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-east selection box is a thin plate at the back
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-east uses BlockScreen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-north faces north
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-north has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-north selection box is a thin plate at the back
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-north uses BlockScreen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-south faces south
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-south has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-south selection box is a thin plate at the back
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-south uses BlockScreen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-west faces west
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-west has the screen block entity
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-west selection box is a thin plate at the back
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS screen-west uses BlockScreen
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS shape exists
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS short links recognised
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS sounds count text
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS touch screen name translated
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS touch screen recipe loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS touch screen recipe makes 2
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS typing an address
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS unknown mod domain refused
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS very wide walls are capped at 2560 pixels
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS volume at least 0
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS volume capped at 100
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS volume info text
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS volume saved and loaded
+3.12.2026 01:21:34 [Notification] [ingamecomputer] [selftest] PASS who opened the page saved and loaded
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] DONE 230 passed, 0 failed (game 1.22.7)
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS CEF package url
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS DNS presets: AdGuard
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS DNS presets: every preset but the first has an https address
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS DNS presets: normal DNS has no DoH address
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS DNS: a custom https address is used as is
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS Firefox version is current (from the date)
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.A is 83
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.Enter is 49
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.F1 is 10
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.Keypad0 is 67
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.Slash is 128
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS Sounds app is rate limited
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS Sounds app plays a sound
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS a page saved before 1.3.0 counts as opened by someone unknown (asks first)
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address '' -> refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com' -> refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'about:blank' -> about:blank
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'chrome://settings' -> refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'data:text/html,hi' -> refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'example.com' -> https://example.com
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'file:///etc/passwd' -> refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'http://localhost:8080/a' -> http://localhost:8080/a
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'https://www.youtube.com/watch?v=x' -> https://www.youtube.com/watch?v=x
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'javascript:alert(1)' -> refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'localhost:8080' -> https://localhost:8080
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address 'vintage story wiki' -> https://duckduckgo.com/?q=vintage%20story%20wiki
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS address saved and loaded
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS allow-list empty = everything allowed
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS allow-list: listed site and its subdomains allowed
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS allow-list: other sites refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block computer-east registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block computer-north registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block computer-south registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block computer-west registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block entity class registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block entity knows its facing
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block info text
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block name translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block screen-east registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block screen-north registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block screen-south registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS block screen-west registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS blocked host
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS blocked host refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS blocked subdomain
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS breaking drops one north-facing computer
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS browser helper for linux-x64 is in the DLL
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS browser helper for win-x64 is in the DLL
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer recipe has 9 ingredients
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer recipe loaded
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-east faces east
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-east has the computer block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-east is not in the mod's creative tab
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-east uses BlockComputer
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-north faces north
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-north has the computer block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-north is in the mod's creative tab
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-north uses BlockComputer
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-south faces south
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-south has the computer block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-south is not in the mod's creative tab
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-south uses BlockComputer
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-west faces west
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-west has the computer block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-west is not in the mod's creative tab
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS computer-west uses BlockComputer
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS creative tab name translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS empty address = home page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS game:sounds/block/anvil1.ogg is playable
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.dll
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS helper linux-x64 entries use forward slashes
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.dll
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.exe
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS helper win-x64 entries use forward slashes
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS host match doesn't match look-alikes
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS host match ignores www.
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS javascript: refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS key A -> VK 0x41
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS key Backspace -> VK 0x08
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS key Enter -> VK 0x0D
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS key F5 -> VK 0x74
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-open' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-touch' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-use' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'error-badurl' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'error-blocked' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'error-notallowed' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-go' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-home' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-sounds' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-title' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-urlhint' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'info-screen-notrect' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-ask' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-intro' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-safe' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-short' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-single' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-title' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'settings-detail' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'sounds-none' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'sounds-play' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'sounds-search' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'sounds-title' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'status-disabled' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'status-loading' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS lang 'status-starting' translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS new computer shows the home page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS non-sound asset refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS non-sound path refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS other host not blocked
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS path escape refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS placed computer has its block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:gear-rusty exists
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:glass-plain exists
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:ingot-copper exists
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:metalplate-iron exists
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS removed computer leaves no block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen block entity class registered
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen centre is in front of the north face
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen picture faces north at 180 deg
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,16) faces south
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,5) faces north
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (16,10.6) faces east
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (3,10.4) faces west
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen right: east -> north
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen right: north -> west
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen size text
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel drops a screen
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel has the screen block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a seventh panel copies the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: changing the page on any panel changes all
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: new panels show the wall's page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: only the bottom-left panel draws
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: picture size 1080 x 720
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: six panels join into 3 x 2
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: volume is shared
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel drops a screen
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel has the screen block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a seventh panel copies the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: changing the page on any panel changes all
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: new panels show the wall's page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: only the bottom-left panel draws
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: picture size 1080 x 720
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: six panels join into 3 x 2
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: volume is shared
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel drops a screen
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel has the screen block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a seventh panel copies the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: changing the page on any panel changes all
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: new panels show the wall's page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: only the bottom-left panel draws
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: picture size 1080 x 720
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: six panels join into 3 x 2
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: volume is shared
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 7 panels are not a rectangle
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 8 panels make 4 x 2 again
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel drops a screen
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel facing the other way stays separate
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel has the screen block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a seventh panel copies the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: changing the page on any panel changes all
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: new panels show the wall's page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: only the bottom-left panel draws
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: picture size 1080 x 720
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: six panels join into 3 x 2
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the bottom-left panel (seen from the front) holds the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the middle of the wall is the middle of the page
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the top-left corner is the page's top-left
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: touching the bottom-left panel hits the page's lower left
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: volume is shared
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-east faces east
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-east has the screen block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-east selection box is a thin plate at the back
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-east uses BlockScreen
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-north faces north
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-north has the screen block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-north selection box is a thin plate at the back
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-north uses BlockScreen
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-south faces south
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-south has the screen block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-south selection box is a thin plate at the back
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-south uses BlockScreen
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-west faces west
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-west has the screen block entity
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-west selection box is a thin plate at the back
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS screen-west uses BlockScreen
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS shape exists
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS short links recognised
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS sounds count text
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS touch screen name translated
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS touch screen recipe loaded
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS touch screen recipe makes 2
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS typing an address
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS unknown mod domain refused
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS very wide walls are capped at 2560 pixels
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS volume at least 0
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS volume capped at 100
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS volume info text
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS volume saved and loaded
+3.12.2026 01:21:34 [Server Notification] [ingamecomputer] [selftest] PASS who opened the page saved and loaded

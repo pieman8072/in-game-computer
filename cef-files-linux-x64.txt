@@ -1,0 +1,83 @@
+total 40
+drwxr-xr-x 4 runner runner  4096 Dec  2 09:24 .
+drwxr-xr-x 5 runner runner  4096 Dec  3 01:20 ..
+-rw-r--r-- 1 runner runner     7 Dec  2 09:24 .complete
+-rw-r--r-- 1 runner runner 12935 Jul 30  2024 .signature.p7s
+drwxr-xr-x 3 runner runner  4096 Dec  2 09:24 CEF
+-rw-r--r-- 1 runner runner  1645 Jul 30  2024 LICENSE.txt
+drwxr-xr-x 2 runner runner  4096 Dec  2 09:24 build
+cefdata/cef-120.1.8-linux-x64
+cefdata/cef-120.1.8-linux-x64/CEF
+cefdata/cef-120.1.8-linux-x64/CEF/vk_swiftshader_icd.json
+cefdata/cef-120.1.8-linux-x64/CEF/resources.pak
+cefdata/cef-120.1.8-linux-x64/CEF/snapshot_blob.bin
+cefdata/cef-120.1.8-linux-x64/CEF/libEGL.so
+cefdata/cef-120.1.8-linux-x64/CEF/libcef.so
+cefdata/cef-120.1.8-linux-x64/CEF/chrome_200_percent.pak
+cefdata/cef-120.1.8-linux-x64/CEF/libGLESv2.so
+cefdata/cef-120.1.8-linux-x64/CEF/v8_context_snapshot.bin
+cefdata/cef-120.1.8-linux-x64/CEF/locales
+cefdata/cef-120.1.8-linux-x64/CEF/locales/da.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/en-GB.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/th.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ja.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/en-US.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/nl.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/tr.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/de.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/fi.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/es-419.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ar.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/el.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/af.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ur.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/hr.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/lv.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ko.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/pt-BR.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/sw.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/pl.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/uk.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/sr.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/zh-CN.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/id.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/nb.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/es.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/kn.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/mr.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/fa.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/lt.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/hi.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ta.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/he.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/zh-TW.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/it.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/pt-PT.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/gu.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/vi.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/cs.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/sl.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/te.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/sk.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ru.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/et.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/fr.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/sv.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ro.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ml.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/bg.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/am.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/bn.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ca.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/fil.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/ms.pak
+cefdata/cef-120.1.8-linux-x64/CEF/locales/hu.pak
+cefdata/cef-120.1.8-linux-x64/CEF/libvk_swiftshader.so
+cefdata/cef-120.1.8-linux-x64/CEF/libvulkan.so.1
+cefdata/cef-120.1.8-linux-x64/CEF/chrome_100_percent.pak
+cefdata/cef-120.1.8-linux-x64/CEF/icudtl.dat
+cefdata/cef-120.1.8-linux-x64/.signature.p7s
+cefdata/cef-120.1.8-linux-x64/LICENSE.txt
+cefdata/cef-120.1.8-linux-x64/.complete
+cefdata/cef-120.1.8-linux-x64/build
+cefdata/cef-120.1.8-linux-x64/build/cef.redist.linux64.props

@@ -1,0 +1,49 @@
+INFO platform win-x64, .NET 10.0.15, Microsoft Windows 10.0.26100
+[cef] Browser engine ready (Chromium 120.0.6099.109, says it is Firefox)
+  Ready 
+PASS browser engine ready
+[cef] DNS: normal DNS
+INFO engine ready after 0 s (cef dir D:\a\in-game-computer\in-game-computer\cefdata\cef-120.1.8-win-x64\runtimes\win-x64\native)
+INFO helper D:\a\in-game-computer\in-game-computer\cefdata\helper\1.0.0.0-b0dbd667\IngameComputer.CefHelper.exe
+INFO resources D:\a\in-game-computer\in-game-computer\cefdata\cef-120.1.8-win-x64\runtimes\win-x64\native, locales D:\a\in-game-computer\in-game-computer\cefdata\cef-120.1.8-win-x64\CEF\win-x64\locales (en-US.pak found)
+INFO helper run without arguments: exit 1, said: IngameComputer.CefHelper is started by the In-Game Computer mod, not by hand.
+PASS browser created
+PASS test page loaded
+PASS page painted
+PASS page colours arrive as BGRA (red background = 0xFFFF0000)
+PASS typing reaches the page
+PASS page repaints after typing
+INFO frames painted in 1.5 s with a blinking text cursor: 2
+PASS Chromium paints at the size we asked for
+PASS backspace works
+PASS Enter submits a form
+PASS clicking a button works
+PASS mouse wheel scrolls the page
+PASS page sound is captured
+PASS captured sound is not silent
+INFO audio sample rate 48000
+PASS new-window links open in the same screen
+PASS real website loads (example.com)
+INFO screenshot screen-win-x64.bmp
+PASS back button history
+PASS unreachable site shows an error page
+PASS a screen keeps drawing after another screen on the same site was closed
+PASS deep JavaScript recursion runs without crashing the renderer
+INFO deepest recursion reached: DEEP:16000
+PASS duckduckgo.com loads without crashing the renderer
+INFO user agent mode 'firefox': UA:Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0
+PASS Firefox mode: the page sees Firefox and no Chromium client hints
+[cef] DNS: encrypted DNS via https://dns.adguard-dns.com/dns-query
+PASS DNS over HTTPS can be switched on (AdGuard)
+PASS with AdGuard DNS a normal site still loads
+PASS with AdGuard DNS an ad server is blocked
+INFO ad server with AdGuard DNS: ERR_ADDRESS_INVALID (ADDRESS_INVALID)
+[cef] DNS: normal DNS
+INFO ad server with normal DNS again: address 'https://example.com/', error 
+PASS normal mode: JIT on (WebAssembly there)
+PASS a page script going to a refused site is stopped
+PASS a short link is stopped
+PASS page zoom 200 % reaches the page
+PASS page zoom back to 100 %
+PASS a second browser runs alongside
+DONE 31 passed, 0 failed

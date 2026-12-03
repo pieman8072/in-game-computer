@@ -1,0 +1,15 @@
+[1203/012052.387802:WARNING:gpu_memory_buffer_support_x11.cc(49)] dri3 extension not supported.
+[1203/012052.388403:WARNING:sandbox_linux.cc(400)] InitializeSandbox() called with multiple threads in process gpu-process.
+[1203/012052.551982:WARNING:audio_manager_linux.cc(53)] Falling back to ALSA for audio output. PulseAudio is not available or could not be initialized.
+[1203/012052.622971:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012052.623019:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012052.623250:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012052.623259:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012052.623264:ERROR:bus.cc(407)] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1203/012055.235048:WARNING:sync_reader.cc(175)] ASR: No room in socket buffer.: Broken pipe (32)
+[1203/012105.475372:ERROR:x11_software_bitmap_presenter.cc(141)] XGetWindowAttributes failed for window 0
+[1203/012105.475625:WARNING:connection.cc(41)] X error received.  Request: CreateGCRequest, Error: DrawableError{.sequence = 19, .bad_value = 0, .minor_opcode = 0, .major_opcode = 55}
+[1203/012105.476307:WARNING:connection.cc(41)] X error received.  Request: FreeGCRequest, Error: GContextError{.sequence = 21, .bad_value = 6291456, .minor_opcode = 0, .major_opcode = 60}
+[1203/012105.527297:ERROR:x11_software_bitmap_presenter.cc(141)] XGetWindowAttributes failed for window 0
+[1203/012105.527360:WARNING:connection.cc(41)] X error received.  Request: CreateGCRequest, Error: DrawableError{.sequence = 22, .bad_value = 0, .minor_opcode = 0, .major_opcode = 55}
+[1203/012105.527549:WARNING:connection.cc(41)] X error received.  Request: FreeGCRequest, Error: GContextError{.sequence = 24, .bad_value = 6291457, .minor_opcode = 0, .major_opcode = 60}
