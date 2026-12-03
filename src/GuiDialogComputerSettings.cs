@@ -15,6 +15,7 @@ namespace IngameComputer
         private static readonly string[] Sizes = { "1280x720", "1600x900", "1920x1080", "2560x1440" };
         private static readonly string[] Rates = { "15", "30", "60" };
         private static readonly string[] Detail = { "240", "360", "480", "640" };
+        private static readonly string[] Limits = { "1", "2", "3", "4", "6", "8", "12" };
         private static readonly string[] Zooms = { "0", "50", "75", "100", "125", "150", "175", "200", "250", "300" };
 
         private readonly ScreenManager manager;
@@ -44,13 +45,16 @@ namespace IngameComputer
             var sizeLabel = Next(label); var size = Next(box); y += gap;
             var rateLabel = Next(label); var rate = Next(box); y += gap;
             var detailLabel = Next(label); var detail = Next(box); y += gap;
+            var maxLabel = Next(label); var max = Next(box); y += gap;
             var soundLabel = ElementBounds.Fixed(40, y + 4, w - 40, label);
             var sound = ElementBounds.Fixed(0, y, 30, 30); y += 30 + gap;
+            var keepLabel = ElementBounds.Fixed(40, y + 4, w - 40, label);
+            var keep = ElementBounds.Fixed(0, y, 30, 30); y += 30 + gap;
             var notes = Next(60);
 
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, zoomLabel, zoom, sizeLabel, size, rateLabel, rate, detailLabel, detail, soundLabel, sound, notes);
+            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, zoomLabel, zoom, sizeLabel, size, rateLabel, rate, detailLabel, detail, maxLabel, max, soundLabel, sound, keepLabel, keep, notes);
             ElementBounds dialogBounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.RightMiddle)
                 .WithFixedAlignmentOffset(-GuiStyle.DialogToScreenPadding, 0);
 
@@ -68,6 +72,8 @@ namespace IngameComputer
             var sizes = Sizes.ToList();
             string curSize = $"{Cfg.ScreenWidth}x{Cfg.ScreenHeight}";
             if (!sizes.Contains(curSize)) sizes.Add(curSize);
+            var limits = Limits.ToList();
+            if (!limits.Contains(Cfg.MaxActiveScreens.ToString())) limits.Add(Cfg.MaxActiveScreens.ToString());
             var zooms = Zooms.ToList();
             if (!zooms.Contains(Cfg.PageZoom.ToString())) zooms.Add(Cfg.PageZoom.ToString());
             var details = Detail.ToList();
@@ -95,12 +101,17 @@ namespace IngameComputer
                     .AddDropDown(rates.ToArray(), rates.Select(r => r + " fps").ToArray(), rates.IndexOf(Cfg.FrameRate.ToString()), OnRate, rate, "rate")
                     .AddStaticText(L("settings-detail"), labelFont, detailLabel)
                     .AddDropDown(details.ToArray(), details.Select(d => L("settings-detail-px", d)).ToArray(), details.IndexOf(Cfg.ScreenPixelsPerBlock.ToString()), OnDetail, detail, "detail")
+                    .AddStaticText(L("settings-max"), labelFont, maxLabel)
+                    .AddDropDown(limits.ToArray(), limits.ToArray(), limits.IndexOf(Cfg.MaxActiveScreens.ToString()), OnMax, max, "max")
                     .AddSwitch(OnSound, sound, "sound")
                     .AddStaticText(L("settings-sound"), labelFont, soundLabel)
+                    .AddSwitch(OnKeep, keep, "keep")
+                    .AddStaticText(L("settings-keep"), labelFont, keepLabel)
                     .AddDynamicText("", help, notes, "notes")
                 .EndChildElements()
                 .Compose();
             SingleComposer.GetSwitch("sound").SetValue(Cfg.InWorldSound);
+            SingleComposer.GetSwitch("keep").SetValue(Cfg.KeepRunning);
             UpdateNotes();
         }
 
@@ -154,6 +165,19 @@ namespace IngameComputer
             Cfg.ScreenPixelsPerBlock = ppb;
             Save();
             manager.RestartScreens();
+        }
+
+        private void OnMax(string code, bool selected)
+        {
+            if (!int.TryParse(code, out int n)) return;
+            Cfg.MaxActiveScreens = Math.Max(1, n);
+            Save(); // takes effect within half a second (the farthest screens stop first)
+        }
+
+        private void OnKeep(bool on)
+        {
+            Cfg.KeepRunning = on;
+            Save();
         }
 
         private void OnSound(bool on)

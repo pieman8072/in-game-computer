@@ -187,10 +187,15 @@ namespace IngameComputer
             }
             Displays = displays;
 
+            // New browsers start within ScreenRange. With KeepRunning, one that's already running carries on after you
+            // walk away (the video keeps playing, its sound fades out) until its chunk unloads or nearer screens need
+            // the slot (MaxActiveScreens).
+            bool keep = Cfg.KeepRunning;
             var wanted = displays
                 .Select(d => (d, dist: d.Center.DistanceTo(eye)))
-                .Where(t => t.dist <= range + Math.Max(t.d.Width, t.d.Height) / 2 || IsDialogOn(t.d.Origin))
-                .OrderBy(t => IsDialogOn(t.d.Origin) ? -1 : t.dist)
+                .Select(t => (t.d, t.dist, near: t.dist <= range + Math.Max(t.d.Width, t.d.Height) / 2))
+                .Where(t => t.near || IsDialogOn(t.d.Origin) || (keep && sessions.ContainsKey(t.d.Origin)))
+                .OrderBy(t => IsDialogOn(t.d.Origin) ? -1 : t.near ? t.dist : 100000 + t.dist)
                 .Take(Math.Max(1, Cfg.MaxActiveScreens))
                 .Select(t => t.d)
                 .ToList();
@@ -372,12 +377,14 @@ namespace IngameComputer
 
             foreach (var s in sessions.Values)
             {
-                s.UploadFrame();
                 s.UpdateSound(cam, view);
-                if (s.Texture == null || s.Texture.TextureId == 0) continue;
                 DisplayInfo d = s.Display;
                 Vec3d c = d.Center;
-                if (!rpi.DefaultFrustumCuller.SphereInFrustum(c.X, c.Y, c.Z, Math.Max(1, Math.Max(d.Width, d.Height)))) continue;
+                // Far away or behind you: don't spend time copying its frames (it keeps running all the same).
+                double size = Math.Max(1, Math.Max(d.Width, d.Height));
+                if (c.DistanceTo(cam) > RenderRange + size || !rpi.DefaultFrustumCuller.SphereInFrustum(c.X, c.Y, c.Z, size)) continue;
+                s.UploadFrame();
+                if (s.Texture == null || s.Texture.TextureId == 0) continue;
 
                 var prog = rpi.PreparedStandardShader((int)Math.Floor(c.X), (int)Math.Floor(c.Y), (int)Math.Floor(c.Z));
                 prog.ViewMatrix = view;

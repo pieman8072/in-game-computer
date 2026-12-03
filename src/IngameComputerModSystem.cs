@@ -130,6 +130,10 @@ namespace IngameComputer
         /// <summary>Screens further away than this (blocks) are switched off on your side.</summary>
         public float ScreenRange { get; set; } = 24f;
 
+        /// <summary>Screens keep running after you walk away (video keeps playing, sound fades out) until their chunk
+        /// unloads or nearer screens need the slot. Off: they stop beyond ScreenRange and start over when you come back.</summary>
+        public bool KeepRunning { get; set; } = true;
+
         /// <summary>At most this many screens run a browser at once (the nearest ones).</summary>
         public int MaxActiveScreens { get; set; } = 4;
 

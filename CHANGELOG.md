@@ -5,6 +5,8 @@ All notable changes to In-Game Computer. Each section becomes the GitHub release
 ## [1.2.1] - 2026-12-03
 
 ### Added
+- **Screens keep playing when you walk away** (Settings, on by default): a running browser no longer closes when you leave its range; the video carries on and its sound fades out. It stops when its chunk unloads or nearer screens need its slot. Far-away or out-of-view screens don't spend time updating their picture.
+- **Most browsers running at once** in Settings (1 to 12, default 4; also `MaxActiveScreens` in the client config). The farthest ones stop first.
 - **Page zoom** in Settings (text and buttons on websites, like Ctrl +/- in a browser): Automatic, or 50 % to 300 %. Automatic is the new default: it grows with the picture size, so at 2560 x 1440 pages look like they do at 720p, just much sharper, instead of tiny text.
 
 ## [1.2.0] - 2026-12-03
