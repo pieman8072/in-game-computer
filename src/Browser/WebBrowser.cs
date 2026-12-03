@@ -150,6 +150,24 @@ namespace IngameComputer.Browser
         /// <summary>Tell Chromium nobody is looking (it then stops painting and throttles timers).</summary>
         public void SetHidden(bool hidden) => browser?.GetHost().WasHidden(hidden);
 
+        /// <summary>Page zoom (1 = 100 %), like Ctrl +/- in a browser: makes text and buttons bigger or smaller.</summary>
+        public double Zoom { get; private set; } = 1.0;
+
+        public void SetZoom(double factor)
+        {
+            Zoom = Math.Clamp(factor, 0.25, 5.0);
+            ApplyZoom(browser);
+        }
+
+        /// <summary>Chromium's zoom level is log base 1.2 of the factor. Re-applied after each load (Chromium keeps zoom per site).</summary>
+        private void ApplyZoom(CefBrowser b)
+        {
+            var host = b?.GetHost();
+            if (host == null) return;
+            double level = Math.Abs(Zoom - 1.0) < 1e-6 ? 0 : Math.Log(Zoom) / Math.Log(1.2);
+            if (Math.Abs(host.GetZoomLevel() - level) > 1e-3) host.SetZoomLevel(level);
+        }
+
         public void ExecuteJavaScript(string code) => browser?.GetMainFrame()?.ExecuteJavaScript(code, "about:blank", 0);
 
         // ------------------------------------------------------------------ input (coordinates in browser pixels)
@@ -197,6 +215,7 @@ namespace IngameComputer.Browser
             browser = b;
             try { Created?.Invoke(); } catch { }
             if (pendingUrl != null) { b.GetMainFrame()?.LoadUrl(pendingUrl); pendingUrl = null; }
+            ApplyZoom(b);
         }
 
         // ------------------------------------------------------------------ CEF handlers
@@ -335,6 +354,7 @@ namespace IngameComputer.Browser
             protected override void OnLoadingStateChange(CefBrowser browser, bool isLoading, bool canGoBack, bool canGoForward)
             {
                 o.IsLoading = isLoading;
+                if (Math.Abs(o.Zoom - 1.0) > 1e-6) o.ApplyZoom(browser);
                 o.CanGoBack = canGoBack;
                 o.CanGoForward = canGoForward;
             }

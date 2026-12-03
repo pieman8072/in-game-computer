@@ -10,6 +10,8 @@
   "info-screen-size": "Screen: {0} x {1} panels",
   "info-screen-notrect": "Screen panels must fill a rectangle to work as one screen",
   "info-screen-toobig": "Too big: at most {0} panels across and up",
+  "settings-zoom": "Page zoom (text and buttons on websites)",
+  "settings-zoom-auto": "Automatic (bigger with a bigger picture)",
   "settings-detail": "Touch screen walls: picture detail",
   "settings-detail-px": "{0} pixels per block",
   "gui-title": "Computer",

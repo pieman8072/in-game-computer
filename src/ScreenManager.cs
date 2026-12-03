@@ -99,6 +99,12 @@ namespace IngameComputer
             UpdateSessions();
         }
 
+        /// <summary>Apply the page zoom setting to every running page.</summary>
+        public void ApplyZoom()
+        {
+            foreach (var s in sessions.Values) s.Browser.SetZoom(s.Display.Zoom(Cfg));
+        }
+
         /// <summary>Reload every running page (e.g. after a DNS change).</summary>
         public void ReloadScreens()
         {

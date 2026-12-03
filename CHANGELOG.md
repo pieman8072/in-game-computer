@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.2.1] - 2026-12-03
+
+### Added
+- **Page zoom** in Settings (text and buttons on websites, like Ctrl +/- in a browser): Automatic, or 50 % to 300 %. Automatic is the new default: it grows with the picture size, so at 2560 x 1440 pages look like they do at 720p, just much sharper, instead of tiny text.
+
 ## [1.2.0] - 2026-12-03
 
 ### Added

@@ -50,6 +50,18 @@ namespace IngameComputer
         }
 
         /// <summary>
+        /// Page zoom for this display: the setting, or (0 = automatic) as much as the picture is bigger than the
+        /// default (720 pixels high for a computer, 360 per block for walls), so pages look the same, only sharper.
+        /// </summary>
+        public double Zoom(ClientConfig cfg)
+        {
+            if (cfg.PageZoom > 0) return GameMath.Clamp(cfg.PageZoom, 25, 500) / 100.0;
+            PixelSize(cfg, out int w, out int h);
+            double auto = IsWall ? h / (Rows * 360.0) : h / 720.0;
+            return GameMath.Clamp(auto, 0.5, 4.0);
+        }
+
+        /// <summary>
         /// Page pixel under a world point on the picture (false if it's outside). Works for every facing: "right" is
         /// the viewer's right when looking at the screen.
         /// </summary>

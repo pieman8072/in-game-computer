@@ -241,6 +241,18 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                 Add($"INFO ad server with normal DNS again: address '{b.Address}', error {b.LastError}");
             }
 
+            // Page zoom (settings): 200 % makes the page see twice the device pixel ratio.
+            {
+                string zp = "data:text/html;charset=utf-8," + Uri.EscapeDataString(
+                    "<html><head><title>z</title></head><body><script>setInterval(function(){document.title='DPR:'+window.devicePixelRatio},100)</script></body></html>");
+                b.SetZoom(2.0);
+                b.LoadUrl(zp);
+                bool zoomed = Wait(() => b.Title == "DPR:2", 10);
+                Check("page zoom 200 % reaches the page", zoomed, $"title '{b.Title}'");
+                b.SetZoom(1.0);
+                Check("page zoom back to 100 %", Wait(() => b.Title == "DPR:1", 10), $"title '{b.Title}'");
+            }
+
             // Several screens at once (MaxActiveScreens).
             using var b2 = new WebBrowser("about:blank", 640, 360, 15, captureAudio: false);
             Check("a second browser runs alongside", Wait(() => b2.IsCreated && b2.FramesPainted > 0, 20), $"{b2.FramesPainted} frames");

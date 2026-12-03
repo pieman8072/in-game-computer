@@ -137,6 +137,12 @@ namespace IngameComputer
         public int ScreenHeight { get; set; } = 720;
         public int FrameRate { get; set; } = 30;
 
+        /// <summary>
+        /// Page zoom in percent (text and buttons on web pages), like Ctrl +/- in a browser. 0 = automatic: grows with the
+        /// picture size so pages look the same at 1440p as at 720p, just sharper.
+        /// </summary>
+        public int PageZoom { get; set; } = 0;
+
         /// <summary>Picture pixels per block on walls of touch-screen panels (walls bigger than 2560 x 1440 get fewer).</summary>
         public int ScreenPixelsPerBlock { get; set; } = 360;
 

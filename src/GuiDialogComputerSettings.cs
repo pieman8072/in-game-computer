@@ -15,6 +15,7 @@ namespace IngameComputer
         private static readonly string[] Sizes = { "1280x720", "1600x900", "1920x1080", "2560x1440" };
         private static readonly string[] Rates = { "15", "30", "60" };
         private static readonly string[] Detail = { "240", "360", "480", "640" };
+        private static readonly string[] Zooms = { "0", "50", "75", "100", "125", "150", "175", "200", "250", "300" };
 
         private readonly ScreenManager manager;
         private readonly long tickId;
@@ -39,6 +40,7 @@ namespace IngameComputer
 
             var dnsLabel = Next(label); var dns = Next(box); var dnsHelp = Next(36); y += gap;
             var uaLabel = Next(label); var ua = Next(box); var uaHelp = Next(36); y += gap;
+            var zoomLabel = Next(label); var zoom = Next(box); y += gap;
             var sizeLabel = Next(label); var size = Next(box); y += gap;
             var rateLabel = Next(label); var rate = Next(box); y += gap;
             var detailLabel = Next(label); var detail = Next(box); y += gap;
@@ -48,7 +50,7 @@ namespace IngameComputer
 
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, sizeLabel, size, rateLabel, rate, detailLabel, detail, soundLabel, sound, notes);
+            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, zoomLabel, zoom, sizeLabel, size, rateLabel, rate, detailLabel, detail, soundLabel, sound, notes);
             ElementBounds dialogBounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.RightMiddle)
                 .WithFixedAlignmentOffset(-GuiStyle.DialogToScreenPadding, 0);
 
@@ -66,6 +68,8 @@ namespace IngameComputer
             var sizes = Sizes.ToList();
             string curSize = $"{Cfg.ScreenWidth}x{Cfg.ScreenHeight}";
             if (!sizes.Contains(curSize)) sizes.Add(curSize);
+            var zooms = Zooms.ToList();
+            if (!zooms.Contains(Cfg.PageZoom.ToString())) zooms.Add(Cfg.PageZoom.ToString());
             var details = Detail.ToList();
             if (!details.Contains(Cfg.ScreenPixelsPerBlock.ToString())) details.Add(Cfg.ScreenPixelsPerBlock.ToString());
             var rates = Rates.ToList();
@@ -83,6 +87,8 @@ namespace IngameComputer
                     .AddStaticText(L("settings-ua"), labelFont, uaLabel)
                     .AddDropDown(uaCodes, uaNames, uaIndex, OnUserAgent, ua, "ua")
                     .AddStaticText(L("settings-ua-help"), help, uaHelp)
+                    .AddStaticText(L("settings-zoom"), labelFont, zoomLabel)
+                    .AddDropDown(zooms.ToArray(), zooms.Select(z => z == "0" ? L("settings-zoom-auto") : z + " %").ToArray(), zooms.IndexOf(Cfg.PageZoom.ToString()), OnZoom, zoom, "zoom")
                     .AddStaticText(L("settings-size"), labelFont, sizeLabel)
                     .AddDropDown(sizes.ToArray(), sizes.ToArray(), sizes.IndexOf(curSize), OnSize, size, "size")
                     .AddStaticText(L("settings-rate"), labelFont, rateLabel)
@@ -132,6 +138,14 @@ namespace IngameComputer
             Cfg.FrameRate = fps;
             Save();
             manager.RestartScreens();
+        }
+
+        private void OnZoom(string code, bool selected)
+        {
+            if (!int.TryParse(code, out int z)) return;
+            Cfg.PageZoom = z;
+            Save();
+            manager.ApplyZoom();
         }
 
         private void OnDetail(string code, bool selected)

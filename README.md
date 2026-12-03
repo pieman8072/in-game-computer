@@ -58,6 +58,7 @@ The **Settings** button in the computer window changes your own browser settings
 - `EnableBrowser`: `false` turns the browser off completely (screens stay dark, nothing is downloaded).
 - `ScreenRange`, `MaxActiveScreens`: how far away and how many screens run a browser at once.
 - `ScreenWidth`, `ScreenHeight`, `FrameRate`: picture size and smoothness (default 1280 x 720 at 30 fps).
+- `PageZoom`: text and button size on websites in percent; `0` (default) grows it with the picture size.
 - `ScreenPixelsPerBlock`: picture detail on touch-screen walls (default 360; walls bigger than 2560 x 1440 pixels get less).
 - `InWorldSound`: `true` plays page sound from the screen in the world; `false` plays it through your speakers (muted when you're far away).
 - `SoundRange`, `Volume`: how far page sound carries and how loud it is overall.
