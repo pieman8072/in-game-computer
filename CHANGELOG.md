@@ -2,6 +2,20 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.2.0] - 2026-12-03
+
+### Added
+- **Touch screen panels you can join into a big screen.** Place panels next to each other on a wall (facing the same way, filling a rectangle, up to 32 x 32) and they become one big screen running one browser. Each panel is a thin plate, so they sit flat against a wall.
+  - Right-click the screen to touch the page (a click right where you point). Looking at it moves the page's pointer, so hover menus and video controls work.
+  - Sneak + right-click opens the computer window for the whole screen (address bar, keyboard, scrolling, volume, Sounds, Settings).
+  - New panels show what the wall already shows; changing the page or volume on any panel changes the whole wall.
+  - Looking at a panel tells you the screen's size, or that the panels don't fill a rectangle yet.
+  - Recipe: glass, a copper ingot and an iron plate (in a column) make 2 panels.
+- Settings: **picture detail** for touch-screen walls (pixels per block). Walls bigger than 2560 x 1440 pixels share them out.
+
+### Changed
+- The window's page area takes the shape of the screen it shows (wide or tall walls aren't squashed into 16:9).
+
 ## [1.1.0] - 2026-12-03
 
 ### Added

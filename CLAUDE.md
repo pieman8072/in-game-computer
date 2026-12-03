@@ -43,7 +43,15 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
   `GuiDialogComputer` (address bar etc.; page drawn with `Render2DTexture` at z 80; mouse/keys forwarded while the page
   has focus; `CaptureAllInputs` while focused), `GuiDialogComputerSettings` (per-player client settings, saved to the client config; size/fps/sound
   restart sessions via `ScreenManager.RestartScreens`), `GuiDialogComputerSounds` (all `sounds/*.ogg` assets, dropdown of 200 matches).
-- Only the client whose window is open on a computer reports address changes (link clicks) to the server; others follow.
+- Touch screens (1.2.0): `BlockScreen : BlockComputer` (thin plate at the back, `screen-{side}`, placement copies the facing
+  of a panel it's placed beside), `BlockEntityScreen : BlockEntityComputer` (server copies Url/Volume to every joined panel:
+  `Propagate` from `TrySetUrl`/`SetVolume`/`OnBlockPlaced`). `ScreenLayout.Find` = flood fill of same-facing panels in one
+  plane; valid only as a filled rectangle <= 32x32; origin = bottom-left seen from the front (`Right(facing)`: N -X, S +X,
+  E -Z, W +Z). The client turns every computer and every valid wall into a `DisplayInfo` (centre, size,
+  members); sessions are keyed by origin pos and recreated when a wall's size changes. Right-click = click at the hit
+  point (`DisplayInfo.ToPixel`), sneak+right-click = window; looking at a wall = MouseMove; a touched wall reports
+  address changes for 60 s.
+- Only the client whose window is open on a computer (or who touched a wall lately) reports address changes; others follow.
 - Screen geometry (`ScreenGeometry`) must match `tools/gen_assets.py` (model faces north, screen 14 x 7.875 px,
   centre y 8.4375, front at z 6.9). Matrixf rotation for the +Z quad: S 0, E 90, N 180, W 270.
 - `assets/` and `modicon.png` are **generated**: edit `tools/gen_assets.py`, run `python3 tools/gen_assets.py .`.

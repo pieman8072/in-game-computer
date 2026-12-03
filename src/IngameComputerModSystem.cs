@@ -31,6 +31,8 @@ namespace IngameComputer
             base.Start(api);
             api.RegisterBlockClass("ingamecomputer.Computer", typeof(BlockComputer));
             api.RegisterBlockEntityClass("ingamecomputer.Computer", typeof(BlockEntityComputer));
+            api.RegisterBlockClass("ingamecomputer.Screen", typeof(BlockScreen));
+            api.RegisterBlockEntityClass("ingamecomputer.Screen", typeof(BlockEntityScreen));
         }
 
         public override void StartServerSide(ICoreServerAPI sapi)
@@ -134,6 +136,9 @@ namespace IngameComputer
         public int ScreenWidth { get; set; } = 1280;
         public int ScreenHeight { get; set; } = 720;
         public int FrameRate { get; set; } = 30;
+
+        /// <summary>Picture pixels per block on walls of touch-screen panels (walls bigger than 2560 x 1440 get fewer).</summary>
+        public int ScreenPixelsPerBlock { get; set; } = 360;
 
         /// <summary>Play web page sound from the computer in the world (fades with distance). Off = from your speakers, only near the screen.</summary>
         public bool InWorldSound { get; set; } = true;

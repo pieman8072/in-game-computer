@@ -10,6 +10,13 @@ A computer for Vintage Story with a **real web browser** on its screen, in the s
 ## Getting a computer
 Craft it from 3 glass (top row), copper ingot, rusty gear, copper ingot (middle row) and 3 iron plates (bottom row), or take it from the creative menu (In-Game Computer tab). It turns to face you when you place it.
 
+## Touch screens
+Touch screen panels join into one big screen: place them next to each other on a wall, facing the same way, so they fill a rectangle (up to 32 x 32 panels).
+- Right-click the screen to touch the page right where you point; looking at it moves the page's pointer.
+- Sneak + right-click opens the window for the whole screen (address bar, keyboard, scrolling, volume, Sounds, Settings).
+- The whole wall shows one page and plays its sound; changing it on any panel changes all of them.
+- Recipe: glass, a copper ingot and an iron plate in a column make 2 panels.
+
 ## The first time
 The browser is Chromium, the engine inside Google Chrome. It is too big to ship inside the mod, so **the first time you open a computer the mod downloads it** (about 100-150 MB, from nuget.org, only once) and shows progress in the window. After that, screens start on their own when you walk up to them.
 
@@ -51,6 +58,7 @@ The **Settings** button in the computer window changes your own browser settings
 - `EnableBrowser`: `false` turns the browser off completely (screens stay dark, nothing is downloaded).
 - `ScreenRange`, `MaxActiveScreens`: how far away and how many screens run a browser at once.
 - `ScreenWidth`, `ScreenHeight`, `FrameRate`: picture size and smoothness (default 1280 x 720 at 30 fps).
+- `ScreenPixelsPerBlock`: picture detail on touch-screen walls (default 360; walls bigger than 2560 x 1440 pixels get less).
 - `InWorldSound`: `true` plays page sound from the screen in the world; `false` plays it through your speakers (muted when you're far away).
 - `SoundRange`, `Volume`: how far page sound carries and how loud it is overall.
 - `Dns`: `""` (your PC's DNS), `"cloudflare"`, `"cloudflare-malware"`, `"cloudflare-family"`, `"adguard"` (blocks ads and trackers) or your own `https://` DNS-over-HTTPS address.

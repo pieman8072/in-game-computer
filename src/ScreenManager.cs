@@ -10,6 +10,7 @@ using Vintagestory.API.Common;
 using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Util;
+using Xilium.CefGlue;
 
 namespace IngameComputer
 {
@@ -104,6 +105,11 @@ namespace IngameComputer
             foreach (var s in sessions.Values) s.Browser.Reload();
         }
 
+        /// <summary>Every picture found in the last update (computers and screen walls).</summary>
+        public List<DisplayInfo> Displays { get; private set; } = new List<DisplayInfo>();
+
+        private bool IsDialogOn(BlockPos origin) => dialog != null && dialog.Pos.Equals(origin);
+
         public ScreenSession SessionAt(BlockPos pos) => sessions.TryGetValue(pos, out var s) ? s : null;
 
         /// <summary>Send something to the server for this computer.</summary>
@@ -156,16 +162,43 @@ namespace IngameComputer
                 else if (cur != null || !(capi.World.BlockAccessor.GetBlock(pos) is BlockComputer)) Unregister(pos);
             }
 
-            var wanted = known.Values
-                .Select(be => (be, dist: be.Pos.ToVec3d().Add(0.5, 0.5, 0.5).DistanceTo(eye)))
-                .Where(t => t.dist <= range || (dialog != null && dialog.Pos.Equals(t.be.Pos)))
-                .OrderBy(t => dialog != null && dialog.Pos.Equals(t.be.Pos) ? -1 : t.dist)
+            // Every picture: each computer, and each wall of joined screen panels (once, through its bottom-left panel).
+            var displays = new List<DisplayInfo>();
+            var inWall = new HashSet<BlockPos>();
+            IBlockAccessor ba = capi.World.BlockAccessor;
+            foreach (var be in known.Values)
+            {
+                if (be is BlockEntityScreen panel)
+                {
+                    if (inWall.Contains(be.Pos)) continue;
+                    var g = panel.Group(ba);
+                    foreach (var p in g.Members) inWall.Add(p);
+                    if (!g.Valid) continue;
+                    if (!(ba.GetBlockEntity(g.Origin) is BlockEntityScreen owner)) continue;
+                    displays.Add(ScreenLayout.Display(g, owner));
+                }
+                else displays.Add(DisplayInfo.ForComputer(be));
+            }
+            Displays = displays;
+
+            var wanted = displays
+                .Select(d => (d, dist: d.Center.DistanceTo(eye)))
+                .Where(t => t.dist <= range + Math.Max(t.d.Width, t.d.Height) / 2 || IsDialogOn(t.d.Origin))
+                .OrderBy(t => IsDialogOn(t.d.Origin) ? -1 : t.dist)
                 .Take(Math.Max(1, Cfg.MaxActiveScreens))
-                .Select(t => t.be)
+                .Select(t => t.d)
                 .ToList();
 
+            // A wall that changed size needs a browser of the new size.
+            foreach (var w in wanted)
+            {
+                if (!sessions.TryGetValue(w.Origin, out var cur)) continue;
+                if (cur.Display.SizeKey != w.SizeKey) { cur.Dispose(); sessions.Remove(w.Origin); }
+                else { cur.Display = w; cur.Computer = w.Owner; }
+            }
+
             // Turn off what's no longer wanted.
-            foreach (var pos in sessions.Keys.Where(p => !wanted.Any(w => w.Pos.Equals(p))).ToList())
+            foreach (var pos in sessions.Keys.Where(p => !wanted.Any(w => w.Origin.Equals(p))).ToList())
             {
                 sessions[pos].Dispose();
                 sessions.Remove(pos);
@@ -185,16 +218,16 @@ namespace IngameComputer
                     mod.Logger.Warning("In-world web sound is off ({0}); pages play through your speakers instead.", OpenAL.Problem);
             }
 
-            foreach (var be in wanted)
+            foreach (var d in wanted)
             {
-                if (sessions.ContainsKey(be.Pos)) continue;
+                if (sessions.ContainsKey(d.Origin)) continue;
                 try
                 {
-                    sessions[be.Pos.Copy()] = new ScreenSession(capi, this, be);
+                    sessions[d.Origin.Copy()] = new ScreenSession(capi, this, d);
                 }
                 catch (Exception e)
                 {
-                    mod.Logger.Error("Could not start a browser for the computer at {0}: {1}", be.Pos, e);
+                    mod.Logger.Error("Could not start a browser for the screen at {0}: {1}", d.Origin, e);
                     break;
                 }
             }
@@ -250,10 +283,75 @@ namespace IngameComputer
         /// <summary>A page asked to go somewhere: only the player using the computer's window tells the server.</summary>
         public void OnBrowserAddress(ScreenSession s, string url)
         {
-            if (dialog == null || !dialog.Pos.Equals(s.Pos) || !dialog.IsOpened()) return;
+            bool usingWindow = dialog != null && dialog.Pos.Equals(s.Pos) && dialog.IsOpened();
+            bool touchedLately = lastTouchMs.TryGetValue(s.Pos, out long t) && Environment.TickCount64 - t < TouchDriveMs;
+            if (!usingWindow && !touchedLately) return;
             if (url.StartsWith("data:") || url == s.Computer.Url) return;
             if (UrlRules.Normalize(url) == null) return;
             Send(s.Pos, BlockEntityComputer.PacketNavigate, url);
+        }
+
+        // ------------------------------------------------------------------ touch screens
+
+        /// <summary>After touching a screen, this player's page changes (link clicks) go to the server for this long.</summary>
+        private const long TouchDriveMs = 60000;
+        private readonly Dictionary<BlockPos, long> lastTouchMs = new Dictionary<BlockPos, long>();
+        private ScreenSession hovered;
+        private int hoverX = -1, hoverY = -1;
+
+        /// <summary>Right-click on a screen panel: a click on the page there, or (sneaking, or no picture yet) the window.</summary>
+        public void TouchOrOpen(BlockEntityScreen panel, BlockSelection sel, bool openWindow)
+        {
+            if (disposed) return;
+            var g = panel.Group(capi.World.BlockAccessor);
+            if (!g.Valid)
+            {
+                capi.TriggerIngameError(this, "ingamecomputer-screen", g.TooBig
+                    ? Lang.Get("ingamecomputer:info-screen-toobig", ScreenLayout.MaxSide)
+                    : Lang.Get("ingamecomputer:info-screen-notrect"));
+                return;
+            }
+            if (!(capi.World.BlockAccessor.GetBlockEntity(g.Origin) is BlockEntityScreen owner)) return;
+            var s = SessionAt(g.Origin);
+            if (openWindow || s == null || !s.Browser.IsCreated)
+            {
+                OpenDialog(owner);
+                return;
+            }
+            if (sel.Face != s.Display.Facing) return;
+            Vec3d hit = sel.Position.ToVec3d().Add(sel.HitPosition);
+            if (!s.Display.ToPixel(hit, s.Browser.Width, s.Browser.Height, out int px, out int py)) return;
+            lastTouchMs[g.Origin.Copy()] = Environment.TickCount64;
+            var b = s.Browser;
+            b.Focus(true);
+            b.MouseMove(px, py, CefEventFlags.None);
+            b.MouseButton(px, py, CefMouseButtonType.Left, false, 1, CefEventFlags.None);
+            b.MouseButton(px, py, CefMouseButtonType.Left, true, 1, CefEventFlags.None);
+        }
+
+        /// <summary>Looking at a screen wall moves the page's mouse pointer there (hover menus, video controls).</summary>
+        private void UpdateHover()
+        {
+            BlockSelection sel = capi.World.Player?.CurrentBlockSelection;
+            ScreenSession over = null;
+            int px = -1, py = -1;
+            if (sel != null && !(dialog != null && dialog.IsOpened()))
+            {
+                foreach (var s in sessions.Values)
+                {
+                    var d = s.Display;
+                    if (d.Members == null || sel.Face != d.Facing || !d.Members.Contains(sel.Position)) continue;
+                    if (d.ToPixel(sel.Position.ToVec3d().Add(sel.HitPosition), s.Browser.Width, s.Browser.Height, out px, out py)) over = s;
+                    break;
+                }
+            }
+            if (hovered != null && hovered != over && !hovered.Disposed) hovered.Browser.MouseLeave();
+            hovered = over;
+            if (over != null && (px != hoverX || py != hoverY))
+            {
+                over.Browser.MouseMove(px, py, CefEventFlags.None);
+                hoverX = px; hoverY = py;
+            }
         }
 
         // ------------------------------------------------------------------ drawing and sound
@@ -264,16 +362,18 @@ namespace IngameComputer
             IRenderAPI rpi = capi.Render;
             Vec3d cam = capi.World.Player.Entity.CameraPos;
             float[] view = rpi.CameraMatrixOriginf;
+            UpdateHover();
 
             foreach (var s in sessions.Values)
             {
                 s.UploadFrame();
                 s.UpdateSound(cam, view);
                 if (s.Texture == null || s.Texture.TextureId == 0) continue;
-                BlockPos pos = s.Pos;
-                if (!rpi.DefaultFrustumCuller.SphereInFrustum(pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5, 1)) continue;
+                DisplayInfo d = s.Display;
+                Vec3d c = d.Center;
+                if (!rpi.DefaultFrustumCuller.SphereInFrustum(c.X, c.Y, c.Z, Math.Max(1, Math.Max(d.Width, d.Height)))) continue;
 
-                var prog = rpi.PreparedStandardShader(pos.X, pos.InternalY, pos.Z);
+                var prog = rpi.PreparedStandardShader((int)Math.Floor(c.X), (int)Math.Floor(c.Y), (int)Math.Floor(c.Z));
                 prog.ViewMatrix = view;
                 prog.ProjectionMatrix = rpi.CurrentProjectionMatrix;
                 prog.NormalShaded = 0;
@@ -283,7 +383,7 @@ namespace IngameComputer
                 prog.OverlayOpacity = 0;
                 prog.RgbaLightIn = new Vec4f(1, 1, 1, 1); // the screen glows: it doesn't get darker at night
                 prog.Tex2D = s.Texture.TextureId;
-                prog.ModelMatrix = ScreenGeometry.ModelMatrix(s.ModelMat, pos, s.Computer.Facing, cam).Values;
+                prog.ModelMatrix = ScreenGeometry.ModelMatrix(s.ModelMat, d.Center, d.Facing, d.Width, d.Height, cam).Values;
                 rpi.RenderMesh(quad);
                 prog.Stop();
             }
@@ -323,6 +423,15 @@ namespace IngameComputer
                 case "west": return 270;
                 default: return 0;
             }
+        }
+
+        /// <summary>A picture of <paramref name="width"/> x <paramref name="height"/> blocks centred at <paramref name="center"/>.</summary>
+        public static Matrixf ModelMatrix(Matrixf m, Vec3d center, BlockFacing facing, float width, float height, Vec3d cam)
+        {
+            return m.Identity()
+                .Translate(center.X - cam.X, center.Y - cam.Y, center.Z - cam.Z)
+                .RotateY(RotY(facing) * GameMath.DEG2RAD)
+                .Scale(0.5f * width, 0.5f * height, 1f);
         }
 
         public static Matrixf ModelMatrix(Matrixf m, BlockPos pos, BlockFacing facing, Vec3d cam)

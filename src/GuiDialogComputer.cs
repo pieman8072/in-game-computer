@@ -14,7 +14,9 @@ namespace IngameComputer
     /// </summary>
     public class GuiDialogComputer : GuiDialog
     {
-        private const double PageW = 960, PageH = 540;
+        private const double PageW = 960;
+        /// <summary>Page area height: follows the screen's shape (touch-screen walls aren't all 16:9).</summary>
+        private double pageH = 540;
 
         private readonly ScreenManager manager;
         private readonly BlockEntityComputer be;
@@ -50,8 +52,17 @@ namespace IngameComputer
             ElementBounds snd = ElementBounds.Fixed(636, top, 80, bh);
             ElementBounds set = ElementBounds.Fixed(722, top, 80, bh);
             ElementBounds vol = ElementBounds.Fixed(810, top + 3, 150, 20);
-            pageBounds = ElementBounds.Fixed(0, top + bh + 8, PageW, PageH);
-            ElementBounds status = ElementBounds.Fixed(0, top + bh + 8 + PageH + 6, PageW, 20);
+            double pageW = PageW;
+            var display = be.GetDisplay(capi.World.BlockAccessor);
+            if (display != null)
+            {
+                display.PixelSize(manager.Cfg, out int pw, out int ph);
+                double aspect = (double)pw / ph;
+                pageH = GameMath.Clamp(PageW / aspect, 200, 720);
+                pageW = Math.Min(PageW, pageH * aspect);
+            }
+            pageBounds = ElementBounds.Fixed((PageW - pageW) / 2, top + bh + 8, pageW, pageH);
+            ElementBounds status = ElementBounds.Fixed(0, top + bh + 8 + pageH + 6, PageW, 20);
 
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;

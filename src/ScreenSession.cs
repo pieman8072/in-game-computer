@@ -13,6 +13,7 @@ namespace IngameComputer
         private readonly int[] pixels;
         private WorldAudio audio;
         private bool disposed;
+        public bool Disposed => disposed;
         private string requestedUrl;
 
         public readonly BlockPos Pos;
@@ -22,14 +23,19 @@ namespace IngameComputer
         public LoadedTexture Texture;
         public readonly Matrixf ModelMat = new Matrixf();
 
-        public ScreenSession(ICoreClientAPI capi, ScreenManager manager, BlockEntityComputer be)
+        /// <summary>Where the picture is drawn (refreshed by the manager; same size for the session's life).</summary>
+        public DisplayInfo Display;
+
+        public ScreenSession(ICoreClientAPI capi, ScreenManager manager, DisplayInfo display)
         {
             this.capi = capi;
             this.manager = manager;
+            Display = display;
+            var be = display.Owner;
             Computer = be;
-            Pos = be.Pos.Copy();
+            Pos = display.Origin.Copy();
             var cfg = manager.Cfg;
-            int w = GameMath.Clamp(cfg.ScreenWidth, 320, 2560), h = GameMath.Clamp(cfg.ScreenHeight, 180, 1440);
+            display.PixelSize(cfg, out int w, out int h);
             pixels = new int[w * h];
             bool worldSound = manager.InWorldSound;
             requestedUrl = string.IsNullOrEmpty(be.Url) ? "about:blank" : be.Url;
@@ -79,7 +85,7 @@ namespace IngameComputer
         {
             if (disposed) return;
             var cfg = manager.Cfg;
-            Vec3d c = ScreenGeometry.Center(Pos, Computer.Facing);
+            Vec3d c = Display.Center;
             double dx = c.X - cam.X, dy = c.Y - cam.Y, dz = c.Z - cam.Z;
             double dist = Math.Sqrt(dx * dx + dy * dy + dz * dz);
             float range = Math.Max(1f, cfg.SoundRange);

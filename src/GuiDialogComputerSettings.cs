@@ -14,6 +14,7 @@ namespace IngameComputer
     {
         private static readonly string[] Sizes = { "1280x720", "1600x900", "1920x1080", "2560x1440" };
         private static readonly string[] Rates = { "15", "30", "60" };
+        private static readonly string[] Detail = { "240", "360", "480", "640" };
 
         private readonly ScreenManager manager;
         private readonly long tickId;
@@ -40,13 +41,14 @@ namespace IngameComputer
             var uaLabel = Next(label); var ua = Next(box); var uaHelp = Next(36); y += gap;
             var sizeLabel = Next(label); var size = Next(box); y += gap;
             var rateLabel = Next(label); var rate = Next(box); y += gap;
+            var detailLabel = Next(label); var detail = Next(box); y += gap;
             var soundLabel = ElementBounds.Fixed(40, y + 4, w - 40, label);
             var sound = ElementBounds.Fixed(0, y, 30, 30); y += 30 + gap;
             var notes = Next(60);
 
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, sizeLabel, size, rateLabel, rate, soundLabel, sound, notes);
+            bg.WithChildren(dnsLabel, dns, dnsHelp, uaLabel, ua, uaHelp, sizeLabel, size, rateLabel, rate, detailLabel, detail, soundLabel, sound, notes);
             ElementBounds dialogBounds = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.RightMiddle)
                 .WithFixedAlignmentOffset(-GuiStyle.DialogToScreenPadding, 0);
 
@@ -64,6 +66,8 @@ namespace IngameComputer
             var sizes = Sizes.ToList();
             string curSize = $"{Cfg.ScreenWidth}x{Cfg.ScreenHeight}";
             if (!sizes.Contains(curSize)) sizes.Add(curSize);
+            var details = Detail.ToList();
+            if (!details.Contains(Cfg.ScreenPixelsPerBlock.ToString())) details.Add(Cfg.ScreenPixelsPerBlock.ToString());
             var rates = Rates.ToList();
             if (!rates.Contains(Cfg.FrameRate.ToString())) rates.Add(Cfg.FrameRate.ToString());
 
@@ -83,6 +87,8 @@ namespace IngameComputer
                     .AddDropDown(sizes.ToArray(), sizes.ToArray(), sizes.IndexOf(curSize), OnSize, size, "size")
                     .AddStaticText(L("settings-rate"), labelFont, rateLabel)
                     .AddDropDown(rates.ToArray(), rates.Select(r => r + " fps").ToArray(), rates.IndexOf(Cfg.FrameRate.ToString()), OnRate, rate, "rate")
+                    .AddStaticText(L("settings-detail"), labelFont, detailLabel)
+                    .AddDropDown(details.ToArray(), details.Select(d => L("settings-detail-px", d)).ToArray(), details.IndexOf(Cfg.ScreenPixelsPerBlock.ToString()), OnDetail, detail, "detail")
                     .AddSwitch(OnSound, sound, "sound")
                     .AddStaticText(L("settings-sound"), labelFont, soundLabel)
                     .AddDynamicText("", help, notes, "notes")
@@ -124,6 +130,14 @@ namespace IngameComputer
         {
             if (!int.TryParse(code, out int fps)) return;
             Cfg.FrameRate = fps;
+            Save();
+            manager.RestartScreens();
+        }
+
+        private void OnDetail(string code, bool selected)
+        {
+            if (!int.TryParse(code, out int ppb)) return;
+            Cfg.ScreenPixelsPerBlock = ppb;
             Save();
             manager.RestartScreens();
         }

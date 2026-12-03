@@ -1,0 +1,26 @@
+[
+  {
+    "ingredientPattern": "G,C,P",
+    "ingredients": {
+      "G": {
+        "type": "block",
+        "code": "game:glass-plain"
+      },
+      "C": {
+        "type": "item",
+        "code": "game:ingot-copper"
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-iron"
+      }
+    },
+    "width": 1,
+    "height": 3,
+    "output": {
+      "type": "block",
+      "code": "ingamecomputer:screen-north",
+      "quantity": 2
+    }
+  }
+]

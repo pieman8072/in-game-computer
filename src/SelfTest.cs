@@ -69,6 +69,24 @@ namespace IngameComputer
                 Check($"computer-{side} {(side == "north" ? "is" : "is not")} in the mod's creative tab", inTab == (side == "north"),
                     string.Join(",", b.CreativeInventoryTabs ?? new string[0]));
             }
+            foreach (string side in new[] { "north", "east", "south", "west" })
+            {
+                Block b = sapi.World.GetBlock(new AssetLocation(M, "screen-" + side));
+                Check($"block screen-{side} registered", b != null && b.Id != 0, "missing");
+                if (b == null) continue;
+                Check($"screen-{side} uses BlockScreen", b is BlockScreen, b.GetType().FullName);
+                Check($"screen-{side} has the screen block entity", b.EntityClass == "ingamecomputer.Screen", b.EntityClass ?? "null");
+                if (b is BlockScreen bs) Check($"screen-{side} faces {side}", bs.Facing.Code == side, bs.Facing.Code);
+                // The panel is a thin plate on the side away from where it faces.
+                Cuboidf box = b.SelectionBoxes?.FirstOrDefault();
+                BlockFacing f = BlockFacing.FromCode(side);
+                bool thin = box != null && Math.Abs((box.X2 - box.X1) * Math.Abs(f.Normali.X) + (box.Z2 - box.Z1) * Math.Abs(f.Normali.Z) - 0.125f) < 1e-3;
+                double frontEdge = box == null ? 0 : (f.Normali.X + f.Normali.Z > 0 ? (f.Axis == EnumAxis.X ? box.X2 : box.Z2) : (f.Axis == EnumAxis.X ? box.X1 : box.Z1));
+                double want = f.Normali.X + f.Normali.Z > 0 ? 0.125 : 0.875;
+                Check($"screen-{side} selection box is a thin plate at the back", thin && Math.Abs(frontEdge - want) < 1e-3, box?.ToString() ?? "none");
+            }
+            Type screenBe = sapi.ClassRegistry.GetBlockEntity("ingamecomputer.Screen");
+            Check("screen block entity class registered", screenBe == typeof(BlockEntityScreen), screenBe?.FullName ?? "null");
             Type beType = sapi.ClassRegistry.GetBlockEntity("ingamecomputer.Computer");
             Check("block entity class registered", beType == typeof(BlockEntityComputer), beType?.FullName ?? "null");
             Check("shape exists", sapi.Assets.Exists(new AssetLocation(M, "shapes/block/computer.json")), "asset missing");
@@ -95,6 +113,13 @@ namespace IngameComputer
             Block b = sapi.World.GetBlock(new AssetLocation(M, "computer-east"));
             string name = b?.GetHeldItemName(new ItemStack(b)) ?? "";
             Check("block name translated", name.Length > 0 && !name.Contains(":"), name);
+            Block sb = sapi.World.GetBlock(new AssetLocation(M, "screen-east"));
+            string sname = sb?.GetHeldItemName(new ItemStack(sb)) ?? "";
+            Check("touch screen name translated", sname == "Touch screen", sname);
+            foreach (string k in new[] { "blockhelp-touch", "blockhelp-open", "info-screen-notrect", "settings-detail" })
+                Check($"lang '{k}' translated", Lang.Get(M + ":" + k) != M + ":" + k, "missing");
+            string size = Lang.Get(M + ":info-screen-size", 3, 2);
+            Check("screen size text", size.Contains("3") && size.Contains("2"), size);
         }
 
         private void CheckRecipes()
@@ -117,6 +142,18 @@ namespace IngameComputer
                 object output = Member(r, "Output");
                 string code = Member(output, "Code")?.ToString() ?? "";
                 if (code.StartsWith(M + ":computer")) { ours = r; break; }
+            }
+            object screenRecipe = null;
+            foreach (object r in recipes)
+            {
+                object output = Member(r, "Output");
+                if ((Member(output, "Code")?.ToString() ?? "").StartsWith(M + ":screen")) { screenRecipe = r; break; }
+            }
+            Check("touch screen recipe loaded", screenRecipe != null, "missing");
+            if (screenRecipe != null)
+            {
+                object q = Member(Member(screenRecipe, "Output"), "Quantity") ?? Member(Member(screenRecipe, "Output"), "StackSize");
+                Check("touch screen recipe makes 2", q != null && Convert.ToInt32(q) == 2, q?.ToString() ?? "null");
             }
             Check("computer recipe loaded", ours != null, $"not among {total} grid recipes");
             if (ours == null) return;
@@ -206,6 +243,10 @@ namespace IngameComputer
             F(16, 10.6, "east");
             F(3, 10.4, "west");
             Check("screen picture faces north at 180 deg", ScreenGeometry.RotY(BlockFacing.NORTH) == 180, ScreenGeometry.RotY(BlockFacing.NORTH).ToString());
+            ScreenLayout.PixelSize(32, 2, 360, out int bw, out int bh);
+            Check("very wide walls are capped at 2560 pixels", bw == 2560 && bh == 160, $"{bw}x{bh}");
+            Check("screen right: north -> west", ScreenLayout.Right(BlockFacing.NORTH).X == -1, "");
+            Check("screen right: east -> north", ScreenLayout.Right(BlockFacing.EAST).Z == -1, "");
             Vec3d c = ScreenGeometry.Center(pos, BlockFacing.NORTH);
             Check("screen centre is in front of the north face", c.Z < 10.5 && c.Z > 10.3 && Math.Abs(c.X - 10.5) < 1e-6, c.ToString());
         }
@@ -295,6 +336,82 @@ namespace IngameComputer
 
             ba.SetBlock(0, pos);
             Check("removed computer leaves no block entity", ba.GetBlockEntity(pos) == null, "still there");
+
+            int n = 0;
+            foreach (string side in new[] { "north", "east", "south", "west" })
+                ScreenWallTests(pos.AddCopy(-30 + 15 * n++, 0, 20), BlockFacing.FromCode(side));
+        }
+
+        /// <summary>A 3 x 2 wall of touch-screen panels facing <paramref name="f"/>, built from <paramref name="b0"/>.</summary>
+        private void ScreenWallTests(BlockPos b0, BlockFacing f)
+        {
+            IWorldAccessor world = sapi.World;
+            IBlockAccessor ba = world.BlockAccessor;
+            Block panel = world.GetBlock(new AssetLocation(M, "screen-" + f.Code));
+            Vec3i r = ScreenLayout.Right(f);
+            BlockPos At(int c, int row) => b0.AddCopy(r.X * c, row, r.Z * c);
+            string tag = "screen wall facing " + f.Code;
+
+            ba.SetBlock(panel.Id, At(0, 0));
+            var first = ba.GetBlockEntity(At(0, 0)) as BlockEntityScreen;
+            Check($"{tag}: a panel has the screen block entity", first != null, ba.GetBlockEntity(At(0, 0))?.GetType().FullName ?? "none");
+            if (first == null) return;
+            first.TrySetUrl("https://example.com/wall", out _);
+            for (int row = 0; row < 2; row++)
+                for (int c = 0; c < 3; c++)
+                    if (c != 0 || row != 0) ba.SetBlock(panel.Id, At(c, row));
+
+            var top = ba.GetBlockEntity(At(2, 1)) as BlockEntityScreen;
+            Check($"{tag}: new panels show the wall's page", top != null && top.Url == "https://example.com/wall", top?.Url);
+            var g = first.Group(ba);
+            Check($"{tag}: six panels join into 3 x 2", g.Valid && g.Cols == 3 && g.Rows == 2 && g.Members.Count == 6,
+                $"valid {g.Valid}, {g.Cols}x{g.Rows}, {g.Members.Count} panels");
+            Check($"{tag}: the bottom-left panel (seen from the front) holds the page", g.Origin.Equals(At(0, 0)), g.Origin + " vs " + At(0, 0));
+            Check($"{tag}: only the bottom-left panel draws", first.GetDisplay(ba) != null && top.GetDisplay(ba) == null, "");
+
+            top.TrySetUrl("https://example.com/other", out _);
+            Check($"{tag}: changing the page on any panel changes all", first.Url == "https://example.com/other"
+                && (ba.GetBlockEntity(At(1, 0)) as BlockEntityScreen)?.Url == "https://example.com/other", first.Url);
+            top.SetVolume(33);
+            Check($"{tag}: volume is shared", first.Volume == 33, first.Volume.ToString());
+
+            DisplayInfo d = first.GetDisplay(ba);
+            if (d != null)
+            {
+                ScreenLayout.PixelSize(3, 2, 360, out int pw, out int ph);
+                Check($"{tag}: picture size 1080 x 720", pw == 1080 && ph == 720, $"{pw}x{ph}");
+                d.ToPixel(d.Center, pw, ph, out int cx, out int cy);
+                Check($"{tag}: the middle of the wall is the middle of the page", Math.Abs(cx - pw / 2) <= 1 && Math.Abs(cy - ph / 2) <= 1, $"{cx},{cy}");
+                // The viewer's top-left corner of the wall.
+                Vec3d tl = d.Center.AddCopy(-r.X * (d.Width / 2 - 0.01), d.Height / 2 - 0.01, -r.Z * (d.Width / 2 - 0.01));
+                bool inside = d.ToPixel(tl, pw, ph, out int lx, out int ly);
+                Check($"{tag}: the top-left corner is the page's top-left", inside && lx < 10 && ly < 10, $"{lx},{ly}");
+                // A real hit on the bottom-left panel's front face, a quarter in from its left edge.
+                Vec3d face = At(0, 0).ToVec3d().Add(0.5, 0.5, 0.5).Add(-f.Normalf.X * (6 / 16.0), 0, -f.Normalf.Z * (6 / 16.0))
+                    .Add(-r.X * 0.25, 0, -r.Z * 0.25);
+                d.ToPixel(face, pw, ph, out int fx, out int fy);
+                Check($"{tag}: touching the bottom-left panel hits the page's lower left", fx < pw / 3 && fy > ph / 2, $"{fx},{fy}");
+            }
+
+            // A panel sticking out: no longer a rectangle, no picture; it takes the wall's page.
+            ba.SetBlock(panel.Id, At(3, 0));
+            var extra = ba.GetBlockEntity(At(3, 0)) as BlockEntityScreen;
+            Check($"{tag}: a seventh panel copies the page", extra?.Url == "https://example.com/other", extra?.Url);
+            Check($"{tag}: 7 panels are not a rectangle", !first.Group(ba).Valid && first.GetDisplay(ba) == null, "");
+            ba.SetBlock(panel.Id, At(3, 1));
+            Check($"{tag}: 8 panels make 4 x 2 again", first.Group(ba).Valid && first.Group(ba).Cols == 4, "");
+
+            // A panel facing another way doesn't join.
+            Block other = world.GetBlock(new AssetLocation(M, "screen-" + f.Opposite.Code));
+            ba.SetBlock(other.Id, At(0, 2));
+            Check($"{tag}: a panel facing the other way stays separate", first.Group(ba).Members.Count == 8, first.Group(ba).Members.Count.ToString());
+
+            ItemStack[] drops = panel.GetDrops(world, At(0, 0), null);
+            Check($"{tag}: a panel drops a screen", drops.Length == 1 && drops[0].Collectible.Code.Path == "screen-north",
+                string.Join(",", drops.Select(x => x.Collectible.Code.ToString())));
+
+            for (int row = 0; row < 3; row++)
+                for (int c = 0; c < 4; c++) ba.SetBlock(0, At(c, row));
         }
 
         // ---------------- helpers ----------------

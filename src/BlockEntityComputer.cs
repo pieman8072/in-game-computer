@@ -82,7 +82,7 @@ namespace IngameComputer
         /// Server: set the page from address-bar text. Empty text means the home page. Returns false (with a lang key in
         /// <paramref name="reason"/>) for things a shared screen must not open.
         /// </summary>
-        public bool TrySetUrl(string text, out string reason)
+        public virtual bool TrySetUrl(string text, out string reason)
         {
             reason = null;
             ServerConfig cfg = IngameComputerModSystem.Config;
@@ -110,7 +110,7 @@ namespace IngameComputer
             return false;
         }
 
-        public void SetVolume(int volume)
+        public virtual void SetVolume(int volume)
         {
             int v = GameMath.Clamp(volume, 0, 100);
             if (v == Volume) return;
@@ -171,6 +171,9 @@ namespace IngameComputer
                     break;
             }
         }
+
+        /// <summary>Client: the picture this block entity drives, or null (a panel that isn't the wall's bottom-left one).</summary>
+        public virtual DisplayInfo GetDisplay(IBlockAccessor ba) => DisplayInfo.ForComputer(this);
 
         public override void GetBlockInfo(IPlayer forPlayer, StringBuilder dsc)
         {

@@ -87,6 +87,43 @@ write("blocktypes/computer.json", {
     "tpHandTransform": {"translation": {"x": -0.9, "y": -0.3, "z": -0.6}, "rotation": {"x": 0, "y": -30, "z": -70}, "scale": 0.6},
 })
 
+# ---------------------------------------------------------------- touch-screen panel (faces north, plate at the back)
+# ScreenLayout.Front in src/ScreenLayout.cs: front face at z = 14 (6/16 behind the block centre).
+write("shapes/block/screen.json", {
+    "editor": {"allAngles": False, "entityTextureMode": False},
+    "textureWidth": 16, "textureHeight": 16,
+    "textures": {"case": f"{M}:block/case", "screen": f"{M}:block/screen"},
+    "elements": [
+        box("Panel", [0, 0, 14], [16, 16, 16], "case", {"north": face("screen", 16, 16)}),
+    ],
+})
+panel_box = {
+    "north": {"x1": 0, "y1": 0, "z1": 0.875, "x2": 1, "y2": 1, "z2": 1},
+    "south": {"x1": 0, "y1": 0, "z1": 0, "x2": 1, "y2": 1, "z2": 0.125},
+    "east": {"x1": 0, "y1": 0, "z1": 0, "x2": 0.125, "y2": 1, "z2": 1},
+    "west": {"x1": 0.875, "y1": 0, "z1": 0, "x2": 1, "y2": 1, "z2": 1},
+}
+write("blocktypes/screen.json", {
+    "code": "screen",
+    "class": f"{M}.Screen",
+    "entityClass": f"{M}.Screen",
+    "variantgroups": [{"code": "side", "states": sides}],
+    "creativeinventory": {"general": ["screen-north"], "decorative": ["screen-north"], M: ["screen-north"]},
+    "shapeByType": {f"*-{s}": {"base": f"{M}:block/screen", "rotateY": rot[s]} for s in sides},
+    "drawtype": "json",
+    "blockmaterial": "Metal",
+    "resistance": 1.5,
+    "lightAbsorption": 0,
+    "sidesolid": {"all": False},
+    "sideopaque": {"all": False},
+    "emitsideao": {"all": False},
+    "collisionSelectionBoxByType": {f"*-{s}": panel_box[s] for s in sides},
+    "maxStackSize": 64,
+    "guiTransform": {"rotation": {"x": -20, "y": 215, "z": 0}, "origin": {"x": 0.5, "y": 0.5, "z": 0.5}, "scale": 1.1},
+    "groundTransform": {"origin": {"x": 0.5, "y": 0, "z": 0.5}, "scale": 2.2},
+    "tpHandTransform": {"translation": {"x": -0.9, "y": -0.3, "z": -0.6}, "rotation": {"x": 0, "y": -30, "z": -70}, "scale": 0.6},
+})
+
 # ---------------------------------------------------------------- recipe
 write("recipes/grid/computer.json", [{
     "ingredientPattern": "GGG,CRC,PPP",
@@ -100,6 +137,17 @@ write("recipes/grid/computer.json", [{
     "output": {"type": "block", "code": f"{M}:computer-north", "quantity": 1},
 }])
 
+write("recipes/grid/screen.json", [{
+    "ingredientPattern": "G,C,P",
+    "ingredients": {
+        "G": {"type": "block", "code": "game:glass-plain"},
+        "C": {"type": "item", "code": "game:ingot-copper"},
+        "P": {"type": "item", "code": "game:metalplate-iron"},
+    },
+    "width": 1, "height": 3,
+    "output": {"type": "block", "code": f"{M}:screen-north", "quantity": 2},
+}])
+
 # ---------------------------------------------------------------- lang
 write("lang/en.json", {
     "block-computer-*": "Computer",
@@ -107,6 +155,15 @@ write("lang/en.json", {
     # creative inventory tab (the game looks tab names up as game:tabname-<tab code>)
     "game:tabname-ingamecomputer": "In-Game Computer",
     "blockhelp-use": "Use computer",
+    "block-screen-*": "Touch screen",
+    "blockdesc-screen-*": "A thin screen panel. Place panels next to each other (facing the same way, filling a rectangle) to make one big screen. Right-click to touch the page, sneak + right-click to open its window.",
+    "blockhelp-touch": "Touch",
+    "blockhelp-open": "Open window",
+    "info-screen-size": "Screen: {0} x {1} panels",
+    "info-screen-notrect": "Screen panels must fill a rectangle to work as one screen",
+    "info-screen-toobig": "Too big: at most {0} panels across and up",
+    "settings-detail": "Touch screen walls: picture detail",
+    "settings-detail-px": "{0} pixels per block",
     "gui-title": "Computer",
     "gui-home": "Home",
     "gui-go": "Go",

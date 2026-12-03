@@ -1,0 +1,127 @@
+{
+  "code": "screen",
+  "class": "ingamecomputer.Screen",
+  "entityClass": "ingamecomputer.Screen",
+  "variantgroups": [
+    {
+      "code": "side",
+      "states": [
+        "north",
+        "east",
+        "south",
+        "west"
+      ]
+    }
+  ],
+  "creativeinventory": {
+    "general": [
+      "screen-north"
+    ],
+    "decorative": [
+      "screen-north"
+    ],
+    "ingamecomputer": [
+      "screen-north"
+    ]
+  },
+  "shapeByType": {
+    "*-north": {
+      "base": "ingamecomputer:block/screen",
+      "rotateY": 0
+    },
+    "*-east": {
+      "base": "ingamecomputer:block/screen",
+      "rotateY": 270
+    },
+    "*-south": {
+      "base": "ingamecomputer:block/screen",
+      "rotateY": 180
+    },
+    "*-west": {
+      "base": "ingamecomputer:block/screen",
+      "rotateY": 90
+    }
+  },
+  "drawtype": "json",
+  "blockmaterial": "Metal",
+  "resistance": 1.5,
+  "lightAbsorption": 0,
+  "sidesolid": {
+    "all": false
+  },
+  "sideopaque": {
+    "all": false
+  },
+  "emitsideao": {
+    "all": false
+  },
+  "collisionSelectionBoxByType": {
+    "*-north": {
+      "x1": 0,
+      "y1": 0,
+      "z1": 0.875,
+      "x2": 1,
+      "y2": 1,
+      "z2": 1
+    },
+    "*-east": {
+      "x1": 0,
+      "y1": 0,
+      "z1": 0,
+      "x2": 0.125,
+      "y2": 1,
+      "z2": 1
+    },
+    "*-south": {
+      "x1": 0,
+      "y1": 0,
+      "z1": 0,
+      "x2": 1,
+      "y2": 1,
+      "z2": 0.125
+    },
+    "*-west": {
+      "x1": 0.875,
+      "y1": 0,
+      "z1": 0,
+      "x2": 1,
+      "y2": 1,
+      "z2": 1
+    }
+  },
+  "maxStackSize": 64,
+  "guiTransform": {
+    "rotation": {
+      "x": -20,
+      "y": 215,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.5,
+      "z": 0.5
+    },
+    "scale": 1.1
+  },
+  "groundTransform": {
+    "origin": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.5
+    },
+    "scale": 2.2
+  },
+  "tpHandTransform": {
+    "translation": {
+      "x": -0.9,
+      "y": -0.3,
+      "z": -0.6
+    },
+    "rotation": {
+      "x": 0,
+      "y": -30,
+      "z": -70
+    },
+    "scale": 0.6
+  }
+}
