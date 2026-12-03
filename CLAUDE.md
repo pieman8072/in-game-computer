@@ -35,7 +35,8 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
   downloaded, otherwise on first window open), `ScreenSession` (browser + `LoadedTexture` via
   `LoadOrUpdateTextureFromBgra` + `WorldAudio`), `WorldAudio` (P/Invoke into **the game's own OpenAL module** found in
   `Process.Modules`, current context check; mono mix-down so OpenAL positions it; relative source placed with the camera
-  view matrix; distance fade in the gain, rolloff 0; fallback = CEF plays to speakers, muted beyond range),
+  view matrix; distance fade in the gain, rolloff 0; latency capped: ~0.1 s queued in OpenAL, waiting sound beyond 0.05 s dropped, since
+  Chromium syncs video as if sound plays instantly; fallback = CEF plays to speakers, muted beyond range),
   `GuiDialogComputer` (address bar etc.; page drawn with `Render2DTexture` at z 80; mouse/keys forwarded while the page
   has focus; `CaptureAllInputs` while focused), `GuiDialogComputerSounds` (all `sounds/*.ogg` assets, dropdown of 200 matches).
 - Only the client whose window is open on a computer reports address changes (link clicks) to the server; others follow.

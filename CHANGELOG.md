@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.0.12] - 2026-12-03
+
+### Fixed
+- **Video and sound out of sync.** In-world page sound could fall up to a second behind the picture (every game hitch added delay that never went away). The sound queue is now kept to about a tenth of a second and late sound is skipped, so sound catches up with the video by itself.
+
 ## [1.0.11] - 2026-12-03
 
 ### Changed

@@ -15,7 +15,20 @@ namespace IngameComputer
         private uint source;
         private readonly Queue<uint> freeBuffers = new Queue<uint>();
         private readonly uint[] allBuffers = new uint[12];
+        /// <summary>Frames in each buffer queued on the source, oldest first (to know how much sound is still ahead).</summary>
+        private readonly Queue<int> queuedSizes = new Queue<int>();
+        private int queuedFrames;
         private bool disposed;
+
+        /// <summary>
+        /// Sound kept queued in OpenAL, seconds. Every bit of it is delay behind the picture, so keep it small: enough
+        /// to survive one slow game frame. (1.0.11 and older queued up to 12 chunks plus 1 s waiting: video and sound
+        /// drifted apart after every hitch and never caught up.)
+        /// </summary>
+        public const float TargetSeconds = 0.10f;
+        /// <summary>Sound still waiting in the capture queue beyond this (seconds) is dropped, so a hitch can't add lasting delay.</summary>
+        public const float MaxWaitingSeconds = 0.05f;
+        public long DroppedFrames;
 
         public static bool Available => OpenAL.Ready;
 
@@ -46,10 +59,13 @@ namespace IngameComputer
                 uint b = 0;
                 OpenAL.alSourceUnqueueBuffers(source, 1, ref b);
                 freeBuffers.Enqueue(b);
+                if (queuedSizes.Count > 0) queuedFrames -= queuedSizes.Dequeue();
             }
-            // Feed new sound.
+            // Feed new sound, but only up to the target delay.
+            int rate = Math.Max(8000, cap.SampleRate);
+            int target = (int)(rate * TargetSeconds);
             short[] chunk;
-            while (freeBuffers.Count > 0 && (chunk = cap.Take()) != null)
+            while (freeBuffers.Count > 0 && (queuedFrames < target || queuedSizes.Count < 2) && (chunk = cap.Take()) != null)
             {
                 uint b = freeBuffers.Dequeue();
                 // OpenAL only places mono sound in 3D, so mix the page's stereo down.
@@ -57,7 +73,11 @@ namespace IngameComputer
                 for (int i = 0; i < mono.Length; i++) mono[i] = (short)((chunk[i * 2] + chunk[i * 2 + 1]) / 2);
                 OpenAL.alBufferData(b, OpenAL.AL_FORMAT_MONO16, mono, mono.Length * 2, cap.SampleRate);
                 OpenAL.alSourceQueueBuffers(source, 1, ref b);
+                queuedSizes.Enqueue(mono.Length);
+                queuedFrames += mono.Length;
             }
+            // Whatever is still waiting beyond a little is late already: drop it instead of playing it late.
+            DroppedFrames += cap.DropOldest((int)(rate * MaxWaitingSeconds));
             // Direction comes from the position; distance fade is in the gain (rolloff is off).
             OpenAL.alSource3f(source, OpenAL.AL_POSITION, x, y, z);
             OpenAL.alSourcef(source, OpenAL.AL_GAIN, Math.Clamp(gain, 0f, 1f));

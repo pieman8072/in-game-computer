@@ -477,5 +477,24 @@ namespace IngameComputer.Browser
         {
             lock (sync) { chunks.Clear(); queuedFrames = 0; }
         }
+
+        /// <summary>
+        /// Throw away the oldest waiting sound until at most <paramref name="maxFrames"/> wait (always keeps the newest
+        /// chunk). Waiting sound is delay: Chromium times the video as if sound came out the moment it hands it over.
+        /// </summary>
+        public int DropOldest(int maxFrames)
+        {
+            int dropped = 0;
+            lock (sync)
+            {
+                while (queuedFrames > maxFrames && chunks.Count > 1)
+                {
+                    int n = chunks.Dequeue().Length / 2;
+                    queuedFrames -= n;
+                    dropped += n;
+                }
+            }
+            return dropped;
+        }
     }
 }
