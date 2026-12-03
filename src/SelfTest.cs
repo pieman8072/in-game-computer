@@ -160,11 +160,11 @@ namespace IngameComputer
                 CefEnvironment.PackageUrl("cef.redist.linux64", CefEnvironment.CefVersion)
                     == "https://api.nuget.org/v3-flatcontainer/cef.redist.linux64/120.1.8/cef.redist.linux64.120.1.8.nupkg",
                 CefEnvironment.PackageUrl("cef.redist.linux64", CefEnvironment.CefVersion));
-            Check("DNS presets: normal DNS has no DoH address", CefEnvironment.DnsTemplate("") == null && CefEnvironment.DnsTemplate("nonsense") == null);
+            Check("DNS presets: normal DNS has no DoH address", CefEnvironment.DnsTemplate("") == null && CefEnvironment.DnsTemplate("nonsense") == null, "");
             Check("DNS presets: AdGuard", CefEnvironment.DnsTemplate("adguard") == "https://dns.adguard-dns.com/dns-query", CefEnvironment.DnsTemplate("adguard"));
             Check("DNS presets: every preset but the first has an https address",
-                CefEnvironment.DnsPresets.Skip(1).All(d => d.url != null && d.url.StartsWith("https://")));
-            Check("DNS: a custom https address is used as is", CefEnvironment.DnsTemplate("https://dns.example/dns-query") == "https://dns.example/dns-query");
+                CefEnvironment.DnsPresets.Skip(1).All(d => d.url != null && d.url.StartsWith("https://")), "");
+            Check("DNS: a custom https address is used as is", CefEnvironment.DnsTemplate("https://dns.example/dns-query") == "https://dns.example/dns-query", "");
             Check("Firefox version is current (from the date)", CefEnvironment.FirefoxVersion >= 158, CefEnvironment.FirefoxVersion.ToString());
         }
 
