@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.3.1] - 2026-12-03
+
+### Fixed
+- Pages set on computers before 1.3.0 have no record of who opened them; they now count as opened by someone else (they ask first) instead of loading like the server's home page.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added

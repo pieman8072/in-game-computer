@@ -23,6 +23,8 @@ namespace IngameComputer
         public string Url = "";
         /// <summary>Name of the player who opened the current page ("" for the home page / unknown).</summary>
         public string OpenedBy = "";
+        /// <summary>Saved before 1.3.0 (no record of who opened the page): treated like another player's page.</summary>
+        public const string UnknownOpener = "?";
         /// <summary>0..100.</summary>
         public int Volume = 80;
 
@@ -77,7 +79,7 @@ namespace IngameComputer
             string oldUrl = Url;
             Url = tree.GetString("igcUrl", "") ?? "";
             Volume = GameMath.Clamp(tree.GetInt("igcVolume", 80), 0, 100);
-            OpenedBy = tree.GetString("igcBy", "") ?? "";
+            OpenedBy = tree.HasAttribute("igcBy") ? tree.GetString("igcBy", "") ?? "" : UnknownOpener;
             if (Api?.Side == EnumAppSide.Client && oldUrl != Url) IngameComputerModSystem.Screens?.OnServerUrl(this);
         }
 

@@ -333,6 +333,12 @@ namespace IngameComputer
             Check("address saved and loaded", copy.Url == "https://www.vintagestory.at/", copy.Url);
             Check("volume saved and loaded", copy.Volume == 42, copy.Volume.ToString());
             Check("who opened the page saved and loaded", copy.OpenedBy == "", copy.OpenedBy);
+            var old = new TreeAttribute();
+            be.ToTreeAttributes(old);
+            old.RemoveAttribute("igcBy");
+            be.FromTreeAttributes(old, world);
+            Check("a page saved before 1.3.0 counts as opened by someone unknown (asks first)", be.OpenedBy == BlockEntityComputer.UnknownOpener, be.OpenedBy);
+            be.OpenedBy = "";
 
             var sound = new AssetLocation("game:sounds/block/anvil1.ogg");
             Check($"{sound} is playable", BlockEntityComputer.IsPlayableSound(sapi, sound), "refused");

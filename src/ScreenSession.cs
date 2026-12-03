@@ -112,7 +112,7 @@ namespace IngameComputer
         }
 
         public static string Notice(string url, string by) =>
-            Page("&#128274;", (string.IsNullOrEmpty(by) ? "Another player" : by) + " opened " + UrlRules.Host(url),
+            Page("&#128274;", (string.IsNullOrEmpty(by) || by == BlockEntityComputer.UnknownOpener ? "Someone" : by) + " opened " + UrlRules.Host(url),
                 "Pages other players open only load when you allow them.<br>Click here (or right-click the screen) to load it.");
 
         /// <summary>A notice page. <paramref name="title"/> is encoded; <paramref name="html"/> must be safe already
