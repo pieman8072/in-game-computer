@@ -1,0 +1,91 @@
+cef-120.1.8-linux-x64/
+profile/
+chromium.log  0
+helper/
+cef-120.1.8-linux-x64/LICENSE.txt  1645
+cef-120.1.8-linux-x64/build/
+cef-120.1.8-linux-x64/CEF/
+cef-120.1.8-linux-x64/.signature.p7s  12935
+cef-120.1.8-linux-x64/.complete  7
+profile/SingletonCookie  19
+profile/Dictionaries/
+profile/SingletonSocket  50
+profile/WidevineCdm/
+profile/SingletonLock  18
+profile/default/
+helper/1.0.0.0-4e5abd76/
+cef-120.1.8-linux-x64/build/cef.redist.linux64.props  247
+cef-120.1.8-linux-x64/CEF/chrome_100_percent.pak  691388
+cef-120.1.8-linux-x64/CEF/libvulkan.so.1  617320
+cef-120.1.8-linux-x64/CEF/vk_swiftshader_icd.json  107
+cef-120.1.8-linux-x64/CEF/resources.pak  8246645
+cef-120.1.8-linux-x64/CEF/libvk_swiftshader.so  4062896
+cef-120.1.8-linux-x64/CEF/snapshot_blob.bin  285366
+cef-120.1.8-linux-x64/CEF/v8_context_snapshot.bin  653869
+cef-120.1.8-linux-x64/CEF/libEGL.so  256472
+cef-120.1.8-linux-x64/CEF/chrome_200_percent.pak  1053248
+cef-120.1.8-linux-x64/CEF/icudtl.dat  10717392
+cef-120.1.8-linux-x64/CEF/libGLESv2.so  6511680
+cef-120.1.8-linux-x64/CEF/libcef.so  209779976
+cef-120.1.8-linux-x64/CEF/locales/
+profile/default/Visited Links  131072
+helper/1.0.0.0-4e5abd76/IngameComputer.CefHelper.deps.json  501
+helper/1.0.0.0-4e5abd76/IngameComputer.CefHelper.dll  872448
+helper/1.0.0.0-4e5abd76/IngameComputer.CefHelper.pdb  875316
+helper/1.0.0.0-4e5abd76/IngameComputer.CefHelper.runtimeconfig.json  435
+helper/1.0.0.0-4e5abd76/IngameComputer.CefHelper  78192
+cef-120.1.8-linux-x64/CEF/locales/ja.pak  649453
+cef-120.1.8-linux-x64/CEF/locales/af.pak  481876
+cef-120.1.8-linux-x64/CEF/locales/da.pak  508935
+cef-120.1.8-linux-x64/CEF/locales/sl.pak  545774
+cef-120.1.8-linux-x64/CEF/locales/nb.pak  488375
+cef-120.1.8-linux-x64/CEF/locales/hr.pak  540808
+cef-120.1.8-linux-x64/CEF/locales/id.pak  480123
+cef-120.1.8-linux-x64/CEF/locales/pl.pak  565206
+cef-120.1.8-linux-x64/CEF/locales/he.pak  700429
+cef-120.1.8-linux-x64/CEF/locales/zh-TW.pak  450146
+cef-120.1.8-linux-x64/CEF/locales/pt-BR.pak  529836
+cef-120.1.8-linux-x64/CEF/locales/fa.pak  793244
+cef-120.1.8-linux-x64/CEF/locales/mr.pak  1102961
+cef-120.1.8-linux-x64/CEF/locales/ca.pak  550845
+cef-120.1.8-linux-x64/CEF/locales/bg.pak  891482
+cef-120.1.8-linux-x64/CEF/locales/fi.pak  495562
+cef-120.1.8-linux-x64/CEF/locales/ml.pak  1340447
+cef-120.1.8-linux-x64/CEF/locales/ta.pak  1333017
+cef-120.1.8-linux-x64/CEF/locales/hu.pak  581807
+cef-120.1.8-linux-x64/CEF/locales/uk.pak  900847
+cef-120.1.8-linux-x64/CEF/locales/en-GB.pak  441103
+cef-120.1.8-linux-x64/CEF/locales/ur.pak  785230
+cef-120.1.8-linux-x64/CEF/locales/te.pak  1229272
+cef-120.1.8-linux-x64/CEF/locales/ro.pak  550629
+cef-120.1.8-linux-x64/CEF/locales/sv.pak  491799
+cef-120.1.8-linux-x64/CEF/locales/fil.pak  561868
+cef-120.1.8-linux-x64/CEF/locales/lv.pak  586261
+cef-120.1.8-linux-x64/CEF/locales/kn.pak  1289468
+cef-120.1.8-linux-x64/CEF/locales/sk.pak  568051
+cef-120.1.8-linux-x64/CEF/locales/sw.pak  517550
+cef-120.1.8-linux-x64/CEF/locales/pt-PT.pak  532199
+cef-120.1.8-linux-x64/CEF/locales/es-419.pak  537417
+cef-120.1.8-linux-x64/CEF/locales/it.pak  535776
+cef-120.1.8-linux-x64/CEF/locales/ar.pak  863971
+cef-120.1.8-linux-x64/CEF/locales/zh-CN.pak  452668
+cef-120.1.8-linux-x64/CEF/locales/am.pak  782761
+cef-120.1.8-linux-x64/CEF/locales/sr.pak  839258
+cef-120.1.8-linux-x64/CEF/locales/th.pak  1035055
+cef-120.1.8-linux-x64/CEF/locales/de.pak  548775
+cef-120.1.8-linux-x64/CEF/locales/es.pak  536205
+cef-120.1.8-linux-x64/CEF/locales/tr.pak  528075
+cef-120.1.8-linux-x64/CEF/locales/lt.pak  587756
+cef-120.1.8-linux-x64/CEF/locales/cs.pak  558899
+cef-120.1.8-linux-x64/CEF/locales/hi.pak  1201143
+cef-120.1.8-linux-x64/CEF/locales/gu.pak  1132498
+cef-120.1.8-linux-x64/CEF/locales/et.pak  487910
+cef-120.1.8-linux-x64/CEF/locales/fr.pak  582950
+cef-120.1.8-linux-x64/CEF/locales/el.pak  975133
+cef-120.1.8-linux-x64/CEF/locales/bn.pak  1148383
+cef-120.1.8-linux-x64/CEF/locales/en-US.pak  445729
+cef-120.1.8-linux-x64/CEF/locales/nl.pak  503527
+cef-120.1.8-linux-x64/CEF/locales/ru.pak  905150
+cef-120.1.8-linux-x64/CEF/locales/ms.pak  502208
+cef-120.1.8-linux-x64/CEF/locales/ko.pak  546231
+cef-120.1.8-linux-x64/CEF/locales/vi.pak  625018

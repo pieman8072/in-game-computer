@@ -1,0 +1,213 @@
+cef-120.1.8-win-x64/
+chromium.log  0
+helper/
+profile/
+cef-120.1.8-win-x64\.complete  7
+cef-120.1.8-win-x64\.signature.p7s  11515
+cef-120.1.8-win-x64\buildTransitive/
+cef-120.1.8-win-x64\CEF/
+cef-120.1.8-win-x64\images/
+cef-120.1.8-win-x64\LICENSE.txt  1662
+cef-120.1.8-win-x64\README.txt  5883
+cef-120.1.8-win-x64\runtime.json  467
+cef-120.1.8-win-x64\runtimes/
+helper\1.0.0.0-de3e8535/
+profile\default/
+profile\Dictionaries/
+profile\lockfile  0
+profile\WidevineCdm/
+cef-120.1.8-win-x64\buildTransitive\chromiumembeddedframework.runtime.props  546
+cef-120.1.8-win-x64\CEF\win-arm64/
+cef-120.1.8-win-x64\CEF\win-x64/
+cef-120.1.8-win-x64\CEF\win-x86/
+cef-120.1.8-win-x64\images\cef128x128.png  12397
+cef-120.1.8-win-x64\runtimes\win-x64/
+helper\1.0.0.0-de3e8535\IngameComputer.CefHelper.deps.json  520
+helper\1.0.0.0-de3e8535\IngameComputer.CefHelper.dll  872448
+helper\1.0.0.0-de3e8535\IngameComputer.CefHelper.exe  162816
+helper\1.0.0.0-de3e8535\IngameComputer.CefHelper.pdb  879652
+helper\1.0.0.0-de3e8535\IngameComputer.CefHelper.runtimeconfig.json  449
+profile\default\Visited Links  131072
+cef-120.1.8-win-x64\CEF\win-arm64\locales/
+cef-120.1.8-win-x64\CEF\win-x64\locales/
+cef-120.1.8-win-x64\CEF\win-x86\locales/
+cef-120.1.8-win-x64\runtimes\win-x64\native/
+cef-120.1.8-win-x64\CEF\win-arm64\locales\af.pak  488548
+cef-120.1.8-win-x64\CEF\win-arm64\locales\am.pak  792446
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ar.pak  874064
+cef-120.1.8-win-x64\CEF\win-arm64\locales\bg.pak  902914
+cef-120.1.8-win-x64\CEF\win-arm64\locales\bn.pak  1162537
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ca.pak  558263
+cef-120.1.8-win-x64\CEF\win-arm64\locales\cs.pak  566393
+cef-120.1.8-win-x64\CEF\win-arm64\locales\da.pak  515701
+cef-120.1.8-win-x64\CEF\win-arm64\locales\de.pak  556049
+cef-120.1.8-win-x64\CEF\win-arm64\locales\el.pak  988013
+cef-120.1.8-win-x64\CEF\win-arm64\locales\en-GB.pak  447134
+cef-120.1.8-win-x64\CEF\win-arm64\locales\en-US.pak  451735
+cef-120.1.8-win-x64\CEF\win-arm64\locales\es-419.pak  544613
+cef-120.1.8-win-x64\CEF\win-arm64\locales\es.pak  543470
+cef-120.1.8-win-x64\CEF\win-arm64\locales\et.pak  494683
+cef-120.1.8-win-x64\CEF\win-arm64\locales\fa.pak  803764
+cef-120.1.8-win-x64\CEF\win-arm64\locales\fi.pak  502416
+cef-120.1.8-win-x64\CEF\win-arm64\locales\fil.pak  569075
+cef-120.1.8-win-x64\CEF\win-arm64\locales\fr.pak  590554
+cef-120.1.8-win-x64\CEF\win-arm64\locales\gu.pak  1147195
+cef-120.1.8-win-x64\CEF\win-arm64\locales\he.pak  708841
+cef-120.1.8-win-x64\CEF\win-arm64\locales\hi.pak  1215905
+cef-120.1.8-win-x64\CEF\win-arm64\locales\hr.pak  547828
+cef-120.1.8-win-x64\CEF\win-arm64\locales\hu.pak  589801
+cef-120.1.8-win-x64\CEF\win-arm64\locales\id.pak  486497
+cef-120.1.8-win-x64\CEF\win-arm64\locales\it.pak  542995
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ja.pak  659014
+cef-120.1.8-win-x64\CEF\win-arm64\locales\kn.pak  1305817
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ko.pak  554079
+cef-120.1.8-win-x64\CEF\win-arm64\locales\lt.pak  595095
+cef-120.1.8-win-x64\CEF\win-arm64\locales\lv.pak  594277
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ml.pak  1357577
+cef-120.1.8-win-x64\CEF\win-arm64\locales\mr.pak  1117205
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ms.pak  509326
+cef-120.1.8-win-x64\CEF\win-arm64\locales\nb.pak  495173
+cef-120.1.8-win-x64\CEF\win-arm64\locales\nl.pak  509940
+cef-120.1.8-win-x64\CEF\win-arm64\locales\pl.pak  572610
+cef-120.1.8-win-x64\CEF\win-arm64\locales\pt-BR.pak  537032
+cef-120.1.8-win-x64\CEF\win-arm64\locales\pt-PT.pak  539557
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ro.pak  558059
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ru.pak  915389
+cef-120.1.8-win-x64\CEF\win-arm64\locales\sk.pak  575634
+cef-120.1.8-win-x64\CEF\win-arm64\locales\sl.pak  552998
+cef-120.1.8-win-x64\CEF\win-arm64\locales\sr.pak  849617
+cef-120.1.8-win-x64\CEF\win-arm64\locales\sv.pak  498504
+cef-120.1.8-win-x64\CEF\win-arm64\locales\sw.pak  524807
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ta.pak  1349765
+cef-120.1.8-win-x64\CEF\win-arm64\locales\te.pak  1246195
+cef-120.1.8-win-x64\CEF\win-arm64\locales\th.pak  1048737
+cef-120.1.8-win-x64\CEF\win-arm64\locales\tr.pak  535523
+cef-120.1.8-win-x64\CEF\win-arm64\locales\uk.pak  911604
+cef-120.1.8-win-x64\CEF\win-arm64\locales\ur.pak  795981
+cef-120.1.8-win-x64\CEF\win-arm64\locales\vi.pak  633303
+cef-120.1.8-win-x64\CEF\win-arm64\locales\zh-CN.pak  458841
+cef-120.1.8-win-x64\CEF\win-arm64\locales\zh-TW.pak  456424
+cef-120.1.8-win-x64\CEF\win-x64\locales\af.pak  488548
+cef-120.1.8-win-x64\CEF\win-x64\locales\am.pak  792446
+cef-120.1.8-win-x64\CEF\win-x64\locales\ar.pak  874064
+cef-120.1.8-win-x64\CEF\win-x64\locales\bg.pak  902914
+cef-120.1.8-win-x64\CEF\win-x64\locales\bn.pak  1162537
+cef-120.1.8-win-x64\CEF\win-x64\locales\ca.pak  558263
+cef-120.1.8-win-x64\CEF\win-x64\locales\cs.pak  566393
+cef-120.1.8-win-x64\CEF\win-x64\locales\da.pak  515701
+cef-120.1.8-win-x64\CEF\win-x64\locales\de.pak  556049
+cef-120.1.8-win-x64\CEF\win-x64\locales\el.pak  988013
+cef-120.1.8-win-x64\CEF\win-x64\locales\en-GB.pak  447134
+cef-120.1.8-win-x64\CEF\win-x64\locales\en-US.pak  451735
+cef-120.1.8-win-x64\CEF\win-x64\locales\es-419.pak  544613
+cef-120.1.8-win-x64\CEF\win-x64\locales\es.pak  543470
+cef-120.1.8-win-x64\CEF\win-x64\locales\et.pak  494683
+cef-120.1.8-win-x64\CEF\win-x64\locales\fa.pak  803764
+cef-120.1.8-win-x64\CEF\win-x64\locales\fi.pak  502416
+cef-120.1.8-win-x64\CEF\win-x64\locales\fil.pak  569075
+cef-120.1.8-win-x64\CEF\win-x64\locales\fr.pak  590554
+cef-120.1.8-win-x64\CEF\win-x64\locales\gu.pak  1147195
+cef-120.1.8-win-x64\CEF\win-x64\locales\he.pak  708841
+cef-120.1.8-win-x64\CEF\win-x64\locales\hi.pak  1215905
+cef-120.1.8-win-x64\CEF\win-x64\locales\hr.pak  547828
+cef-120.1.8-win-x64\CEF\win-x64\locales\hu.pak  589801
+cef-120.1.8-win-x64\CEF\win-x64\locales\id.pak  486497
+cef-120.1.8-win-x64\CEF\win-x64\locales\it.pak  542995
+cef-120.1.8-win-x64\CEF\win-x64\locales\ja.pak  659014
+cef-120.1.8-win-x64\CEF\win-x64\locales\kn.pak  1305817
+cef-120.1.8-win-x64\CEF\win-x64\locales\ko.pak  554079
+cef-120.1.8-win-x64\CEF\win-x64\locales\lt.pak  595095
+cef-120.1.8-win-x64\CEF\win-x64\locales\lv.pak  594277
+cef-120.1.8-win-x64\CEF\win-x64\locales\ml.pak  1357577
+cef-120.1.8-win-x64\CEF\win-x64\locales\mr.pak  1117205
+cef-120.1.8-win-x64\CEF\win-x64\locales\ms.pak  509326
+cef-120.1.8-win-x64\CEF\win-x64\locales\nb.pak  495173
+cef-120.1.8-win-x64\CEF\win-x64\locales\nl.pak  509940
+cef-120.1.8-win-x64\CEF\win-x64\locales\pl.pak  572610
+cef-120.1.8-win-x64\CEF\win-x64\locales\pt-BR.pak  537032
+cef-120.1.8-win-x64\CEF\win-x64\locales\pt-PT.pak  539557
+cef-120.1.8-win-x64\CEF\win-x64\locales\ro.pak  558059
+cef-120.1.8-win-x64\CEF\win-x64\locales\ru.pak  915389
+cef-120.1.8-win-x64\CEF\win-x64\locales\sk.pak  575634
+cef-120.1.8-win-x64\CEF\win-x64\locales\sl.pak  552998
+cef-120.1.8-win-x64\CEF\win-x64\locales\sr.pak  849617
+cef-120.1.8-win-x64\CEF\win-x64\locales\sv.pak  498504
+cef-120.1.8-win-x64\CEF\win-x64\locales\sw.pak  524807
+cef-120.1.8-win-x64\CEF\win-x64\locales\ta.pak  1349765
+cef-120.1.8-win-x64\CEF\win-x64\locales\te.pak  1246195
+cef-120.1.8-win-x64\CEF\win-x64\locales\th.pak  1048737
+cef-120.1.8-win-x64\CEF\win-x64\locales\tr.pak  535523
+cef-120.1.8-win-x64\CEF\win-x64\locales\uk.pak  911604
+cef-120.1.8-win-x64\CEF\win-x64\locales\ur.pak  795981
+cef-120.1.8-win-x64\CEF\win-x64\locales\vi.pak  633303
+cef-120.1.8-win-x64\CEF\win-x64\locales\zh-CN.pak  458841
+cef-120.1.8-win-x64\CEF\win-x64\locales\zh-TW.pak  456424
+cef-120.1.8-win-x64\CEF\win-x86\locales\af.pak  488548
+cef-120.1.8-win-x64\CEF\win-x86\locales\am.pak  792446
+cef-120.1.8-win-x64\CEF\win-x86\locales\ar.pak  874064
+cef-120.1.8-win-x64\CEF\win-x86\locales\bg.pak  902914
+cef-120.1.8-win-x64\CEF\win-x86\locales\bn.pak  1162537
+cef-120.1.8-win-x64\CEF\win-x86\locales\ca.pak  558263
+cef-120.1.8-win-x64\CEF\win-x86\locales\cs.pak  566393
+cef-120.1.8-win-x64\CEF\win-x86\locales\da.pak  515701
+cef-120.1.8-win-x64\CEF\win-x86\locales\de.pak  556049
+cef-120.1.8-win-x64\CEF\win-x86\locales\el.pak  988013
+cef-120.1.8-win-x64\CEF\win-x86\locales\en-GB.pak  447134
+cef-120.1.8-win-x64\CEF\win-x86\locales\en-US.pak  451735
+cef-120.1.8-win-x64\CEF\win-x86\locales\es-419.pak  544613
+cef-120.1.8-win-x64\CEF\win-x86\locales\es.pak  543470
+cef-120.1.8-win-x64\CEF\win-x86\locales\et.pak  494683
+cef-120.1.8-win-x64\CEF\win-x86\locales\fa.pak  803764
+cef-120.1.8-win-x64\CEF\win-x86\locales\fi.pak  502416
+cef-120.1.8-win-x64\CEF\win-x86\locales\fil.pak  569075
+cef-120.1.8-win-x64\CEF\win-x86\locales\fr.pak  590554
+cef-120.1.8-win-x64\CEF\win-x86\locales\gu.pak  1147195
+cef-120.1.8-win-x64\CEF\win-x86\locales\he.pak  708841
+cef-120.1.8-win-x64\CEF\win-x86\locales\hi.pak  1215905
+cef-120.1.8-win-x64\CEF\win-x86\locales\hr.pak  547828
+cef-120.1.8-win-x64\CEF\win-x86\locales\hu.pak  589801
+cef-120.1.8-win-x64\CEF\win-x86\locales\id.pak  486497
+cef-120.1.8-win-x64\CEF\win-x86\locales\it.pak  542995
+cef-120.1.8-win-x64\CEF\win-x86\locales\ja.pak  659014
+cef-120.1.8-win-x64\CEF\win-x86\locales\kn.pak  1305817
+cef-120.1.8-win-x64\CEF\win-x86\locales\ko.pak  554079
+cef-120.1.8-win-x64\CEF\win-x86\locales\lt.pak  595095
+cef-120.1.8-win-x64\CEF\win-x86\locales\lv.pak  594277
+cef-120.1.8-win-x64\CEF\win-x86\locales\ml.pak  1357577
+cef-120.1.8-win-x64\CEF\win-x86\locales\mr.pak  1117205
+cef-120.1.8-win-x64\CEF\win-x86\locales\ms.pak  509326
+cef-120.1.8-win-x64\CEF\win-x86\locales\nb.pak  495173
+cef-120.1.8-win-x64\CEF\win-x86\locales\nl.pak  509940
+cef-120.1.8-win-x64\CEF\win-x86\locales\pl.pak  572610
+cef-120.1.8-win-x64\CEF\win-x86\locales\pt-BR.pak  537032
+cef-120.1.8-win-x64\CEF\win-x86\locales\pt-PT.pak  539557
+cef-120.1.8-win-x64\CEF\win-x86\locales\ro.pak  558059
+cef-120.1.8-win-x64\CEF\win-x86\locales\ru.pak  915389
+cef-120.1.8-win-x64\CEF\win-x86\locales\sk.pak  575634
+cef-120.1.8-win-x64\CEF\win-x86\locales\sl.pak  552998
+cef-120.1.8-win-x64\CEF\win-x86\locales\sr.pak  849617
+cef-120.1.8-win-x64\CEF\win-x86\locales\sv.pak  498504
+cef-120.1.8-win-x64\CEF\win-x86\locales\sw.pak  524807
+cef-120.1.8-win-x64\CEF\win-x86\locales\ta.pak  1349765
+cef-120.1.8-win-x64\CEF\win-x86\locales\te.pak  1246195
+cef-120.1.8-win-x64\CEF\win-x86\locales\th.pak  1048737
+cef-120.1.8-win-x64\CEF\win-x86\locales\tr.pak  535523
+cef-120.1.8-win-x64\CEF\win-x86\locales\uk.pak  911604
+cef-120.1.8-win-x64\CEF\win-x86\locales\ur.pak  795981
+cef-120.1.8-win-x64\CEF\win-x86\locales\vi.pak  633303
+cef-120.1.8-win-x64\CEF\win-x86\locales\zh-CN.pak  458841
+cef-120.1.8-win-x64\CEF\win-x86\locales\zh-TW.pak  456424
+cef-120.1.8-win-x64\runtimes\win-x64\native\chrome_100_percent.pak  691420
+cef-120.1.8-win-x64\runtimes\win-x64\native\chrome_200_percent.pak  1053763
+cef-120.1.8-win-x64\runtimes\win-x64\native\chrome_elf.dll  1474560
+cef-120.1.8-win-x64\runtimes\win-x64\native\d3dcompiler_47.dll  4916712
+cef-120.1.8-win-x64\runtimes\win-x64\native\icudtl.dat  10717392
+cef-120.1.8-win-x64\runtimes\win-x64\native\libcef.dll  214793728
+cef-120.1.8-win-x64\runtimes\win-x64\native\libEGL.dll  469504
+cef-120.1.8-win-x64\runtimes\win-x64\native\libGLESv2.dll  7772160
+cef-120.1.8-win-x64\runtimes\win-x64\native\resources.pak  8187390
+cef-120.1.8-win-x64\runtimes\win-x64\native\snapshot_blob.bin  285366
+cef-120.1.8-win-x64\runtimes\win-x64\native\v8_context_snapshot.bin  653869
+cef-120.1.8-win-x64\runtimes\win-x64\native\vk_swiftshader.dll  5088256
+cef-120.1.8-win-x64\runtimes\win-x64\native\vk_swiftshader_icd.json  106
+cef-120.1.8-win-x64\runtimes\win-x64\native\vulkan-1.dll  938496

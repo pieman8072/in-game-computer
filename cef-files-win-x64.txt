@@ -1,0 +1,32 @@
+total 30
+drwxr-xr-x 1 runneradmin 197121     0 Dec  2 09:25 .
+drwxr-xr-x 1 runneradmin 197121     0 Dec  8 22:39 ..
+-rw-r--r-- 1 runneradmin 197121     7 Dec  2 09:25 .complete
+-rw-r--r-- 1 runneradmin 197121 11515 Dec 15  2023 .signature.p7s
+drwxr-xr-x 1 runneradmin 197121     0 Dec  2 09:25 CEF
+-rw-r--r-- 1 runneradmin 197121  1662 Dec 14  2023 LICENSE.txt
+-rw-r--r-- 1 runneradmin 197121  5883 Dec 14  2023 README.txt
+drwxr-xr-x 1 runneradmin 197121     0 Dec  2 09:25 buildTransitive
+drwxr-xr-x 1 runneradmin 197121     0 Dec  2 09:25 images
+-rw-r--r-- 1 runneradmin 197121   467 Dec 14  2023 runtime.json
+drwxr-xr-x 1 runneradmin 197121     0 Dec  2 09:25 runtimes
+cefdata/cef-120.1.8-win-x64
+cefdata/cef-120.1.8-win-x64/.complete
+cefdata/cef-120.1.8-win-x64/.signature.p7s
+cefdata/cef-120.1.8-win-x64/buildTransitive
+cefdata/cef-120.1.8-win-x64/buildTransitive/chromiumembeddedframework.runtime.props
+cefdata/cef-120.1.8-win-x64/CEF
+cefdata/cef-120.1.8-win-x64/CEF/win-arm64
+cefdata/cef-120.1.8-win-x64/CEF/win-arm64/locales
+cefdata/cef-120.1.8-win-x64/CEF/win-x64
+cefdata/cef-120.1.8-win-x64/CEF/win-x64/locales
+cefdata/cef-120.1.8-win-x64/CEF/win-x86
+cefdata/cef-120.1.8-win-x64/CEF/win-x86/locales
+cefdata/cef-120.1.8-win-x64/images
+cefdata/cef-120.1.8-win-x64/images/cef128x128.png
+cefdata/cef-120.1.8-win-x64/LICENSE.txt
+cefdata/cef-120.1.8-win-x64/README.txt
+cefdata/cef-120.1.8-win-x64/runtime.json
+cefdata/cef-120.1.8-win-x64/runtimes
+cefdata/cef-120.1.8-win-x64/runtimes/win-x64
+cefdata/cef-120.1.8-win-x64/runtimes/win-x64/native
