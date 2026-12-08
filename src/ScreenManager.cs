@@ -81,6 +81,12 @@ namespace IngameComputer
             if (sessions.TryGetValue(be.Pos, out var s)) s.ServerUrlChanged(be.Url);
         }
 
+        /// <summary>Only who opened the page changed (e.g. this player opened the same address): a waiting page may load now.</summary>
+        public void OnServerOpener(BlockEntityComputer be)
+        {
+            if (sessions.TryGetValue(be.Pos, out var s) && s.PendingUrl != null && s.PendingUrl == be.Url && MayLoad(be, be.Url)) s.Approve();
+        }
+
         // ------------------------------------------------------------------ the window
 
         public void OpenDialog(BlockEntityComputer be)
@@ -434,7 +440,11 @@ namespace IngameComputer
                     break;
                 }
             }
-            if (hovered != null && hovered != over && !hovered.Disposed) hovered.Browser.MouseLeave();
+            if (hovered != over)
+            {
+                if (hovered != null && !hovered.Disposed) hovered.Browser.MouseLeave();
+                hoverX = hoverY = -1; // coming back to the same spot must move the pointer again
+            }
             hovered = over;
             if (over != null && (px != hoverX || py != hoverY))
             {
@@ -455,15 +465,17 @@ namespace IngameComputer
 
             foreach (var s in sessions.Values)
             {
-                if (IsDialogOn(s.Pos) && dialog.IsOpened()) s.Drive(3000);
+                bool inWindow = IsDialogOn(s.Pos) && dialog.IsOpened();
+                if (inWindow) s.Drive(3000);
                 s.UpdateSound(cam, view);
                 DisplayInfo d = s.Display;
                 Vec3d c = d.Center;
-                // Far away or behind you: don't spend time copying its frames (it keeps running all the same).
+                // Far away or behind you: don't spend time copying its frames (it keeps running all the same),
+                // unless its window is open (the window shows the same texture).
                 double size = Math.Max(1, Math.Max(d.Width, d.Height));
-                if (c.DistanceTo(cam) > RenderRange + size || !rpi.DefaultFrustumCuller.SphereInFrustum(c.X, c.Y, c.Z, size)) continue;
-                s.UploadFrame();
-                if (s.Texture == null || s.Texture.TextureId == 0) continue;
+                bool visible = c.DistanceTo(cam) <= RenderRange + size && rpi.DefaultFrustumCuller.SphereInFrustum(c.X, c.Y, c.Z, size);
+                if (visible || inWindow) s.UploadFrame();
+                if (!visible || s.Texture == null || s.Texture.TextureId == 0) continue;
 
                 var prog = rpi.PreparedStandardShader((int)Math.Floor(c.X), (int)Math.Floor(c.Y), (int)Math.Floor(c.Z));
                 prog.ViewMatrix = view;

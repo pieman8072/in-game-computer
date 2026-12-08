@@ -2,6 +2,13 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.3.3] - 2026-12-09
+
+### Fixed
+- The computer window's page stopped updating when the screen itself was behind you or far away (frames were only copied for screens in view). The window now always gets new frames.
+- Looking away from a touch-screen wall and back at the same spot didn't move the page's pointer again.
+- A page waiting for your OK didn't load when you then opened the same address yourself (only who opened it changed, not the address). Opening the address a screen already shows now also records you as the one who opened it.
+
 ## [1.3.2] - 2026-12-03
 
 ### Fixed

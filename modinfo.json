@@ -3,7 +3,7 @@
   "modid": "ingamecomputer",
   "name": "In-Game Computer",
   "description": "A computer block with a real web browser on its screen. Watch videos, browse sites and play sounds in the world.",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "authors": [
     "pieman8072"
   ],

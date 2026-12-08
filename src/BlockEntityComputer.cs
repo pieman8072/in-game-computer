@@ -76,11 +76,12 @@ namespace IngameComputer
         public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor worldAccessForResolve)
         {
             base.FromTreeAttributes(tree, worldAccessForResolve);
-            string oldUrl = Url;
+            string oldUrl = Url, oldBy = OpenedBy;
             Url = tree.GetString("igcUrl", "") ?? "";
             Volume = GameMath.Clamp(tree.GetInt("igcVolume", 80), 0, 100);
             OpenedBy = tree.HasAttribute("igcBy") ? tree.GetString("igcBy", "") ?? "" : UnknownOpener;
             if (Api?.Side == EnumAppSide.Client && oldUrl != Url) IngameComputerModSystem.Screens?.OnServerUrl(this);
+            else if (Api?.Side == EnumAppSide.Client && oldBy != OpenedBy) IngameComputerModSystem.Screens?.OnServerOpener(this);
         }
 
         // ------------------------------------------------------------------ server rules (player-free, self-tested)
@@ -99,7 +100,7 @@ namespace IngameComputer
             if (url == null) { reason = "ingamecomputer:error-badurl"; return false; }
             if (IsBlocked(url, cfg.BlockedHosts)) { reason = "ingamecomputer:error-blocked"; return false; }
             if (!IsAllowed(url, cfg.AllowedHosts)) { reason = "ingamecomputer:error-notallowed"; return false; }
-            if (url == Url) return true;
+            if (url == Url) { MarkDirty(true); return true; } // same page: still sync who opened it
             Url = url;
             MarkDirty(true);
             return true;
