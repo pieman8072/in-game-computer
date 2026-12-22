@@ -1,0 +1,13 @@
+
+OK  assets/ingamecomputer/blocktypes/screen.json: 4 variants expand
+OK  assets/ingamecomputer/blocktypes/computer.json: 4 variants expand
+OK  22 lang keys used in C# are translated
+OK  assets/ingamecomputer/recipes/grid/screen.json[0]: game:ingot-copper -> vanilla 'ingot' exists
+OK  assets/ingamecomputer/recipes/grid/screen.json[0]: game:metalplate-iron -> vanilla 'metalplate' exists
+OK  assets/ingamecomputer/recipes/grid/computer.json[0]: game:ingot-copper -> vanilla 'ingot' exists
+OK  assets/ingamecomputer/recipes/grid/computer.json[0]: game:gear-rusty -> vanilla 'gear' exists
+OK  assets/ingamecomputer/recipes/grid/computer.json[0]: game:metalplate-iron -> vanilla 'metalplate' exists
+::warning::assets/ingamecomputer/recipes/grid/screen.json[0]: game:glass-plain: no vanilla file named 'glass' (may exist under another file name)
+::warning::assets/ingamecomputer/recipes/grid/computer.json[0]: game:glass-plain: no vanilla file named 'glass' (may exist under another file name)
+
+8 JSON files checked: 0 errors, 2 warnings
