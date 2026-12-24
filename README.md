@@ -18,7 +18,7 @@ Touch screen panels join into one big screen: place them next to each other on a
 - Recipe: glass, a copper ingot and an iron plate in a column make 2 panels.
 
 ## The first time
-The browser is Chromium, the engine inside Google Chrome. It is too big to ship inside the mod, so **the first time you open a computer the mod downloads it** (about 100-150 MB, from nuget.org, only once) and shows progress in the window. After that, screens start on their own when you walk up to them.
+The browser is Chromium, the engine inside Google Chrome. It is too big to ship inside the mod, so **the first time you open a computer the mod downloads it** (about 175 MB on Windows, 135 MB on Linux, from nuget.org, only once) and shows progress in the window. The download must match the size and SHA-512 fingerprint built into the mod, or nothing is installed. After that, screens start on their own when you walk up to them. When a mod update brings a newer engine, it is downloaded the same way the next time you open a computer, and the old one is removed.
 
 Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runtime Vintage Story 1.22 already needs.
 
@@ -29,13 +29,17 @@ Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runti
 - Screens more than 24 blocks away switch off, and at most 4 run at once (nearest first). Both can be changed.
 
 ## Safety: read this before using it on a public server
-The computers run a real Chromium browser (version 120, from late 2023, without Chromium's usual sandbox) on every nearby player's PC. A page one player opens loads on everyone nearby, so a harmful website opened by someone you don't know could attack your PC through a browser bug. The mod helps:
-- **Ask before loading pages other players open** (on by default): their pages wait until you click them. Your own pages, the server's home page and trusted sites load straight away, and every page change (links, scripts, redirects) is checked the same way.
-- **Block short links** (on by default), **trusted sites**, and **safe mode** (JavaScript without its JIT compiler: slower, but most real attacks stop working).
-- In single player everything is trusted by default.
-- **Server owners** can allow only certain websites: `AllowedHosts` in `ModConfig/ingamecomputer.json` (e.g. `["youtube.com"]`), or block some with `BlockedHosts`.
+The computers run a real Chromium browser (version 154, without Chromium's usual sandbox) on every nearby player's PC. A page one player opens is offered to everyone nearby, so a harmful website opened by someone you don't know could attack your PC through a browser bug. The server only ever tells your game an address; **your game decides by itself what to do with it**:
+- **Only web pages load** (`http://` and `https://`). Files on your PC, the browser's internal pages and links that start other programs are refused, whatever a server sends.
+- **Ask before loading pages you didn't open** (on by default): a page loads without asking only if you asked for that address yourself since you started the game (typed it, pressed Home, or browsed there from such a page), if its site is on your trusted list, or if you already allowed its site with a click. Everything else waits until you click it, and every page change (links, scripts, redirects) is checked the same way. The name in "Player opened site" is only shown; nothing is decided by it.
+- **Addresses on your own PC or home network** (`localhost`, `192.168.x.x`, your router and the like) never load because someone else picked them, not even with a click. They load when you type them yourself or put them on your trusted list. Pages from the internet also can't fetch things from, or show in a frame, a program on your PC or a device on your network.
+- **Safe mode on servers** (on by default): whenever other players can put pages on your screens (a server, or a single-player world you opened to other players with Open to LAN), JavaScript runs without its JIT compiler, which many real attacks on Chromium rely on. Pages are a bit slower and sites that need WebAssembly don't work; turn it off on servers where you trust everyone. **Safe mode** (off by default) does the same everywhere, single player included. Both switch right away.
+- **Block short links** (on by default) and **trusted sites** (default: youtube.com, duckduckgo.com, wikipedia.org).
+- Websites asking for your location, notifications, clipboard, camera or microphone are always told no, and downloads never start.
+- In single player everything is trusted by default (not while the world is open to other players).
+- **Server owners** can allow only certain websites: `AllowedHosts` in `ModConfig/ingamecomputer.json` (e.g. `["youtube.com"]`), or block some with `BlockedHosts`. These keep your world tidy; players' games don't rely on them.
 
-You choose these in a window that appears about 45 seconds after you first load a world, and later under Settings, **Safety...**. On a server you don't trust, keep asking on, or turn the browser off (`EnableBrowser: false`).
+You choose these in a window that appears about 45 seconds after you first load a world, and later under Settings, **Safety...**. None of this makes an unknown website safe: it limits who can put one in front of you and what it can reach. On a server you don't trust, keep the defaults, or turn the browser off (`EnableBrowser: false`).
 
 ## Privacy: what is and isn't shared
 
@@ -74,7 +78,7 @@ The **Settings** button in the computer window changes your own browser settings
 - `InWorldSound`: `true` plays page sound from the screen in the world; `false` plays it through your speakers (muted when you're far away).
 - `SoundRange`, `Volume`: how far page sound carries and how loud it is overall.
 - `Dns`: `""` (your PC's DNS), `"cloudflare"`, `"cloudflare-malware"`, `"cloudflare-family"`, `"adguard"` (blocks ads and trackers) or your own `https://` DNS-over-HTTPS address.
-- Safety: `AskBeforeOthersPages`, `TrustedHosts`, `BlockLinkShorteners`, `SafeMode`, `TrustAllInSinglePlayer` (see **Safety** above).
+- Safety: `AskBeforeOthersPages`, `TrustedHosts`, `BlockLinkShorteners`, `SafeModeOnServers`, `SafeMode`, `TrustAllInSinglePlayer` (see **Safety** above).
 - `UserAgent`: `"firefox"` makes the browser say it is Firefox, which sometimes gets past Google's sign-in block for embedded browsers (or type `.igc useragent firefox` in chat). Restart the game after changing it.
 
 ## Installing
@@ -84,6 +88,6 @@ Drop the zip, still zipped, into the `Mods` folder on the server and on every pl
 Keep the **Vintage Doctor** mod installed while testing. Press **Ctrl+Shift+D** or run `/doctor mod ingamecomputer`, then **Copy this for a report**. The browser engine writes its own log to `VintagestoryData/ingamecomputer/chromium.log`.
 
 ## Credits
-- Browser engine: [Chromium Embedded Framework](https://bitbucket.org/chromiumembedded/cef) (BSD licence), downloaded at first use.
-- .NET bindings: [CefGlue](https://github.com/OutSystems/CefGlue) by Xilium and OutSystems (MIT licence, see `LICENSE-CefGlue.txt` in the mod zip).
+- Browser engine: [Chromium Embedded Framework](https://github.com/chromiumembedded/cef) (BSD licence), downloaded at first use: on Windows the package the CefSharp project publishes on nuget.org, on Linux the one Space Wizards Federation publishes there.
+- .NET bindings: [CefGlue](https://github.com/space-wizards/cefglue) by Xilium, in the version Space Wizards Federation keeps up to date for Space Station 14 (MIT licence, see `LICENSE-CefGlue.txt` in the mod zip).
 - Inspired by WebDisplays for Minecraft (ideas only; no code or art from it).

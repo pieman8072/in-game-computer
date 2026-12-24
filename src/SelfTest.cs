@@ -117,7 +117,8 @@ namespace IngameComputer
             string sname = sb?.GetHeldItemName(new ItemStack(sb)) ?? "";
             Check("touch screen name translated", sname == "Touch screen", sname);
             foreach (string k in new[] { "blockhelp-touch", "blockhelp-open", "info-screen-notrect", "settings-detail",
-                         "safety-title", "safety-intro", "safety-ask", "safety-safe", "safety-single", "safety-short", "error-notallowed" })
+                         "safety-title", "safety-intro", "safety-ask", "safety-safe", "safety-safe-servers", "safety-single", "safety-short",
+                         "error-notallowed", "engine-heldback" })
                 Check($"lang '{k}' translated", Lang.Get(M + ":" + k) != M + ":" + k, "missing");
             string size = Lang.Get(M + ":info-screen-size", 3, 2);
             Check("screen size text", size.Contains("3") && size.Contains("2"), size);
@@ -194,10 +195,23 @@ namespace IngameComputer
                     Check($"helper {rid} contains {f}", names.Contains(f), string.Join(", ", names));
                 Check($"helper {rid} entries use forward slashes", names.All(n => !n.Contains('\\')), string.Join(", ", names));
             }
-            Check("CEF package url",
-                CefEnvironment.PackageUrl("cef.redist.linux64", CefEnvironment.CefVersion)
-                    == "https://api.nuget.org/v3-flatcontainer/cef.redist.linux64/120.1.8/cef.redist.linux64.120.1.8.nupkg",
-                CefEnvironment.PackageUrl("cef.redist.linux64", CefEnvironment.CefVersion));
+            Check("engine package address",
+                CefEnvironment.PackageUrl("Robust.Natives.Cef.linux-x64", "154.0.34")
+                    == "https://api.nuget.org/v3-flatcontainer/robust.natives.cef.linux-x64/154.0.34/robust.natives.cef.linux-x64.154.0.34.nupkg",
+                CefEnvironment.PackageUrl("Robust.Natives.Cef.linux-x64", "154.0.34"));
+            foreach (string rid in new[] { "win-x64", "linux-x64" })
+            {
+                EnginePackage[] packages = CefEnvironment.PackagesFor(rid);
+                Check($"engine for {rid}: one package of the pinned version", packages.Length == 1 && packages[0].Version == CefEnvironment.CefVersion,
+                    string.Join(", ", packages.Select(p => p.Id + " " + p.Version)));
+                foreach (EnginePackage p in packages)
+                {
+                    byte[] hash = null;
+                    try { hash = Convert.FromBase64String(p.Sha512); } catch (FormatException) { }
+                    Check($"engine package {p.Id} has a size and a SHA-512 pinned", p.Size > 50_000_000 && hash != null && hash.Length == 64, $"{p.Size} bytes, hash '{p.Sha512}'");
+                }
+            }
+            Check("no engine for other platforms (nothing is downloaded there)", CefEnvironment.PackagesFor("osx-arm64").Length == 0, "");
             Check("DNS presets: normal DNS has no DoH address", CefEnvironment.DnsTemplate("") == null && CefEnvironment.DnsTemplate("nonsense") == null, "");
             Check("DNS presets: AdGuard", CefEnvironment.DnsTemplate("adguard") == "https://dns.adguard-dns.com/dns-query", CefEnvironment.DnsTemplate("adguard"));
             Check("DNS presets: every preset but the first has an https address",
@@ -213,10 +227,10 @@ namespace IngameComputer
                 string got = UrlRules.Normalize(input);
                 Check($"address '{input}' -> {expected ?? "refused"}", got == expected, got ?? "refused");
             }
-            Url("example.com", "https://example.com");
+            Url("example.com", "https://example.com/");
             Url("https://www.youtube.com/watch?v=x", "https://www.youtube.com/watch?v=x");
             Url("http://localhost:8080/a", "http://localhost:8080/a");
-            Url("localhost:8080", "https://localhost:8080");
+            Url("localhost:8080", "https://localhost:8080/");
             Url("vintage story wiki", "https://duckduckgo.com/?q=vintage%20story%20wiki");
             Url("javascript:alert(1)", null);
             Url("file:///etc/passwd", null);
@@ -229,6 +243,14 @@ namespace IngameComputer
             Check("blocked host", BlockEntityComputer.IsBlocked("https://example.com/x", blocked), "not blocked");
             Check("blocked subdomain", BlockEntityComputer.IsBlocked("https://www.example.com/", blocked), "not blocked");
             Check("other host not blocked", !BlockEntityComputer.IsBlocked("https://notexample.com/", blocked), "blocked");
+            Check("a block list entry may be written as an address", BlockEntityComputer.IsBlocked("https://example.com/", new List<string> { "https://Example.com/page" }), "not blocked");
+            Check("a full-width spelling of a blocked host is still blocked",
+                BlockEntityComputer.IsBlocked(UrlRules.Normalize("https://\uFF45\uFF58\uFF41\uFF4D\uFF50\uFF4C\uFF45.com/"), blocked), UrlRules.Normalize("https://\uFF45\uFF58\uFF41\uFF4D\uFF50\uFF4C\uFF45.com/") ?? "refused");
+            Check("the part before @ doesn't make an address an allowed site",
+                !BlockEntityComputer.IsAllowed(UrlRules.Normalize("https://youtube.com@evil.example/"), new List<string> { "youtube.com" }), "allowed");
+
+            // The rules every player's game applies by itself to what a server sends (also run by the CI browser test).
+            SafetyChecks.Run(Check);
         }
 
         private void CheckFacing()
@@ -299,8 +321,8 @@ namespace IngameComputer
             Check("new computer shows the home page", be.Url == home, $"'{be.Url}' (home '{home}')");
             Check("block entity knows its facing", be.Facing == BlockFacing.EAST, be.Facing.Code);
 
-            Check("typing an address", be.TrySetUrl("example.com", out _) && be.Url == "https://example.com", be.Url);
-            Check("javascript: refused", !be.TrySetUrl("javascript:alert(1)", out string r1) && r1 == "ingamecomputer:error-badurl" && be.Url == "https://example.com", be.Url + " " + r1);
+            Check("typing an address", be.TrySetUrl("example.com", out _) && be.Url == "https://example.com/", be.Url);
+            Check("javascript: refused", !be.TrySetUrl("javascript:alert(1)", out string r1) && r1 == "ingamecomputer:error-badurl" && be.Url == "https://example.com/", be.Url + " " + r1);
             IngameComputerModSystem.Config.BlockedHosts.Add("blocked.test");
             Check("blocked host refused", !be.TrySetUrl("https://www.blocked.test/", out string r2) && r2 == "ingamecomputer:error-blocked", r2);
             IngameComputerModSystem.Config.BlockedHosts.Remove("blocked.test");
@@ -308,8 +330,11 @@ namespace IngameComputer
             allowed.Add("youtube.com");
             Check("allow-list: other sites refused", !be.TrySetUrl("https://example.org/", out string r3) && r3 == "ingamecomputer:error-notallowed", r3);
             Check("allow-list: listed site and its subdomains allowed", be.TrySetUrl("https://music.youtube.com/", out _) && be.Url == "https://music.youtube.com/", be.Url);
+            Check("allow-list: a listed name before @ doesn't help another site", !be.TrySetUrl("https://youtube.com@example.org/", out string r4) && r4 == "ingamecomputer:error-notallowed", r4);
             allowed.Remove("youtube.com");
             Check("allow-list empty = everything allowed", BlockEntityComputer.IsAllowed("https://example.org/", allowed), "");
+            Check("the server stores an address in its plain spelling", be.TrySetUrl("HTTPS://user@EXAMPLE.org:443/a b", out _) && be.Url == "https://example.org/a%20b", be.Url);
+            Check("an address two programs could read differently is refused", !be.TrySetUrl("https://example.org\\@youtube.com/", out string r5) && r5 == "ingamecomputer:error-badurl", be.Url + " " + r5);
             Check("host match ignores www.", BlockEntityComputer.HostMatches("https://www.wikipedia.org/x", new[] { "www.wikipedia.org" }), "");
             Check("short links recognised", UrlRules.IsLinkShortener("https://bit.ly/abc") && UrlRules.IsLinkShortener("https://www.tinyurl.com/x")
                 && !UrlRules.IsLinkShortener("https://www.youtube.com/") && !UrlRules.IsLinkShortener("https://notbit.ly/"), "");

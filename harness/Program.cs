@@ -3,6 +3,13 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
 using IngameComputer.Browser;
 using Xilium.CefGlue;
 
@@ -13,14 +20,22 @@ namespace IngameComputer.BrowserTest
     /// the real helper, then drives a real off-screen browser: painting, mouse, keyboard, scrolling, popups, sound
     /// capture and a real website. Writes PASS/FAIL lines and a screenshot.
     ///
-    /// Usage: BrowserTest &lt;data dir&gt; &lt;helper publish dir&gt; &lt;results dir&gt;
+    /// Usage: BrowserTest &lt;data dir&gt; &lt;helper publish dir&gt; &lt;results dir&gt; [normal|firefox] [safe] [second]
+    /// ("second" = the small run a test starts as a second game on the same data folder).
     /// </summary>
     internal static class Program
     {
         private static readonly List<string> lines = new List<string>();
         private static int passed, failed;
         private static readonly BlockingCollection<Action> mainQueue = new BlockingCollection<Action>();
-        private static string results;
+        private static readonly List<string> engineLog = new List<string>();
+        private static string results, dataDir, helperDir;
+        private static bool startSafe;
+
+        private static bool Logged(string text)
+        {
+            lock (engineLog) return engineLog.Any(l => l.Contains(text));
+        }
 
         private static int Main(string[] args)
         {
@@ -28,15 +43,28 @@ namespace IngameComputer.BrowserTest
             string helperSrc = Path.GetFullPath(args[1]);
             results = Path.GetFullPath(args[2]);
             Directory.CreateDirectory(results);
-            if (args.Length > 3) CefEnvironment.UserAgentMode = args[3] == "normal" ? "" : args[3];
-            if (args.Length > 4 && args[4] == "safe") CefEnvironment.SafeMode = true;
+            dataDir = data;
+            helperDir = helperSrc;
+            if (args.Length > 3) CefEnvironment.UserAgentMode = args[3] == "normal" || args[3] == "safe" || args[3] == "second" ? "" : args[3];
+            startSafe = args.Contains("safe");
+            CefEnvironment.SafeMode = startSafe;
+            if (args.Contains("second")) return SecondGame(data, helperSrc);
             Add($"INFO platform {CefEnvironment.Rid}, .NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
+
+            // The rules that need no browser (addresses, who may load what) run here too, on both platforms.
+            SafetyChecks.Run(Check);
+            DownloadCheckTests();
+            PageFileTests();
+            ProfileMigrationTests();
+            foreach (EnginePackage p in CefEnvironment.PackagesFor(CefEnvironment.Rid))
+                Add($"INFO engine package {p.Id} {p.Version}, {p.Size} bytes, SHA-512 {p.Sha512}");
+            Add($"INFO engine already unpacked: {CefEnvironment.IsDownloaded(data)}");
 
             var sw = Stopwatch.StartNew();
             CefEnvironment.Begin(data,
                 dir => { foreach (var f in Directory.GetFiles(helperSrc)) File.Copy(f, Path.Combine(dir, Path.GetFileName(f)), true); },
                 a => mainQueue.Add(a),
-                msg => Console.WriteLine("[cef] " + msg));
+                msg => { Console.WriteLine("[cef] " + msg); lock (engineLog) engineLog.Add(msg); });
 
             // Pump our "main thread" until CEF is up (download included).
             while (CefEnvironment.State != EngineState.Ready && CefEnvironment.State != EngineState.Failed && CefEnvironment.State != EngineState.Unsupported
@@ -48,10 +76,18 @@ namespace IngameComputer.BrowserTest
             Check("browser engine ready", CefEnvironment.State == EngineState.Ready, CefEnvironment.State + ": " + CefEnvironment.Error);
             Add($"INFO engine ready after {sw.Elapsed.TotalSeconds:0} s (cef dir {CefEnvironment.CefDir})");
             if (CefEnvironment.State != EngineState.Ready) return Finish();
+            Add($"INFO Chromium {CefRuntime.ChromeRuntimeVersion} (bindings built for {CefRuntime.ChromeBuildVersion}), profile {CefEnvironment.ProfileDir}");
+            Check("the package hash check ran before anything was unpacked (or the engine was already unpacked)",
+                Logged("SHA-512 matches") || !Logged("Downloading the browser engine"), "no hash check in the log");
+            Check("the start marker is there while the engine is new", CefEnvironment.StartedButNeverRan(data), "no marker");
+            HostProcessStillWorks();
             Diagnostics(data);
 
             try { RunTests(); }
             catch (Exception e) { Fail("tests", "exception: " + e); }
+            Check("the start marker is removed once the engine has run for a while",
+                Wait(() => !CefEnvironment.StartedButNeverRan(data), Math.Max(1, 30 - sw.Elapsed.TotalSeconds)), "still there");
+            Add($"INFO page processes started in this run: {CefEnvironment.PageProcessLaunches}");
 
             // Like the game, never shut CEF down (closing it right after the browsers crashes on Linux); just exit.
             int code = Finish();
@@ -71,10 +107,12 @@ namespace IngameComputer.BrowserTest
                 var psi = new ProcessStartInfo(CefEnvironment.HelperPath) { RedirectStandardError = true, RedirectStandardOutput = true, UseShellExecute = false };
                 using var p = Process.Start(psi);
                 string err = p.StandardError.ReadToEnd() + p.StandardOutput.ReadToEnd();
-                p.WaitForExit(20000);
-                Add($"INFO helper run without arguments: exit {p.ExitCode}, said: {err.Trim().Replace('\n', ' ')}");
+                bool ended = p.WaitForExit(20000);
+                Add($"INFO helper run without arguments: exit {(ended ? p.ExitCode.ToString() : "never")}, said: {err.Trim().Replace('\n', ' ')}");
+                // Also proves the game still hears about its own child processes ending (Linux: SIGCHLD left alone).
+                Check("the helper refuses to run by hand, and its exit is noticed", ended && p.ExitCode == 1, ended ? "exit " + p.ExitCode : "no exit seen in 20 s");
             }
-            catch (Exception e) { Add("INFO helper could not be started: " + e.Message); }
+            catch (Exception e) { Fail("the helper refuses to run by hand, and its exit is noticed", "could not be started: " + e.Message); }
             var files = new List<string>();
             foreach (var f in Directory.EnumerateFileSystemEntries(data, "*", SearchOption.AllDirectories))
                 files.Add(Path.GetRelativePath(data, f) + (File.Exists(f) ? "  " + new FileInfo(f).Length : "/"));
@@ -150,10 +188,27 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             Add($"INFO audio sample rate {b.Audio.SampleRate}");
 
             // A target=_blank link opens in the same screen. Scroll back first so the link is where we expect.
-            b.ExecuteJavaScript("window.scrollTo(0,0)");
-            System.Threading.Thread.Sleep(300);
-            Click(b, 560, 318);
-            Check("new-window links open in the same screen", Wait(() => b.Address.StartsWith("https://example.com/"), 30), $"address '{b.Address}'");
+            // The wheel scroll above may still be gliding: wait until the page rests at the top, then ask where the link is.
+            b.ExecuteJavaScript("(function(){var still=0;function f(){if(window.scrollY!==0){window.scrollTo(0,0);still=0}else still++;" +
+                "if(still<3){setTimeout(f,100);return}var r=document.getElementById('a').getBoundingClientRect();" +
+                "document.title='LINK:'+Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2)+','+Math.round(r.width)+','+Math.round(r.height)}f()})()");
+            int lx = 560, ly = 318;
+            if (Wait(() => b.Title.StartsWith("LINK:"), 8))
+            {
+                string[] at = b.Title.Substring(5).Split(',');
+                if (at.Length == 4 && int.TryParse(at[0], out int ax) && int.TryParse(at[1], out int ay) && ax > 0 && ay > 0 && ax < 1280 && ay < 720) { lx = ax; ly = ay; }
+            }
+            Add($"INFO the new-window link is at {b.Title} (clicking {lx},{ly})");
+            int popupsBefore = b.PopupRequests;
+            Click(b, lx, ly);
+            bool popped = Wait(() => b.Address.StartsWith("https://example.com/"), 30);
+            Check("new-window links open in the same screen", popped,
+                $"address '{b.Address}', asked for a new window {b.PopupRequests - popupsBefore} time(s), last refused '{b.LastRefused}', error {b.LastError}");
+            if (!popped)
+            {
+                b.TakeFrame(px);
+                SaveBmp(px, 1280, 720, Path.Combine(results, $"screen-popup-{CefEnvironment.Rid}.bmp"));
+            }
 
             // A real website over the internet.
             b.LoadUrl("https://example.com/");
@@ -162,6 +217,46 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             b.TakeFrame(px);
             SaveBmp(px, 1280, 720, Path.Combine(results, $"screen-{CefEnvironment.Rid}.bmp"));
             Check("back button history", Wait(() => b.CanGoBack, 3), "CanGoBack false");
+
+            // What example.com still has from an earlier run of the browser on this data folder. Nothing in a normal
+            // test run; the upgrade test plants a cookie and site data with the previous version's engine first.
+            b.ExecuteJavaScript("document.title='KEPT:'+(document.cookie.indexOf('igc_upgrade=1')>=0?'cookie kept':'no cookie')+', '+" +
+                "(function(){try{return localStorage.getItem('igc_upgrade')?'site data kept':'no site data'}catch(e){return 'site data unreadable'}})()");
+            Wait(() => b.Title.StartsWith("KEPT:"), 5);
+            Add($"INFO from an earlier run on this data folder, example.com has: {b.Title.Replace("KEPT:", "")}");
+
+            // A public page (here example.com) trying to reach a program on this PC, or a device on the home network,
+            // through the browser, the way a hostile page looks for a router or a local service. Chromium asks for a
+            // permission first; nobody can answer on a screen in a game, so the browser answers no. Frames are refused by
+            // our own rule as well. What counts is what arrives at the local program.
+            {
+                using var loop = new TinyServer(Encoding.ASCII.GetBytes("ok"), "text/plain");
+                LocalProbes(b, loop, "a program on this PC", "lo");
+                IPAddress lan = PrivateAddress();
+                if (lan == null) Add("INFO this machine has no private network address: the home-network probes were not run");
+                else
+                {
+                    TinyServer net = null;
+                    try { net = new TinyServer(Encoding.ASCII.GetBytes("ok"), "text/plain", lan); }
+                    catch (Exception e) { Add($"INFO could not listen on {lan}: {e.Message}; the home-network probes were not run"); }
+                    if (net != null)
+                    {
+                        using (net)
+                        {
+                            bool reachable = false;
+                            try
+                            {
+                                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+                                http.GetAsync(net.Url + "control").Wait(6000);
+                                reachable = net.WasAsked("control");
+                            }
+                            catch (Exception) { }
+                            if (!reachable) Add($"INFO the test server on {lan} can't be reached from this machine itself: the home-network probes were not run");
+                            else LocalProbes(b, net, "a device on the home network (" + lan + ")", "net");
+                        }
+                    }
+                }
+            }
 
             // Error page instead of a blank screen.
             b.LoadUrl("https://does-not-exist.invalid/");
@@ -246,12 +341,50 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             {
                 string jp = "data:text/html;charset=utf-8," + Uri.EscapeDataString(
                     "<html><head><title>j</title></head><body><script>document.title='WASM:'+(typeof WebAssembly)</script></body></html>");
+                string Expect(bool safe) => safe ? "WASM:undefined" : "WASM:object";
                 b.LoadUrl(jp);
                 Wait(() => b.Title.StartsWith("WASM:"), 10);
                 if (CefEnvironment.SafeMode)
                     Check("safe mode: JavaScript runs without the JIT (no WebAssembly)", b.Title == "WASM:undefined", $"title '{b.Title}'");
                 else
                     Check("normal mode: JIT on (WebAssembly there)", b.Title == "WASM:object", $"title '{b.Title}'");
+
+                // Switching while the engine runs (joining a server after single player, or the Safety window): every
+                // page process leaves, the open page comes back in a new one with the new setting.
+                bool was = CefEnvironment.SafeMode;
+                int crashes = b.RendererRestarts, launches = CefEnvironment.PageProcessLaunches, restarts = b.ModeRestarts;
+                var switched = Stopwatch.StartNew();
+                CefEnvironment.SetSafeMode(!was);
+                bool reloaded = Wait(() => b.Title == Expect(!was), 25);
+                Check($"switching safe mode {(was ? "off" : "on")} restarts the open page with the new setting", reloaded,
+                    $"title '{b.Title}', page processes started {launches} -> {CefEnvironment.PageProcessLaunches}, this page restarted {b.ModeRestarts - restarts} time(s)");
+                Add($"INFO the open page was back with the new setting after {switched.ElapsedMilliseconds} ms (its process was replaced {b.ModeRestarts - restarts} time(s))");
+                Check("a restart for safe mode is not counted as a page crash", b.RendererRestarts == crashes, $"{crashes} -> {b.RendererRestarts}");
+                using (var fresh = new WebBrowser(jp, 640, 360, 15, captureAudio: false))
+                    Check($"a screen opened after the switch runs with safe mode {(was ? "off" : "on")}", Wait(() => fresh.Title == Expect(!was), 20), $"title '{fresh.Title}'");
+                CefEnvironment.SetSafeMode(was);
+                Check($"switching safe mode back {(was ? "on" : "off")} works too", Wait(() => b.Title == Expect(was), 25), $"title '{b.Title}'");
+                using (var fresh = new WebBrowser(jp, 640, 360, 15, captureAudio: false))
+                    Check($"a screen opened after switching back runs with safe mode {(was ? "on" : "off")}", Wait(() => fresh.Title == Expect(was), 20), $"title '{fresh.Title}'");
+                // Straight after a switch, with no time for anything to settle: several screens at once must all
+                // come up with the new setting, and none may show the old one first.
+                CefEnvironment.SetSafeMode(!was);
+                var quick = new List<WebBrowser>();
+                var sawOld = new bool[4];
+                for (int i = 0; i < 4; i++) quick.Add(new WebBrowser(jp, 320, 180, 15, captureAudio: false));
+                bool allNew = Wait(() =>
+                {
+                    for (int i = 0; i < quick.Count; i++) if (quick[i].Title == Expect(was)) sawOld[i] = true;
+                    return quick.All(q => q.Title == Expect(!was));
+                }, 25);
+                Check("screens opened in the same moment as a switch all get the new setting", allNew, "titles " + string.Join(", ", quick.Select(q => q.Title)));
+                Check("and none of them ran with the old setting first", !sawOld.Any(x => x), string.Join(", ", sawOld));
+                foreach (var q in quick) q.Dispose();
+                CefEnvironment.SetSafeMode(was);
+                Check("the first screen follows every switch", Wait(() => b.Title == Expect(was), 25), $"title '{b.Title}'");
+                Check("none of these restarts was counted as a page crash", b.RendererRestarts == crashes, $"{crashes} -> {b.RendererRestarts}");
+                Add($"INFO page processes started so far: {CefEnvironment.PageProcessLaunches}");
+                System.Threading.Thread.Sleep(5500); // let the "left on purpose" window pass before the next tests
             }
 
             // Navigation filter (safety): a script or redirect to a refused site is stopped before it loads.
@@ -271,6 +404,67 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                 b.NavigationFilter = null;
             }
 
+            // Addresses that aren't web pages never load, whoever asks for them.
+            {
+                b.LoadUrl("https://example.com/");
+                Wait(() => b.Title == "Example Domain" && !b.IsLoading, 30);
+                string before = b.Address;
+                foreach (string bad in new[] { "file:///etc/passwd", "file:///C:/Windows/win.ini", "chrome://version/", "view-source:https://example.com/", "javascript:document.title='JS'", "steam://run/1" })
+                    b.LoadUrl(bad);
+                System.Threading.Thread.Sleep(1500);
+                Check("addresses that aren't web pages are refused by the browser itself", b.Address == before && b.Title == "Example Domain" && b.LastRefused == "steam://run/1",
+                    $"address '{b.Address}', title '{b.Title}', last refused '{b.LastRefused}'");
+                // A page asking for one in a new window gets nowhere either.
+                b.ExecuteJavaScript("window.open('chrome://version/');window.open('file:///etc/passwd');document.title='OPENED'");
+                Wait(() => b.Title == "OPENED", 5);
+                System.Threading.Thread.Sleep(1000);
+                Check("a page can't open them in a new window either", b.Address == before, $"address '{b.Address}'");
+            }
+
+            // The page gate with a real browser, the way a screen uses it: what someone else picked waits or is
+            // refused, and a refused address on this PC is never even contacted.
+            {
+                using var local = new TinyServer(Encoding.ASCII.GetBytes("<html><head><title>local-ok</title></head><body>a program on this PC</body></html>"), "text/html");
+                var gate = new PageGate();
+                gate.SetTrustedHosts(new[] { "example.com" });
+                bool mine = false;
+                string blocked = null;
+                b.NavigationFilter = (url, gesture) => gate.MayNavigate(url, mine, false, gesture);
+                Action<string> onBlocked = url => blocked = url;
+                b.NavigationBlocked += onBlocked;
+
+                PageVerdict v = gate.Judge(local.Url, out string page);
+                b.LoadUrl(page); // even if a screen did load it against the verdict, the browser's own filter stops it
+                bool stopped = Wait(() => blocked != null, 10);
+                System.Threading.Thread.Sleep(1000);
+                Check("an address on this PC that someone else picked is refused", v == PageVerdict.LocalOnly && stopped && !b.Address.StartsWith(local.Url),
+                    $"verdict {v}, blocked '{blocked}', address '{b.Address}'");
+                Check("and the program on this PC was never contacted", local.Hits == 0, local.Seen);
+
+                blocked = null;
+                gate.NoteOwn(local.Url);
+                mine = true;
+                v = gate.Judge(local.Url, out page);
+                b.LoadUrl(page);
+                Check("the same address loads once this player asked for it", v == PageVerdict.Load && Wait(() => b.Title == "local-ok", 15) && local.Requests > 0,
+                    $"verdict {v}, title '{b.Title}', blocked '{blocked}', {local.Seen}");
+
+                mine = false;
+                blocked = null;
+                v = gate.Judge("https://example.org/", out page);
+                b.LoadUrl(page);
+                Check("a public page someone else picked waits to be allowed", v == PageVerdict.Ask && Wait(() => blocked != null, 10) && !b.Address.Contains("example.org"),
+                    $"verdict {v}, blocked '{blocked}', address '{b.Address}'");
+                gate.ApproveSite("https://example.org/");
+                v = gate.Judge("https://example.org/", out page);
+                b.LoadUrl(page);
+                Check("and loads after the click that allows it", v == PageVerdict.Load && Wait(() => b.Address.StartsWith("https://example.org/") && !b.IsLoading, 30),
+                    $"verdict {v}, address '{b.Address}', error {b.LastError}");
+
+                b.NavigationBlocked -= onBlocked;
+                b.NavigationFilter = null;
+            }
+
             // Page zoom (settings): 200 % makes the page see twice the device pixel ratio.
             {
                 string zp = "data:text/html;charset=utf-8," + Uri.EscapeDataString(
@@ -286,6 +480,75 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             // Several screens at once (MaxActiveScreens).
             using var b2 = new WebBrowser("about:blank", 640, 360, 15, captureAudio: false);
             Check("a second browser runs alongside", Wait(() => b2.IsCreated && b2.FramesPainted > 0, 20), $"{b2.FramesPainted} frames");
+
+            // Two games on one data folder (two clients on one PC): the second gets its own profile, both keep working.
+            {
+                string said = RunSecondGame(out int code);
+                string verdict = said.Split('\n').Select(l => l.Trim()).LastOrDefault(l => l.StartsWith("SECOND-")) ?? "(nothing)";
+                Add("INFO second game said: " + verdict);
+                Check("a second game on the same data folder starts its own browser", code == 0 && verdict.StartsWith("SECOND-OK"), $"exit {code}: {verdict}");
+                Check("the second game uses its own profile folder", verdict.Contains("profile=profile-2"), verdict);
+                if (code != 0) Add("INFO second game output: " + said.Replace('\n', '|'));
+                string again = "data:text/html;charset=utf-8," + Uri.EscapeDataString("<html><head><title>still-here</title></head><body>1</body></html>");
+                b.LoadUrl(again);
+                Check("the first game's browser carries on afterwards", Wait(() => b.Title == "still-here", 15), $"title '{b.Title}'");
+            }
+        }
+
+        /// <summary>The page in <paramref name="b"/> (a public one) asks for things on <paramref name="local"/> in four ways.</summary>
+        private static string LocalProbe(WebBrowser b, TinyServer local, string tag)
+        {
+            string url = local.Url + tag;
+            b.ExecuteJavaScript(
+                "(function(){var r={},n=0;function d(k,v){if(r[k])return;r[k]=v;if(++n==3)document.title='PROBE-" + tag + ":'+JSON.stringify(r)}" +
+                "fetch('" + url + "-fetch',{mode:'no-cors'}).then(function(){d('fetch','answered')},function(){d('fetch','refused')});" +
+                "var i=new Image();i.onload=function(){d('img','answered')};i.onerror=function(){d('img','error')};i.src='" + url + "-img';" +
+                "try{var w=new WebSocket('ws://" + local.Authority + "/" + tag + "-ws');w.onopen=function(){d('ws','answered')};w.onerror=function(){d('ws','error')}}catch(e){d('ws','refused')}" +
+                "var f=document.createElement('iframe');f.src='" + url + "-frame';document.body.appendChild(f);" +
+                "setTimeout(function(){d('fetch','no answer');d('img','no answer');d('ws','no answer')},6000)})()");
+            Wait(() => b.Title.StartsWith("PROBE-" + tag + ":"), 10);
+            System.Threading.Thread.Sleep(1500); // a frame has nothing to report back: give it time to load, if it can
+            return b.Title;
+        }
+
+        private static void LocalProbes(WebBrowser b, TinyServer local, string what, string tag)
+        {
+            // First without our own rule for frames, for the record: what does Chromium do by itself?
+            int refusedBefore = b.PermissionsRefused;
+            WebBrowser.FrameRuleOff = true;
+            string saw = LocalProbe(b, local, tag + "0");
+            WebBrowser.FrameRuleOff = false;
+            Add($"INFO a public page asking for {what}, Chromium's own checks only: the page saw '{saw}'; arrived there: {local.Seen}; " +
+                $"permissions refused {b.PermissionsRefused - refusedBefore} (last: {b.LastPermission}); " +
+                $"a frame {(local.WasAsked(tag + "0-frame") ? "REACHED it" : "did not reach it")}");
+            int framesBefore = b.LocalFramesRefused;
+            saw = LocalProbe(b, local, tag + "1");
+            Check($"a public page can't fetch from {what}", !local.WasAsked(tag + "0-fetch") && !local.WasAsked(tag + "1-fetch"), local.Seen);
+            Check($"nor load a picture from {what}", !local.WasAsked(tag + "0-img") && !local.WasAsked(tag + "1-img"), local.Seen);
+            Check($"nor open a WebSocket to {what}", !local.WasAsked(tag + "0-ws") && !local.WasAsked(tag + "1-ws"), local.Seen);
+            Check($"nor show {what} in a frame", !local.WasAsked(tag + "1-frame") && b.LocalFramesRefused > framesBefore,
+                $"{local.Seen}; frames refused by our rule: {b.LocalFramesRefused - framesBefore}; the page saw '{saw}'");
+        }
+
+        /// <summary>An address of this machine in a home/office network range (10.x, 172.16-31.x, 192.168.x), if it has one.</summary>
+        private static IPAddress PrivateAddress()
+        {
+            try
+            {
+                foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                    {
+                        IPAddress ip = ua.Address;
+                        if (ip.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(ip)) continue;
+                        byte[] a = ip.GetAddressBytes();
+                        if (a[0] == 10 || (a[0] == 172 && (a[1] & 0xf0) == 16) || (a[0] == 192 && a[1] == 168)) return ip;
+                    }
+                }
+            }
+            catch (Exception) { }
+            return null;
         }
 
         private static void Click(WebBrowser b, int x, int y)
@@ -324,18 +587,236 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             else Fail(name, detail);
         }
 
+        // ------------------------------------------------------------------ checks around the engine
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int Length(string s) => s.Length;
+
+        /// <summary>
+        /// Chromium now lives in the game's own process. It must not take over what the .NET runtime needs there: on
+        /// Linux a null reference is a SIGSEGV that .NET turns into an exception, unless someone replaced its handler.
+        /// </summary>
+        private static void HostProcessStillWorks()
+        {
+            Add("INFO checking that a null reference is still an exception (if this is the last line, the process died of it)");
+            bool caught = false;
+            try { Length(null); }
+            catch (NullReferenceException) { caught = true; }
+            Check("a null reference in the game is still a catchable error after the engine starts", caught, "no exception");
+        }
+
+        /// <summary>The download check itself: right file accepted, wrong hash or size refused and nothing left on disk.</summary>
+        /// <summary>A profile left by the old engine (mod before 1.3.4) is taken over, not left behind (CefEnvironment.MigrateOldProfile).</summary>
+        private static void ProfileMigrationTests()
+        {
+            string dir = Path.Combine(results, "profile-test");
+            try
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                Directory.CreateDirectory(Path.Combine(dir, "default", "Local Storage"));
+                File.WriteAllText(Path.Combine(dir, "default", "Visited Links"), "v");
+                File.WriteAllText(Path.Combine(dir, "LocalPrefs.json"), "{}");
+                CefEnvironment.MigrateOldProfile(dir);
+                Check("old profile: what sites saved is in the folder the new engine uses",
+                    File.Exists(Path.Combine(dir, "Default", "Visited Links")) && Directory.Exists(Path.Combine(dir, "Default", "Local Storage")) && Directory.GetDirectories(dir).Length == 1,
+                    string.Join(", ", Directory.GetDirectories(dir).Select(Path.GetFileName)));
+                CefEnvironment.MigrateOldProfile(dir);
+                Check("old profile: nothing is done a second time, and nothing else in the folder is touched",
+                    File.Exists(Path.Combine(dir, "Default", "Visited Links")) && Directory.GetDirectories(dir).Length == 1
+                    && Directory.GetFiles(dir).Length == 1 && File.ReadAllText(Path.Combine(dir, "LocalPrefs.json")) == "{}",
+                    string.Join(", ", Directory.GetFileSystemEntries(dir).Select(Path.GetFileName)));
+
+                Directory.Delete(dir, true);
+                Directory.CreateDirectory(dir);
+                CefEnvironment.MigrateOldProfile(dir);
+                Check("a new profile is left alone", Directory.GetFileSystemEntries(dir).Length == 0,
+                    string.Join(", ", Directory.GetFileSystemEntries(dir).Select(Path.GetFileName)));
+            }
+            catch (Exception e) { Fail("old profile take-over", e.ToString()); }
+            finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
+        }
+
+        /// <summary>The file page processes watch to know when to restart (see CefEnvironment.SetSafeMode).</summary>
+        private static void PageFileTests()
+        {
+            string file = Path.Combine(results, "page-file-test.txt");
+            try
+            {
+                Check("the restart number for page processes is written and read back",
+                    CefFlags.WritePageGeneration(file, 7) && CefFlags.ReadPageGeneration(file) == 7 &&
+                    CefFlags.WritePageGeneration(file, 123456) && CefFlags.ReadPageGeneration(file) == 123456, File.ReadAllText(file));
+                // A page process holds the file open while the game writes the next number.
+                using (var reader = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    Check("writing the number works while a page process is reading it", CefFlags.WritePageGeneration(file, 8) && CefFlags.ReadPageGeneration(file) == 8, "");
+                File.WriteAllText(file, "12");
+                bool shortFile = CefFlags.ReadPageGeneration(file) == 0;
+                File.WriteAllText(file, "00000000x1\n");
+                bool garbage = CefFlags.ReadPageGeneration(file) == 0;
+                File.Delete(file);
+                Check("a missing, cut-off or damaged number is never a reason to stop a page", shortFile && garbage && CefFlags.ReadPageGeneration(file) == 0,
+                    $"short {shortFile}, garbage {garbage}");
+            }
+            catch (Exception e) { Fail("the restart number for page processes", e.Message); }
+            finally { try { File.Delete(file); } catch (Exception) { } }
+        }
+
+        private static void DownloadCheckTests()
+        {
+            var body = new byte[300000];
+            new Random(7).NextBytes(body);
+            string sha = Convert.ToBase64String(SHA512.HashData(body));
+            using var server = new TinyServer(body, "application/octet-stream");
+            string tmp = Path.Combine(results, "download-test.bin");
+            string Try(EnginePackage p)
+            {
+                try { CefEnvironment.Download(server.Url, tmp, p); return null; }
+                catch (Exception e) { return e.GetType().Name + ": " + e.Message; }
+            }
+            string ok = Try(new EnginePackage("test.package", "1.0", body.Length, sha));
+            Check("a download with the pinned size and hash is accepted", ok == null && File.Exists(tmp) && new FileInfo(tmp).Length == body.Length, ok ?? "file missing");
+            try { File.Delete(tmp); } catch (Exception) { }
+            string badHash = Try(new EnginePackage("test.package", "1.0", body.Length, Convert.ToBase64String(SHA512.HashData(new byte[] { 1 }))));
+            Check("a download with a different hash is refused, and nothing is left on disk", badHash != null && badHash.Contains("not the file") && !File.Exists(tmp), badHash ?? "accepted");
+            string badSize = Try(new EnginePackage("test.package", "1.0", body.Length - 1, sha));
+            Check("a download with a different size is refused, and nothing is left on disk", badSize != null && !File.Exists(tmp), badSize ?? "accepted");
+            try { File.Delete(tmp); } catch (Exception) { }
+        }
+
+        /// <summary>What a second game started on the same data folder does (see the test that starts it).</summary>
+        private static int SecondGame(string data, string helperSrc)
+        {
+            var sw = Stopwatch.StartNew();
+            CefEnvironment.Begin(data,
+                dir => { foreach (var f in Directory.GetFiles(helperSrc)) File.Copy(f, Path.Combine(dir, Path.GetFileName(f)), true); },
+                a => mainQueue.Add(a),
+                msg => Console.WriteLine("[cef2] " + msg));
+            while (CefEnvironment.State != EngineState.Ready && CefEnvironment.State != EngineState.Failed && sw.Elapsed < TimeSpan.FromMinutes(3))
+                if (mainQueue.TryTake(out var a, 200)) a();
+            if (CefEnvironment.State != EngineState.Ready)
+            {
+                Console.WriteLine($"SECOND-FAIL engine {CefEnvironment.State}: {CefEnvironment.Error}");
+                Console.Out.Flush();
+                Environment.Exit(2);
+            }
+            string page = "data:text/html;charset=utf-8," + Uri.EscapeDataString("<html><head><title>second-ok</title></head><body>2</body></html>");
+            var b = new WebBrowser(page, 320, 200, 10, captureAudio: false);
+            bool ok = Wait(() => b.Title == "second-ok" && b.FramesPainted > 0, 30);
+            Console.WriteLine($"SECOND-{(ok ? "OK" : "FAIL")} profile={Path.GetFileName(CefEnvironment.ProfileDir)} title={b.Title} frames={b.FramesPainted}");
+            Console.Out.Flush();
+            Environment.Exit(ok ? 0 : 3);
+            return 0;
+        }
+
+        /// <summary>Start this program again as a second game on the same data folder and collect what it prints.</summary>
+        private static string RunSecondGame(out int exitCode)
+        {
+            var psi = new ProcessStartInfo(Environment.ProcessPath) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+            string self = typeof(Program).Assembly.Location;
+            if (Path.GetFileNameWithoutExtension(Environment.ProcessPath).Equals("dotnet", StringComparison.OrdinalIgnoreCase)) psi.ArgumentList.Add(self);
+            foreach (string a in new[] { dataDir, helperDir, results, "normal", startSafe ? "safe" : "nosafe", "second" }) psi.ArgumentList.Add(a);
+            var output = new StringBuilder();
+            using var p = new Process { StartInfo = psi };
+            p.OutputDataReceived += (_, e) => { if (e.Data != null) lock (output) output.AppendLine(e.Data); };
+            p.ErrorDataReceived += (_, e) => { if (e.Data != null) lock (output) output.AppendLine("[err] " + e.Data); };
+            p.Start();
+            p.BeginOutputReadLine();
+            p.BeginErrorReadLine();
+            if (!p.WaitForExit(240000))
+            {
+                try { p.Kill(true); } catch (Exception) { }
+                exitCode = -1;
+            }
+            else
+            {
+                p.WaitForExit();
+                exitCode = p.ExitCode;
+            }
+            lock (output) return output.ToString();
+        }
+
+        /// <summary>A one-file web server on this PC: stands in for a router page or any local program.</summary>
+        private sealed class TinyServer : IDisposable
+        {
+            private readonly TcpListener listener;
+            private readonly byte[] body;
+            private readonly string type;
+            private int hits, requests;
+            private readonly List<string> asked = new List<string>();
+            /// <summary>Connections made to this server (a browser can connect ahead of time without asking for anything).</summary>
+            public int Hits => Volatile.Read(ref hits);
+            /// <summary>Connections that went on to send a request.</summary>
+            public int Requests => Volatile.Read(ref requests);
+            /// <summary>The first line of every request ("GET /x HTTP/1.1").</summary>
+            public string[] Asked { get { lock (asked) return asked.ToArray(); } }
+            public bool WasAsked(string path) => Asked.Any(a => a.Contains(" " + path + " ") || a.Contains(" /" + path + " "));
+            public string Seen => $"{Hits} connection(s), {Requests} request(s){(Requests > 0 ? ": " + string.Join(" | ", Asked) : "")}";
+            public int Port { get; }
+            public string Authority { get; private set; }
+            public string Url => $"http://{Authority}/";
+
+            public TinyServer(byte[] body, string type, IPAddress address = null)
+            {
+                this.body = body;
+                this.type = type;
+                address ??= IPAddress.Loopback;
+                listener = new TcpListener(address, 0);
+                listener.Start();
+                Port = ((IPEndPoint)listener.LocalEndpoint).Port;
+                Authority = address + ":" + Port;
+                new Thread(Serve) { IsBackground = true }.Start();
+            }
+
+            private void Serve()
+            {
+                while (true)
+                {
+                    TcpClient c;
+                    try { c = listener.AcceptTcpClient(); }
+                    catch (Exception) { return; }
+                    Interlocked.Increment(ref hits);
+                    try
+                    {
+                        using (c)
+                        {
+                            c.ReceiveTimeout = 5000;
+                            var s = c.GetStream();
+                            var buf = new byte[8192];
+                            var req = new StringBuilder();
+                            int n;
+                            while (!req.ToString().Contains("\r\n\r\n") && (n = s.Read(buf, 0, buf.Length)) > 0)
+                                req.Append(Encoding.ASCII.GetString(buf, 0, n));
+                            if (req.Length == 0) continue; // connected and left (or still waiting) without asking for anything
+                            Interlocked.Increment(ref requests);
+                            lock (asked) asked.Add(req.ToString().Split('\r', '\n')[0]);
+                            byte[] head = Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: {type}\r\nContent-Length: {body.Length}\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
+                            s.Write(head, 0, head.Length);
+                            s.Write(body, 0, body.Length);
+                            s.Flush();
+                        }
+                    }
+                    catch (Exception) { }
+                }
+            }
+
+            public void Dispose()
+            {
+                try { listener.Stop(); } catch (Exception) { }
+            }
+        }
+
         private static void Fail(string name, string detail) { failed++; Add($"FAIL {name}: {detail}"); }
 
         private static void Add(string line)
         {
             lines.Add(line);
             Console.WriteLine(line);
+            // Written as it goes: if Chromium takes the process down, the file shows how far the run got.
+            try { File.WriteAllLines(Path.Combine(results, $"browser-{CefEnvironment.Rid ?? "unknown"}.txt"), lines); } catch (Exception) { }
         }
 
         private static int Finish()
         {
             Add($"DONE {passed} passed, {failed} failed");
-            File.WriteAllLines(Path.Combine(results, $"browser-{CefEnvironment.Rid ?? "unknown"}.txt"), lines);
             return failed == 0 ? 0 : 1;
         }
     }

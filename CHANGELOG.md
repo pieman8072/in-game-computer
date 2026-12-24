@@ -2,6 +2,29 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.3.4] - 2026-12-24
+
+A security update. Nothing about how you use the computers changes, apart from a few more pages asking before they load.
+
+### Security
+- **Your game now decides by itself which pages load.** Until now a page loaded without asking when the server said that you had opened it, or that nobody had (the home page), and a modified server could say that about any page. Now a page loads without asking only if you asked for that exact address yourself since you started the game (typed it, pressed Home, or browsed there from such a page), if its site is on your trusted list, or if you already allowed its site with a click. The name in "Player opened site" is still shown, but nothing is decided by it any more.
+- **Only web pages can load.** Your game checks every address the server sends, and only `http://` and `https://` addresses reach the browser. Anything else (files on your PC, the browser's internal pages, links that start other programs) shows "This address can't be shown". Before, only the server checked this.
+- **Addresses on your own PC or home network never load because someone else picked them** (`localhost`, `192.168.x.x`, your router and the like), not even with a click: they load when you type them yourself or put them on your trusted list. A page you didn't open can't send your browser there by itself either (redirects, scripts). And pages from the internet can't fetch things from a program on your PC or a device on your network, or show one in a frame.
+- **Newer browser engine: Chromium 154** (October 2026) instead of 120 (December 2023), which brings almost three years of security fixes. The mod downloads it once (about 175 MB on Windows, 135 MB on Linux) and removes the old one. **Screens stay dark after updating until you open a computer once:** that starts the download.
+- **The engine download is checked.** The file must have exactly the size and SHA-512 fingerprint built into the mod; if not, nothing is installed.
+- **Safe mode is now on by default whenever other players can put pages on your screens**: on servers, and in single-player worlds you opened to other players (Open to LAN). It's the new **Safe mode on servers** switch under Settings, Safety. In safe mode JavaScript runs without its JIT compiler, which many real attacks on Chromium rely on. Pages are a bit slower and sites that need WebAssembly (some browser games and emulators) don't work; turn the switch off on servers where you trust everyone.
+- Safe mode now switches right away, without restarting the game: the pages that are open reload.
+- Websites asking for your location, notifications, clipboard, camera, microphone or similar are always told no, and downloads never start. There is nobody to ask on a screen in a game.
+
+### Changed
+- Pages that are on a computer from before you started the game ask before loading again, even if you put them there yourself (your game can no longer take the server's word for that). One click allows that site until you close the game; sites on your trusted list load as before. In single player everything still loads without asking, unless the world is open to other players.
+- If the game closed unexpectedly while the browser was starting, screens don't start it by themselves the next time; opening a computer does. This keeps a browser that crashes the game from doing it on every world load.
+- Two games running at once on one PC no longer share one browser profile: the second one gets its own (`profile-2`), with its own logins.
+- **You'll have to log in to websites again after this update.** Chromium 154 can't read logins saved by a browser as old as 120. Other things sites saved on your PC are kept.
+
+### Fixed
+- A server's `BlockedHosts` and `AllowedHosts` could be sidestepped by spelling an address in an unusual way (for example with full-width letters). Addresses are now stored and compared in one plain spelling.
+
 ## [1.3.3] - 2026-12-09
 
 ### Fixed
