@@ -81,6 +81,23 @@ namespace IngameComputer.Browser
                 "about:blank",
             })
                 check($"{s} is a public address", !UrlRules.IsLocalAddress(s), "counted as local");
+
+            // Frames inside a page (addresses as Chromium spells them).
+            foreach (string s in new[]
+            {
+                "http://192.168.1.1/", "http://127.0.0.1:8080/x?y#z", "https://user:pw@10.0.0.5:8443/", "http://[::1]/", "http://[fe80::1]:81/a",
+                "http://localhost:3000/", "http://router/", "http://nas.local/x", "HTTP://192.168.1.1", "http://192.168.1.1?x", "http://192.168.1.1#x",
+                "http://[::1", "http:///x",
+            })
+                check($"a frame to {s} counts as the player's own network", UrlRules.IsLocalWebAddress(s), "counted as public");
+            foreach (string s in new[]
+            {
+                "https://example.com/", "https://www.youtube.com/embed/x?origin=http://192.168.1.1/", "https://example.com/#http://127.0.0.1/",
+                "https://example.com:8443/127.0.0.1", "https://192.168.1.1.example.com/", "https://[2001:4860:4860::8888]/", "http://8.8.8.8/",
+                "data:text/html,http://127.0.0.1/", "about:blank", "about:srcdoc", "blob:https://example.com/0b8a", "", null,
+                "https://example.com/?q=" + new string('a', 5000),
+            })
+                check($"a frame to {(s == null ? "(nothing)" : s.Length > 80 ? s.Substring(0, 80) + "..." : s)} is not refused for being local", !UrlRules.IsLocalWebAddress(s), "counted as local");
         }
 
         private static void Gate(Action<string, bool, string> check)

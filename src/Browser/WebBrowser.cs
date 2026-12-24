@@ -28,6 +28,11 @@ namespace IngameComputer.Browser
         private string pendingUrl;
         private bool disposed;
         private volatile string gestureUrl;
+        /// <summary>Tests only: switch off our own rule for frames, to see what Chromium does by itself.</summary>
+        public static volatile bool FrameRuleOff;
+        private int localFramesRefused;
+        /// <summary>How often a page from the internet tried to show an address on this PC or network in a frame (refused).</summary>
+        public int LocalFramesRefused => Volatile.Read(ref localFramesRefused);
         private int popupRequests, modeRestarts, permissionsRefused;
         private volatile string lastPermission = "";
         /// <summary>How often a page asked for a new window (they open in this screen instead).</summary>
@@ -307,8 +312,17 @@ namespace IngameComputer.Browser
 
             protected override bool OnBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, bool userGesture, bool isRedirect)
             {
-                if (!frame.IsMain) return false;
                 string url = request.Url ?? "";
+                if (!frame.IsMain)
+                {
+                    // A frame inside a page: a page from the internet may not pull in something from the player's own
+                    // PC or home network (their router's pages, a program listening on this PC). A page that is
+                    // itself there may. Chromium has its own check for this; this one doesn't depend on it.
+                    if (FrameRuleOff || !UrlRules.IsLocalWebAddress(url)) return false;
+                    if (UrlRules.IsLocalWebAddress(browser.GetMainFrame()?.Url ?? "")) return false;
+                    Interlocked.Increment(ref o.localFramesRefused);
+                    return true;
+                }
                 // A link the player clicked that wanted a new window arrives here as a plain load (see OnBeforePopup).
                 if (url == o.gestureUrl) { userGesture = true; o.gestureUrl = null; }
                 bool allow = UrlRules.IsBrowsable(url);

@@ -385,7 +385,8 @@ namespace IngameComputer
                         try
                         {
                             int code = p.ExitCode;
-                            if (code != 0 && helperExitsLogged++ <= 20)
+                            // Page processes that leave because safe mode was switched are no news.
+                            if (code != 0 && !CefEnvironment.RestartingPages && helperExitsLogged++ <= 20)
                                 mod.Logger.Warning("[browser] A Chromium helper process ended with exit code 0x{0:X8} ({1})", code, ExitCodeName(code));
                         }
                         catch { }

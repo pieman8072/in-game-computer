@@ -28,6 +28,8 @@ env:
   MODID: ingamecomputer
   # Keep in step with CefEnvironment.CefVersion (and tools/fetch_cefglue.sh).
   CEF_VERSION: "154.0.34"
+  # The release the upgrade test starts from (branches named ci/upgrade*, see the browser job).
+  UPGRADE_FROM: "v1.3.3"
 
 jobs:
   # ------------------------------------------------------------------ the mod: compile, package, server test
@@ -176,6 +178,46 @@ jobs:
             for p in $alts; do sudo apt-get install -y -q "$p" >/dev/null 2>&1 && break; done
           done
 
+      # Only on branches named ci/upgrade*: run the previous release's browser test on the same data folder first, so the
+      # new version starts on top of a real engine folder and profile left by the old one, like for every player who
+      # updates. The old test also leaves a cookie and site data on example.com (tools/upgrade_plant.py); the new test
+      # reports whether they survived. Push such a branch whenever the engine version changes.
+      - name: "Upgrade test: let the previous release leave its engine and profile behind"
+        if: startsWith(github.ref_name, 'ci/upgrade')
+        run: |
+          set +e
+          mkdir -p ci-results
+          RID="${{ matrix.rid }}"
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=python; else PY=python3; fi
+          {
+            git fetch -q --depth 1 origin "refs/tags/$UPGRADE_FROM:refs/tags/$UPGRADE_FROM" &&
+            git worktree add -q --detach old "$UPGRADE_FROM" &&
+            $PY tools/upgrade_plant.py old/harness/Program.cs &&
+            ( cd old && bash tools/fetch_cefglue.sh . &&
+              dotnet publish helper/CefHelper.csproj -c Release -r "$RID" --self-contained false -o ../old-helper-out -nologo &&
+              { [ "$RUNNER_OS" != "Windows" ] || $PY tools/set_stack.py ../old-helper-out/IngameComputer.CefHelper.exe; } &&
+              dotnet build harness/BrowserTest.csproj -c Release -o ../old-harness-out -nologo )
+          } > "ci-results/upgrade-old-build-$RID.txt" 2>&1
+          RC=$?
+          echo "exit $RC" >> "ci-results/upgrade-old-build-$RID.txt"
+          [ "$RC" -eq 0 ] || { echo "::error::could not build $UPGRADE_FROM for the upgrade test"; tail -40 "ci-results/upgrade-old-build-$RID.txt"; exit 1; }
+          # The new engine must be downloaded and unpacked next to the old one, as it is for a player (no cache).
+          rm -rf "cefdata/cef-${CEF_VERSION}-$RID"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a dotnet old-harness-out/BrowserTest.dll cefdata old-helper-out old-results normal safe > "ci-results/upgrade-old-log-$RID.txt" 2>&1
+          else
+            dotnet old-harness-out/BrowserTest.dll cefdata old-helper-out old-results firefox > "ci-results/upgrade-old-log-$RID.txt" 2>&1
+          fi
+          echo "exit $?" >> "ci-results/upgrade-old-log-$RID.txt"
+          cp "old-results/browser-$RID.txt" "ci-results/upgrade-old-browser-$RID.txt" 2>/dev/null
+          # A player has restarted the game by now: nothing of the old browser is still running.
+          if [ "$RUNNER_OS" = "Windows" ]; then taskkill //F //IM IngameComputer.CefHelper.exe >/dev/null 2>&1; else pkill -f IngameComputer.CefHelper >/dev/null 2>&1; fi
+          sleep 5
+          { echo "== data folder left by $UPGRADE_FROM"; ls -la cefdata; echo "== profile"; ls -la cefdata/profile cefdata/profile/default 2>&1 | head -80; } > "ci-results/upgrade-before-$RID.txt" 2>&1
+          grep -q "^DONE" "ci-results/upgrade-old-browser-$RID.txt" 2>/dev/null || { echo "::error::the $UPGRADE_FROM browser test did not finish"; tail -30 "ci-results/upgrade-old-log-$RID.txt"; exit 1; }
+          ls -d cefdata/cef-*-"$RID" 2>/dev/null | grep -qv "cef-${CEF_VERSION}-" || { echo "::error::no old engine folder was left behind: the upgrade test would test nothing"; exit 1; }
+          [ -d cefdata/profile/default ] || { echo "::error::no old profile was left behind"; exit 1; }
+
       - name: Run the browser test
         run: |
           set +e
@@ -197,6 +239,15 @@ jobs:
           ls -la cefdata/cef-${{ env.CEF_VERSION }}-${{ matrix.rid }} > ci-results/cef-files-${{ matrix.rid }}.txt 2>&1 || true
           find cefdata/cef-${{ env.CEF_VERSION }}-${{ matrix.rid }} -maxdepth 3 | head -80 >> ci-results/cef-files-${{ matrix.rid }}.txt 2>&1 || true
           exit $RC
+
+      - name: "Upgrade test: the old engine must be gone, the profile still in use"
+        if: always() && startsWith(github.ref_name, 'ci/upgrade')
+        run: |
+          RID="${{ matrix.rid }}"
+          { echo "== data folder after the new version ran"; ls -la cefdata; echo "== profile"; ls -la cefdata/profile 2>&1 | head -60; } > "ci-results/upgrade-after-$RID.txt" 2>&1
+          if ls -d cefdata/cef-*-"$RID" 2>/dev/null | grep -qv "cef-${CEF_VERSION}-"; then echo "::error::the old engine folder was not removed"; exit 1; fi
+          grep -q "^INFO from an earlier run on this data folder" "ci-results/browser-$RID.txt" || { echo "::error::the new test did not report what was kept"; exit 1; }
+          grep "^INFO from an earlier run on this data folder" "ci-results/browser-$RID.txt"
 
       - name: Upload results
         if: always()

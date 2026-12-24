@@ -199,6 +199,38 @@ namespace IngameComputer.Browser
             return !Parse(url, out _, out string host) || IsLocalHost(host);
         }
 
+        /// <summary>
+        /// For a frame inside a page (the address as Chromium gives it, already in its own plain spelling): is it a
+        /// web address on the player's own PC or network? Unlike <see cref="IsLocalAddress"/>, everything that isn't an
+        /// http/https address is simply "no": frames show data:, blob: and about: documents and very long addresses
+        /// all the time, and those are no reason to refuse one.
+        /// </summary>
+        public static bool IsLocalWebAddress(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+            int start;
+            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) start = 7;
+            else if (url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) start = 8;
+            else return false;
+            int end = url.IndexOfAny(new[] { '/', '?', '#', '\\' }, start);
+            string authority = end < 0 ? url.Substring(start) : url.Substring(start, end - start);
+            int at = authority.LastIndexOf('@');
+            if (at >= 0) authority = authority.Substring(at + 1);
+            string host;
+            if (authority.StartsWith("["))
+            {
+                int close = authority.IndexOf(']');
+                if (close < 0) return true;                                         // broken: not something to let through
+                host = authority.Substring(0, close + 1);
+            }
+            else
+            {
+                int port = authority.LastIndexOf(':');
+                host = port >= 0 ? authority.Substring(0, port) : authority;
+            }
+            return IsLocalHost(host);
+        }
+
         private static readonly string[] LocalSuffixes =
         {
             "localhost", "local", "localdomain", "lan", "home", "internal", "intranet", "corp", "private", "home.arpa",

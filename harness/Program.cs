@@ -217,26 +217,44 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             SaveBmp(px, 1280, 720, Path.Combine(results, $"screen-{CefEnvironment.Rid}.bmp"));
             Check("back button history", Wait(() => b.CanGoBack, 3), "CanGoBack false");
 
-            // A public page (here example.com) trying to reach a program on this PC through the browser, the way a hostile
-            // page would look for a router or a local service. Chromium asks for a permission first; nobody can answer
-            // on a screen in a game, so the browser answers no. What counts is what arrives at the local program.
+            // What example.com still has from an earlier run of the browser on this data folder. Nothing in a normal
+            // test run; the upgrade test plants a cookie and site data with the previous version's engine first.
+            b.ExecuteJavaScript("document.title='KEPT:'+(document.cookie.indexOf('igc_upgrade=1')>=0?'cookie kept':'no cookie')+', '+" +
+                "(function(){try{return localStorage.getItem('igc_upgrade')?'site data kept':'no site data'}catch(e){return 'site data unreadable'}})()");
+            Wait(() => b.Title.StartsWith("KEPT:"), 5);
+            Add($"INFO from an earlier run on this data folder, example.com has: {b.Title.Replace("KEPT:", "")}");
+
+            // A public page (here example.com) trying to reach a program on this PC, or a device on the home network,
+            // through the browser, the way a hostile page looks for a router or a local service. Chromium asks for a
+            // permission first; nobody can answer on a screen in a game, so the browser answers no. Frames are refused by
+            // our own rule as well. What counts is what arrives at the local program.
             {
-                using var local = new TinyServer(Encoding.ASCII.GetBytes("ok"), "text/plain");
-                int refusedBefore = b.PermissionsRefused;
-                string baseUrl = local.Url;
-                b.ExecuteJavaScript(
-                    "(function(){var r={},n=0;function d(k,v){if(r[k])return;r[k]=v;if(++n==3)document.title='PROBE:'+JSON.stringify(r)}" +
-                    "fetch('" + baseUrl + "probe-fetch',{mode:'no-cors'}).then(function(){d('fetch','answered')},function(){d('fetch','refused')});" +
-                    "var i=new Image();i.onload=function(){d('img','answered')};i.onerror=function(){d('img','error')};i.src='" + baseUrl + "probe-img';" +
-                    "try{var w=new WebSocket('ws://127.0.0.1:" + local.Port + "/probe-ws');w.onopen=function(){d('ws','answered')};w.onerror=function(){d('ws','error')}}catch(e){d('ws','refused')}" +
-                    "setTimeout(function(){d('fetch','no answer');d('img','no answer');d('ws','no answer')},6000)})()");
-                Wait(() => b.Title.StartsWith("PROBE:"), 10);
-                System.Threading.Thread.Sleep(500);
-                Add($"INFO a public page asking for an address on this PC: the page saw '{b.Title}'; the local program saw {local.Seen}; " +
-                    $"permissions refused {b.PermissionsRefused - refusedBefore} (last: {b.LastPermission})");
-                Check("a public page can't fetch from a program on this PC", !local.WasAsked("probe-fetch"), local.Seen);
-                Add($"INFO same for a picture: {(local.WasAsked("probe-img") ? "REACHED the local program" : "not reached")}; " +
-                    $"for a WebSocket: {(local.WasAsked("probe-ws") ? "REACHED the local program" : "not reached")}");
+                using var loop = new TinyServer(Encoding.ASCII.GetBytes("ok"), "text/plain");
+                LocalProbes(b, loop, "a program on this PC", "lo");
+                IPAddress lan = PrivateAddress();
+                if (lan == null) Add("INFO this machine has no private network address: the home-network probes were not run");
+                else
+                {
+                    TinyServer net = null;
+                    try { net = new TinyServer(Encoding.ASCII.GetBytes("ok"), "text/plain", lan); }
+                    catch (Exception e) { Add($"INFO could not listen on {lan}: {e.Message}; the home-network probes were not run"); }
+                    if (net != null)
+                    {
+                        using (net)
+                        {
+                            bool reachable = false;
+                            try
+                            {
+                                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+                                http.GetAsync(net.Url + "control").Wait(6000);
+                                reachable = net.WasAsked("control");
+                            }
+                            catch (Exception) { }
+                            if (!reachable) Add($"INFO the test server on {lan} can't be reached from this machine itself: the home-network probes were not run");
+                            else LocalProbes(b, net, "a device on the home network (" + lan + ")", "net");
+                        }
+                    }
+                }
             }
 
             // Error page instead of a blank screen.
@@ -476,6 +494,62 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             }
         }
 
+        /// <summary>The page in <paramref name="b"/> (a public one) asks for things on <paramref name="local"/> in four ways.</summary>
+        private static string LocalProbe(WebBrowser b, TinyServer local, string tag)
+        {
+            string url = local.Url + tag;
+            b.ExecuteJavaScript(
+                "(function(){var r={},n=0;function d(k,v){if(r[k])return;r[k]=v;if(++n==3)document.title='PROBE-" + tag + ":'+JSON.stringify(r)}" +
+                "fetch('" + url + "-fetch',{mode:'no-cors'}).then(function(){d('fetch','answered')},function(){d('fetch','refused')});" +
+                "var i=new Image();i.onload=function(){d('img','answered')};i.onerror=function(){d('img','error')};i.src='" + url + "-img';" +
+                "try{var w=new WebSocket('ws://" + local.Authority + "/" + tag + "-ws');w.onopen=function(){d('ws','answered')};w.onerror=function(){d('ws','error')}}catch(e){d('ws','refused')}" +
+                "var f=document.createElement('iframe');f.src='" + url + "-frame';document.body.appendChild(f);" +
+                "setTimeout(function(){d('fetch','no answer');d('img','no answer');d('ws','no answer')},6000)})()");
+            Wait(() => b.Title.StartsWith("PROBE-" + tag + ":"), 10);
+            System.Threading.Thread.Sleep(1500); // a frame has nothing to report back: give it time to load, if it can
+            return b.Title;
+        }
+
+        private static void LocalProbes(WebBrowser b, TinyServer local, string what, string tag)
+        {
+            // First without our own rule for frames, for the record: what does Chromium do by itself?
+            int refusedBefore = b.PermissionsRefused;
+            WebBrowser.FrameRuleOff = true;
+            string saw = LocalProbe(b, local, tag + "0");
+            WebBrowser.FrameRuleOff = false;
+            Add($"INFO a public page asking for {what}, Chromium's own checks only: the page saw '{saw}'; arrived there: {local.Seen}; " +
+                $"permissions refused {b.PermissionsRefused - refusedBefore} (last: {b.LastPermission}); " +
+                $"a frame {(local.WasAsked(tag + "0-frame") ? "REACHED it" : "did not reach it")}");
+            int framesBefore = b.LocalFramesRefused;
+            saw = LocalProbe(b, local, tag + "1");
+            Check($"a public page can't fetch from {what}", !local.WasAsked(tag + "0-fetch") && !local.WasAsked(tag + "1-fetch"), local.Seen);
+            Check($"nor load a picture from {what}", !local.WasAsked(tag + "0-img") && !local.WasAsked(tag + "1-img"), local.Seen);
+            Check($"nor open a WebSocket to {what}", !local.WasAsked(tag + "0-ws") && !local.WasAsked(tag + "1-ws"), local.Seen);
+            Check($"nor show {what} in a frame", !local.WasAsked(tag + "1-frame") && b.LocalFramesRefused > framesBefore,
+                $"{local.Seen}; frames refused by our rule: {b.LocalFramesRefused - framesBefore}; the page saw '{saw}'");
+        }
+
+        /// <summary>An address of this machine in a home/office network range (10.x, 172.16-31.x, 192.168.x), if it has one.</summary>
+        private static IPAddress PrivateAddress()
+        {
+            try
+            {
+                foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                    {
+                        IPAddress ip = ua.Address;
+                        if (ip.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(ip)) continue;
+                        byte[] a = ip.GetAddressBytes();
+                        if (a[0] == 10 || (a[0] == 172 && (a[1] & 0xf0) == 16) || (a[0] == 192 && a[1] == 168)) return ip;
+                    }
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
+
         private static void Click(WebBrowser b, int x, int y)
         {
             b.MouseMove(x, y, CefEventFlags.None);
@@ -646,15 +720,18 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             public bool WasAsked(string path) => Asked.Any(a => a.Contains(" " + path + " ") || a.Contains(" /" + path + " "));
             public string Seen => $"{Hits} connection(s), {Requests} request(s){(Requests > 0 ? ": " + string.Join(" | ", Asked) : "")}";
             public int Port { get; }
-            public string Url => $"http://127.0.0.1:{Port}/";
+            public string Authority { get; private set; }
+            public string Url => $"http://{Authority}/";
 
-            public TinyServer(byte[] body, string type)
+            public TinyServer(byte[] body, string type, IPAddress address = null)
             {
                 this.body = body;
                 this.type = type;
-                listener = new TcpListener(IPAddress.Loopback, 0);
+                address ??= IPAddress.Loopback;
+                listener = new TcpListener(address, 0);
                 listener.Start();
                 Port = ((IPEndPoint)listener.LocalEndpoint).Port;
+                Authority = address + ":" + Port;
                 new Thread(Serve) { IsBackground = true }.Start();
             }
 
