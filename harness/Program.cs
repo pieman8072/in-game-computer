@@ -54,6 +54,7 @@ namespace IngameComputer.BrowserTest
             // The rules that need no browser (addresses, who may load what) run here too, on both platforms.
             SafetyChecks.Run(Check);
             DownloadCheckTests();
+            PageFileTests();
             foreach (EnginePackage p in CefEnvironment.PackagesFor(CefEnvironment.Rid))
                 Add($"INFO engine package {p.Id} {p.Version}, {p.Size} bytes, SHA-512 {p.Sha512}");
             Add($"INFO engine already unpacked: {CefEnvironment.IsDownloaded(data)}");
@@ -186,10 +187,27 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             Add($"INFO audio sample rate {b.Audio.SampleRate}");
 
             // A target=_blank link opens in the same screen. Scroll back first so the link is where we expect.
-            b.ExecuteJavaScript("window.scrollTo(0,0)");
-            System.Threading.Thread.Sleep(300);
-            Click(b, 560, 318);
-            Check("new-window links open in the same screen", Wait(() => b.Address.StartsWith("https://example.com/"), 30), $"address '{b.Address}'");
+            // The wheel scroll above may still be gliding: wait until the page rests at the top, then ask where the link is.
+            b.ExecuteJavaScript("(function(){var still=0;function f(){if(window.scrollY!==0){window.scrollTo(0,0);still=0}else still++;" +
+                "if(still<3){setTimeout(f,100);return}var r=document.getElementById('a').getBoundingClientRect();" +
+                "document.title='LINK:'+Math.round(r.left+r.width/2)+','+Math.round(r.top+r.height/2)+','+Math.round(r.width)+','+Math.round(r.height)}f()})()");
+            int lx = 560, ly = 318;
+            if (Wait(() => b.Title.StartsWith("LINK:"), 8))
+            {
+                string[] at = b.Title.Substring(5).Split(',');
+                if (at.Length == 4 && int.TryParse(at[0], out int ax) && int.TryParse(at[1], out int ay) && ax > 0 && ay > 0 && ax < 1280 && ay < 720) { lx = ax; ly = ay; }
+            }
+            Add($"INFO the new-window link is at {b.Title} (clicking {lx},{ly})");
+            int popupsBefore = b.PopupRequests;
+            Click(b, lx, ly);
+            bool popped = Wait(() => b.Address.StartsWith("https://example.com/"), 30);
+            Check("new-window links open in the same screen", popped,
+                $"address '{b.Address}', asked for a new window {b.PopupRequests - popupsBefore} time(s), last refused '{b.LastRefused}', error {b.LastError}");
+            if (!popped)
+            {
+                b.TakeFrame(px);
+                SaveBmp(px, 1280, 720, Path.Combine(results, $"screen-popup-{CefEnvironment.Rid}.bmp"));
+            }
 
             // A real website over the internet.
             b.LoadUrl("https://example.com/");
@@ -199,12 +217,26 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             SaveBmp(px, 1280, 720, Path.Combine(results, $"screen-{CefEnvironment.Rid}.bmp"));
             Check("back button history", Wait(() => b.CanGoBack, 3), "CanGoBack false");
 
-            // For the record: can a public page (here example.com) reach a program on this PC through the browser?
+            // A public page (here example.com) trying to reach a program on this PC through the browser, the way a hostile
+            // page would look for a router or a local service. Chromium asks for a permission first; nobody can answer
+            // on a screen in a game, so the browser answers no. What counts is what arrives at the local program.
             {
                 using var local = new TinyServer(Encoding.ASCII.GetBytes("ok"), "text/plain");
-                b.ExecuteJavaScript("fetch('" + local.Url + "igc-probe',{mode:'no-cors'}).then(function(){document.title='PROBE:reached'}).catch(function(e){document.title='PROBE:refused'})");
-                Wait(() => b.Title.StartsWith("PROBE:"), 8);
-                Add($"INFO a public page asking for an address on this PC: the page saw '{b.Title}', the local server got {local.Hits} request(s)");
+                int refusedBefore = b.PermissionsRefused;
+                string baseUrl = local.Url;
+                b.ExecuteJavaScript(
+                    "(function(){var r={},n=0;function d(k,v){if(r[k])return;r[k]=v;if(++n==3)document.title='PROBE:'+JSON.stringify(r)}" +
+                    "fetch('" + baseUrl + "probe-fetch',{mode:'no-cors'}).then(function(){d('fetch','answered')},function(){d('fetch','refused')});" +
+                    "var i=new Image();i.onload=function(){d('img','answered')};i.onerror=function(){d('img','error')};i.src='" + baseUrl + "probe-img';" +
+                    "try{var w=new WebSocket('ws://127.0.0.1:" + local.Port + "/probe-ws');w.onopen=function(){d('ws','answered')};w.onerror=function(){d('ws','error')}}catch(e){d('ws','refused')}" +
+                    "setTimeout(function(){d('fetch','no answer');d('img','no answer');d('ws','no answer')},6000)})()");
+                Wait(() => b.Title.StartsWith("PROBE:"), 10);
+                System.Threading.Thread.Sleep(500);
+                Add($"INFO a public page asking for an address on this PC: the page saw '{b.Title}'; the local program saw {local.Seen}; " +
+                    $"permissions refused {b.PermissionsRefused - refusedBefore} (last: {b.LastPermission})");
+                Check("a public page can't fetch from a program on this PC", !local.WasAsked("probe-fetch"), local.Seen);
+                Add($"INFO same for a picture: {(local.WasAsked("probe-img") ? "REACHED the local program" : "not reached")}; " +
+                    $"for a WebSocket: {(local.WasAsked("probe-ws") ? "REACHED the local program" : "not reached")}");
             }
 
             // Error page instead of a blank screen.
@@ -299,13 +331,15 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                     Check("normal mode: JIT on (WebAssembly there)", b.Title == "WASM:object", $"title '{b.Title}'");
 
                 // Switching while the engine runs (joining a server after single player, or the Safety window): every
-                // page process is stopped, the open page comes back in a new one with the new setting.
+                // page process leaves, the open page comes back in a new one with the new setting.
                 bool was = CefEnvironment.SafeMode;
-                int crashes = b.RendererRestarts, launches = CefEnvironment.PageProcessLaunches;
+                int crashes = b.RendererRestarts, launches = CefEnvironment.PageProcessLaunches, restarts = b.ModeRestarts;
+                var switched = Stopwatch.StartNew();
                 CefEnvironment.SetSafeMode(!was);
                 bool reloaded = Wait(() => b.Title == Expect(!was), 25);
                 Check($"switching safe mode {(was ? "off" : "on")} restarts the open page with the new setting", reloaded,
-                    $"title '{b.Title}', page processes started {launches} -> {CefEnvironment.PageProcessLaunches}");
+                    $"title '{b.Title}', page processes started {launches} -> {CefEnvironment.PageProcessLaunches}, this page restarted {b.ModeRestarts - restarts} time(s)");
+                Add($"INFO the open page was back with the new setting after {switched.ElapsedMilliseconds} ms (its process was replaced {b.ModeRestarts - restarts} time(s))");
                 Check("a restart for safe mode is not counted as a page crash", b.RendererRestarts == crashes, $"{crashes} -> {b.RendererRestarts}");
                 using (var fresh = new WebBrowser(jp, 640, 360, 15, captureAudio: false))
                     Check($"a screen opened after the switch runs with safe mode {(was ? "off" : "on")}", Wait(() => fresh.Title == Expect(!was), 20), $"title '{fresh.Title}'");
@@ -313,8 +347,25 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                 Check($"switching safe mode back {(was ? "on" : "off")} works too", Wait(() => b.Title == Expect(was), 25), $"title '{b.Title}'");
                 using (var fresh = new WebBrowser(jp, 640, 360, 15, captureAudio: false))
                     Check($"a screen opened after switching back runs with safe mode {(was ? "on" : "off")}", Wait(() => fresh.Title == Expect(was), 20), $"title '{fresh.Title}'");
+                // Straight after a switch, with no time for anything to settle: several screens at once must all
+                // come up with the new setting, and none may show the old one first.
+                CefEnvironment.SetSafeMode(!was);
+                var quick = new List<WebBrowser>();
+                var sawOld = new bool[4];
+                for (int i = 0; i < 4; i++) quick.Add(new WebBrowser(jp, 320, 180, 15, captureAudio: false));
+                bool allNew = Wait(() =>
+                {
+                    for (int i = 0; i < quick.Count; i++) if (quick[i].Title == Expect(was)) sawOld[i] = true;
+                    return quick.All(q => q.Title == Expect(!was));
+                }, 25);
+                Check("screens opened in the same moment as a switch all get the new setting", allNew, "titles " + string.Join(", ", quick.Select(q => q.Title)));
+                Check("and none of them ran with the old setting first", !sawOld.Any(x => x), string.Join(", ", sawOld));
+                foreach (var q in quick) q.Dispose();
+                CefEnvironment.SetSafeMode(was);
+                Check("the first screen follows every switch", Wait(() => b.Title == Expect(was), 25), $"title '{b.Title}'");
+                Check("none of these restarts was counted as a page crash", b.RendererRestarts == crashes, $"{crashes} -> {b.RendererRestarts}");
                 Add($"INFO page processes started so far: {CefEnvironment.PageProcessLaunches}");
-                System.Threading.Thread.Sleep(5500); // let the "stopped on purpose" window pass before the next tests
+                System.Threading.Thread.Sleep(5500); // let the "left on purpose" window pass before the next tests
             }
 
             // Navigation filter (safety): a script or redirect to a refused site is stopped before it loads.
@@ -369,15 +420,15 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                 System.Threading.Thread.Sleep(1000);
                 Check("an address on this PC that someone else picked is refused", v == PageVerdict.LocalOnly && stopped && !b.Address.StartsWith(local.Url),
                     $"verdict {v}, blocked '{blocked}', address '{b.Address}'");
-                Check("and the program on this PC was never contacted", local.Hits == 0, $"{local.Hits} request(s)");
+                Check("and the program on this PC was never contacted", local.Hits == 0, local.Seen);
 
                 blocked = null;
                 gate.NoteOwn(local.Url);
                 mine = true;
                 v = gate.Judge(local.Url, out page);
                 b.LoadUrl(page);
-                Check("the same address loads once this player asked for it", v == PageVerdict.Load && Wait(() => b.Title == "local-ok", 15) && local.Hits > 0,
-                    $"verdict {v}, title '{b.Title}', blocked '{blocked}', {local.Hits} request(s)");
+                Check("the same address loads once this player asked for it", v == PageVerdict.Load && Wait(() => b.Title == "local-ok", 15) && local.Requests > 0,
+                    $"verdict {v}, title '{b.Title}', blocked '{blocked}', {local.Seen}");
 
                 mine = false;
                 blocked = null;
@@ -480,6 +531,30 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
         }
 
         /// <summary>The download check itself: right file accepted, wrong hash or size refused and nothing left on disk.</summary>
+        /// <summary>The file page processes watch to know when to restart (see CefEnvironment.SetSafeMode).</summary>
+        private static void PageFileTests()
+        {
+            string file = Path.Combine(results, "page-file-test.txt");
+            try
+            {
+                Check("the restart number for page processes is written and read back",
+                    CefFlags.WritePageGeneration(file, 7) && CefFlags.ReadPageGeneration(file) == 7 &&
+                    CefFlags.WritePageGeneration(file, 123456) && CefFlags.ReadPageGeneration(file) == 123456, File.ReadAllText(file));
+                // A page process holds the file open while the game writes the next number.
+                using (var reader = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    Check("writing the number works while a page process is reading it", CefFlags.WritePageGeneration(file, 8) && CefFlags.ReadPageGeneration(file) == 8, "");
+                File.WriteAllText(file, "12");
+                bool shortFile = CefFlags.ReadPageGeneration(file) == 0;
+                File.WriteAllText(file, "00000000x1\n");
+                bool garbage = CefFlags.ReadPageGeneration(file) == 0;
+                File.Delete(file);
+                Check("a missing, cut-off or damaged number is never a reason to stop a page", shortFile && garbage && CefFlags.ReadPageGeneration(file) == 0,
+                    $"short {shortFile}, garbage {garbage}");
+            }
+            catch (Exception e) { Fail("the restart number for page processes", e.Message); }
+            finally { try { File.Delete(file); } catch (Exception) { } }
+        }
+
         private static void DownloadCheckTests()
         {
             var body = new byte[300000];
@@ -560,8 +635,16 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             private readonly TcpListener listener;
             private readonly byte[] body;
             private readonly string type;
-            private int hits;
+            private int hits, requests;
+            private readonly List<string> asked = new List<string>();
+            /// <summary>Connections made to this server (a browser can connect ahead of time without asking for anything).</summary>
             public int Hits => Volatile.Read(ref hits);
+            /// <summary>Connections that went on to send a request.</summary>
+            public int Requests => Volatile.Read(ref requests);
+            /// <summary>The first line of every request ("GET /x HTTP/1.1").</summary>
+            public string[] Asked { get { lock (asked) return asked.ToArray(); } }
+            public bool WasAsked(string path) => Asked.Any(a => a.Contains(" " + path + " ") || a.Contains(" /" + path + " "));
+            public string Seen => $"{Hits} connection(s), {Requests} request(s){(Requests > 0 ? ": " + string.Join(" | ", Asked) : "")}";
             public int Port { get; }
             public string Url => $"http://127.0.0.1:{Port}/";
 
@@ -594,6 +677,9 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                             int n;
                             while (!req.ToString().Contains("\r\n\r\n") && (n = s.Read(buf, 0, buf.Length)) > 0)
                                 req.Append(Encoding.ASCII.GetString(buf, 0, n));
+                            if (req.Length == 0) continue; // connected and left (or still waiting) without asking for anything
+                            Interlocked.Increment(ref requests);
+                            lock (asked) asked.Add(req.ToString().Split('\r', '\n')[0]);
                             byte[] head = Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: {type}\r\nContent-Length: {body.Length}\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
                             s.Write(head, 0, head.Length);
                             s.Write(body, 0, body.Length);

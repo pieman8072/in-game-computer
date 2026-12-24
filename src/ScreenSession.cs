@@ -16,8 +16,16 @@ namespace IngameComputer
         private bool disposed;
         public bool Disposed => disposed;
         private string requestedUrl;
-        /// <summary>A page another player opened that waits for this player to allow it (a notice shows instead).</summary>
+        /// <summary>A page this player didn't open that waits for them to allow it (a notice shows instead).</summary>
         public string PendingUrl { get; private set; }
+        /// <summary>The address a notice of any kind stands in for (waiting, own-network or not a web page), or null.</summary>
+        private string noticeUrl;
+        private volatile bool mine;
+        /// <summary>
+        /// The page on this screen is one this player asked for in this game session (typed it, pressed Home, or browsed
+        /// on from such a page), as this game itself recorded it. Read by the browser's thread.
+        /// </summary>
+        public bool Mine => mine;
 
         private long driveUntilMs;
         /// <summary>This player is using the screen (window open or touched lately): its pages go where they like.</summary>
@@ -47,10 +55,10 @@ namespace IngameComputer
             pixels = new int[w * h];
             bool worldSound = manager.InWorldSound;
             requestedUrl = string.IsNullOrEmpty(be.Url) ? "about:blank" : be.Url;
-            Browser = new WebBrowser(PageFor(requestedUrl), w, h, cfg.FrameRate, worldSound);
+            // Every page change (the first load, links, scripts, redirects) passes the player's own safety rules.
+            Browser = new WebBrowser(PageFor(requestedUrl), w, h, cfg.FrameRate, worldSound,
+                (url, gesture) => manager.Gate.MayNavigate(url, mine, Driving, gesture));
             Browser.SetZoom(display.Zoom(cfg));
-            // Every page change (links, scripts, redirects) passes the same safety rules as pages from the server.
-            Browser.NavigationFilter = (url, gesture) => manager.MayNavigate(this, url);
             Browser.NavigationBlocked += url => capi.Event.EnqueueMainThreadTask(() =>
             {
                 if (!disposed) Blocked(url);
@@ -73,16 +81,45 @@ namespace IngameComputer
         {
             if (string.IsNullOrEmpty(url) || url == requestedUrl) return;
             requestedUrl = url;
-            if (url == Browser.Address) { PendingUrl = null; return; } // our own page went there
+            // Our own page went there by itself (a link, a redirect) and told the server: nothing to load.
+            string page = UrlRules.Loadable(url);
+            if (page != null && page != "about:blank" && page == UrlRules.Loadable(Browser.Address))
+            {
+                PendingUrl = noticeUrl = null;
+                return;
+            }
             Browser.LoadUrl(PageFor(url));
         }
 
-        /// <summary>The page itself, or (if this player hasn't allowed it) a notice saying who opened what.</summary>
-        private string PageFor(string url)
+        /// <summary>
+        /// What to load for an address the server sent: the page itself if this player's own rules allow it, otherwise
+        /// a notice. The server only supplies the address; whether it loads is decided here (see <see cref="PageGate"/>).
+        /// </summary>
+        private string PageFor(string serverUrl)
         {
-            if (manager.MayLoad(Computer, url)) { PendingUrl = null; return url; }
-            PendingUrl = url;
-            return Notice(url, Computer.OpenedBy);
+            PageVerdict verdict = manager.Gate.Judge(serverUrl, out string page);
+            PendingUrl = noticeUrl = null;
+            mine = verdict == PageVerdict.Load && manager.Gate.IsOwn(page);
+            string by = Computer?.OpenedBy;
+            // The name comes from the server: shown for information only, never used to decide anything.
+            string who = string.IsNullOrWhiteSpace(by) || by == BlockEntityComputer.UnknownOpener ? "Someone" : by.Trim();
+            if (who.Length > 32) who = who.Substring(0, 32) + "...";
+            switch (verdict)
+            {
+                case PageVerdict.Load:
+                    return page;
+                case PageVerdict.Ask:
+                    PendingUrl = noticeUrl = page;
+                    return Page("&#128274;", who + " opened " + UrlRules.Host(page),
+                        "Pages you didn't open in this game session only load when you allow them.<br>Click here (or right-click the screen) to load it.", true);
+                case PageVerdict.LocalOnly:
+                    noticeUrl = page;
+                    return Page("&#127968;", who + " opened an address on your own network",
+                        UrlRules.Host(page) + " is on your PC or home network. Addresses like that only load when you type them in yourself.", false);
+                default:
+                    noticeUrl = serverUrl;
+                    return Page("&#9940;", "This address can't be shown", "It isn't a web page address.", false);
+            }
         }
 
         /// <summary>The player allowed the waiting page (clicked it): load it, and trust its site for this game session.</summary>
@@ -90,10 +127,22 @@ namespace IngameComputer
         {
             if (PendingUrl == null) return false;
             string url = PendingUrl;
-            PendingUrl = null;
-            manager.ApproveSite(url);
+            PendingUrl = noticeUrl = null;
+            manager.Gate.ApproveSite(url);
             Browser.LoadUrl(url);
             return true;
+        }
+
+        /// <summary>
+        /// The rules or this player's own requests changed: if a notice is showing for a page that may load now (the
+        /// player just typed that address, changed a setting...), load it.
+        /// </summary>
+        public void Recheck()
+        {
+            if (noticeUrl == null) return;
+            string url = noticeUrl;
+            if (manager.Gate.Judge(url, out _) != PageVerdict.Load) return;
+            Browser.LoadUrl(PageFor(url));
         }
 
         /// <summary>The page tried to go somewhere the safety rules don't allow (a redirect, a script, a short link).</summary>
@@ -101,29 +150,38 @@ namespace IngameComputer
         {
             if (manager.Cfg.BlockLinkShorteners && UrlRules.IsLinkShortener(url))
             {
-                PendingUrl = null;
+                PendingUrl = noticeUrl = null;
                 Browser.LoadUrl(Page("&#9940;", "Short links are turned off", UrlRules.Host(url) +
-                    " hides where a link really goes.<br>You can turn this off under Settings, Safety."));
+                    " hides where a link really goes.<br>You can turn this off under Settings, Safety.", false));
                 return;
             }
-            PendingUrl = url;
-            Browser.LoadUrl(Page("&#128274;", "The page tried to open " + UrlRules.Host(url),
-                "Pages other players open only go where you allow.<br>Click here (or right-click the screen) to load it."));
+            switch (manager.Gate.WhyBlocked(url))
+            {
+                case PageVerdict.Ask:
+                    PendingUrl = noticeUrl = UrlRules.Canonical(url);
+                    Browser.LoadUrl(Page("&#128274;", "The page tried to open " + UrlRules.Host(url),
+                        "Pages you didn't open only go where you allow.<br>Click here (or right-click the screen) to load it.", true));
+                    break;
+                case PageVerdict.LocalOnly:
+                    PendingUrl = null;
+                    noticeUrl = UrlRules.Canonical(url);
+                    Browser.LoadUrl(Page("&#127968;", "The page tried to open an address on your own network",
+                        UrlRules.Host(url) + " is on your PC or home network. That only loads when you ask for it yourself.", false));
+                    break;
+                // Not a web address at all (a link that starts another program, a browser-internal page...): the
+                // browser already refused it; the page stays as it is.
+            }
         }
-
-        public static string Notice(string url, string by) =>
-            Page("&#128274;", (string.IsNullOrEmpty(by) || by == BlockEntityComputer.UnknownOpener ? "Someone" : by) + " opened " + UrlRules.Host(url),
-                "Pages other players open only load when you allow them.<br>Click here (or right-click the screen) to load it.");
 
         /// <summary>A notice page. <paramref name="title"/> is encoded; <paramref name="html"/> must be safe already
         /// apart from the host names put in by the callers, which are encoded here too.</summary>
-        private static string Page(string icon, string title, string html)
+        private static string Page(string icon, string title, string html, bool clickable)
         {
             string t = System.Net.WebUtility.HtmlEncode(title);
             string body = string.Join("<br>", html.Split(new[] { "<br>" }, StringSplitOptions.None).Select(System.Net.WebUtility.HtmlEncode));
             return "data:text/html;charset=utf-8," + Uri.EscapeDataString(
                 "<html><body style='margin:0;height:100vh;display:flex;align-items:center;justify-content:center;" +
-                "font-family:sans-serif;background:#1d2733;color:#e8eef5;cursor:pointer;text-align:center'><div>" +
+                "font-family:sans-serif;background:#1d2733;color:#e8eef5;cursor:" + (clickable ? "pointer" : "default") + ";text-align:center'><div>" +
                 "<div style='font-size:7vh'>" + icon + "</div><h1 style='font-size:5vh'>" + t + "</h1>" +
                 "<p style='font-size:3vh;color:#9fb3c8'>" + body + "</p></div></body></html>");
         }

@@ -77,7 +77,7 @@ namespace IngameComputer
                     .AddSmallButton("<", () => { Session?.Browser.GoBack(); return true; }, back, EnumButtonStyle.Small, "back")
                     .AddSmallButton(">", () => { Session?.Browser.GoForward(); return true; }, fwd, EnumButtonStyle.Small, "fwd")
                     .AddSmallButton("@", () => { Session?.Browser.Reload(); return true; }, reload, EnumButtonStyle.Small, "reload")
-                    .AddSmallButton(Lang.Get("ingamecomputer:gui-home"), () => { manager.Send(be.Pos, BlockEntityComputer.PacketNavigate, ""); return true; }, home, EnumButtonStyle.Small, "home")
+                    .AddSmallButton(Lang.Get("ingamecomputer:gui-home"), () => { manager.RequestPage(be.Pos, ""); return true; }, home, EnumButtonStyle.Small, "home")
                     .AddTextInput(url, _ => { }, small, "url")
                     .AddSmallButton(Lang.Get("ingamecomputer:gui-go"), () => { Navigate(); return true; }, go, EnumButtonStyle.Small, "go")
                     .AddSmallButton(Lang.Get("ingamecomputer:gui-sounds"), () => { OpenSounds(); return true; }, snd, EnumButtonStyle.Small, "sounds")
@@ -106,7 +106,7 @@ namespace IngameComputer
         private void Navigate()
         {
             string text = SingleComposer.GetTextInput("url").GetText();
-            manager.Send(be.Pos, BlockEntityComputer.PacketNavigate, text);
+            manager.RequestPage(be.Pos, text);
             SingleComposer.GetTextInput("url").SetValue(text);
             FocusPage();
         }

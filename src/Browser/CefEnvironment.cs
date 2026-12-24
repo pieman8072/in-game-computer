@@ -122,6 +122,22 @@ namespace IngameComputer.Browser
             return pm.SetPreference(name, v, out string error) ? null : $"{name}: {error}";
         }
 
+        /// <summary>
+        /// CEF UI thread, once the browser context exists. Chromium normally opens connections to a site as soon as a
+        /// page starts to go there, before anyone had a say; here nothing is contacted until our rules have allowed it.
+        /// </summary>
+        internal static void ApplyProfileSettings()
+        {
+            try
+            {
+                var v = CefValue.Create();
+                v.SetInt(2); // "never predict network actions": no speculative lookups, connections or page preloads
+                if (!CefRequestContext.GetGlobalContext().SetPreference("net.network_prediction_options", v, out string error))
+                    log("Could not turn off connection prediction: " + error);
+            }
+            catch (Exception e) { log("Could not turn off connection prediction: " + e.Message); }
+        }
+
         private sealed class ActionTask : CefTask
         {
             private readonly Action action;
@@ -131,72 +147,102 @@ namespace IngameComputer.Browser
 
         // ------------------------------------------------------------------ safe mode
 
+        private static readonly object modeLock = new object();
         private static volatile bool safeMode;
-        private static long lastPageKillTicks = long.MinValue / 2;
+        /// <summary>Goes up each time safe mode changes while the engine runs. Each page process knows the number it
+        /// was started under and leaves when the number in <see cref="pageFile"/> is another one.</summary>
+        private static int pageGeneration = 1;
+        private static string pageFile;
+        private static long lastSwitchTicks = long.MinValue / 2;
         private static int pageLaunches;
         private static int lastLaunchSafe = -1;
 
         /// <summary>
         /// Safe mode: pages run JavaScript without V8's JIT compilers (--jitless). Most real attacks on Chromium go
         /// through the JIT. The flag is given to each page (renderer) process when Chromium starts it, so it can change
-        /// while the engine runs: use <see cref="SetSafeMode"/> for that. Setting it directly only affects page
-        /// processes started afterwards.
+        /// while the engine runs: use <see cref="SetSafeMode"/> for that. Setting it directly is for before the engine
+        /// starts.
         /// </summary>
-        public static bool SafeMode { get => safeMode; set => safeMode = value; }
+        public static bool SafeMode { get => safeMode; set => SetSafeMode(value); }
 
         /// <summary>How many page processes Chromium has started (for the tests and the log).</summary>
         public static int PageProcessLaunches => Volatile.Read(ref pageLaunches);
 
         /// <summary>
-        /// Turn safe mode on or off now. If the engine is running, every page process is stopped, so none keeps running
-        /// with the old setting; pages that are open reload in a fresh process by themselves.
+        /// Turn safe mode on or off now. If the engine is running, no page process keeps the old setting: each one
+        /// checks <see cref="pageFile"/> a few times a second and leaves when the number in it has moved on (this also
+        /// catches the spare page process Chromium keeps ready, which belongs to no screen). Open pages reload in a new
+        /// process by themselves, and new screens wait out <see cref="PageHoldMs"/> first.
         /// </summary>
         public static void SetSafeMode(bool on)
         {
-            if (safeMode == on) return;
-            safeMode = on;
-            if (state != EngineState.Ready) return;
-            log("Safe mode " + (on ? "on (pages run without the JavaScript JIT)" : "off") + ": restarting the page processes");
-            KillPageProcesses();
-        }
-
-        /// <summary>True for a few seconds after <see cref="KillPageProcesses"/>: a page process ending then is no crash.</summary>
-        public static bool KilledPagesRecently => Environment.TickCount64 - Interlocked.Read(ref lastPageKillTicks) < 5000;
-
-        /// <summary>Stop every page (renderer) process through Chromium's task manager. Open pages reload themselves.</summary>
-        public static void KillPageProcesses()
-        {
-            if (state != EngineState.Ready) return;
-            Interlocked.Exchange(ref lastPageKillTicks, Environment.TickCount64);
-            CefRuntime.PostTask(CefThreadId.UI, new ActionTask(() =>
+            lock (modeLock)
             {
-                try
-                {
-                    Interlocked.Exchange(ref lastPageKillTicks, Environment.TickCount64);
-                    CefTaskManager tm = CefTaskManager.Get();
-                    var ids = new List<long>();
-                    tm.GetTaskIdsList(ids);
-                    int killed = 0;
-                    foreach (long id in ids)
-                    {
-                        if (!tm.GetTaskInfo(id, out CefTaskInfo info) || info == null || !info.IsKillable) continue;
-                        if (IsPageTask(info.Type) && tm.KillTask(id)) killed++;
-                    }
-                    log($"Stopped {killed} page process(es); new ones start {(safeMode ? "in safe mode" : "normally")}");
-                }
-                catch (Exception e) { log("Could not stop the page processes: " + e.Message); }
-            }));
+                if (safeMode == on) return;
+                safeMode = on;
+                if (pageFile == null) return; // nothing has been started yet (or see StartPageGenerations)
+                pageGeneration++;
+                Interlocked.Exchange(ref lastSwitchTicks, Environment.TickCount64);
+                bool written = CefFlags.WritePageGeneration(pageFile, pageGeneration);
+                log("Safe mode " + (on ? "on (pages run without the JavaScript JIT)" : "off") + (written
+                    ? ": the page processes restart"
+                    : ": new page processes start with it, but the ones already running could not be told to restart (" + pageFile + " can't be written)"));
+            }
         }
 
-        private static bool IsPageTask(CefTaskType type) =>
-            type == CefTaskType.Renderer || type == CefTaskType.Extension || type == CefTaskType.Guest
-            || type == CefTaskType.DedicatedWorker || type == CefTaskType.SharedWorker || type == CefTaskType.ServiceWorker;
+        /// <summary>Before the engine starts: the file the page processes watch (in this game's own profile folder).</summary>
+        private static void StartPageGenerations(string profile)
+        {
+            lock (modeLock)
+            {
+                string file = Path.Combine(profile, CefFlags.PageFileName);
+                pageGeneration = 1;
+                if (CefFlags.WritePageGeneration(file, pageGeneration)) pageFile = file;
+                else
+                {
+                    pageFile = null;
+                    log("Could not write " + file + ": a change of safe mode will only reach pages opened after it");
+                }
+            }
+        }
+
+        /// <summary>True for a few seconds after safe mode was switched: a page process ending then is no crash.</summary>
+        public static bool RestartingPages => Environment.TickCount64 - Interlocked.Read(ref lastSwitchTicks) < 5000;
+
+        /// <summary>
+        /// How long (ms) a new page should still wait after a switch of safe mode, so it doesn't start in a page process
+        /// that is about to leave. 0 when nothing was switched lately.
+        /// </summary>
+        public static int PageHoldMs
+        {
+            get
+            {
+                long left = Interlocked.Read(ref lastSwitchTicks) + CefFlags.PagePollMs * 3 - Environment.TickCount64;
+                return left > 0 && left <= CefFlags.PagePollMs * 3 ? (int)left : 0;
+            }
+        }
+
+        /// <summary>Run something on CEF's UI thread, after <paramref name="delayMs"/> if that is above 0.</summary>
+        internal static void PostUi(Action action, int delayMs = 0)
+        {
+            if (delayMs > 0) CefRuntime.PostTask(CefThreadId.UI, new ActionTask(action), delayMs);
+            else CefRuntime.PostTask(CefThreadId.UI, new ActionTask(action));
+        }
 
         /// <summary>CEF calls this (any thread) for every child process it starts: <paramref name="type"/> is its --type.</summary>
         internal static void OnChildLaunch(string type, CefCommandLine commandLine)
         {
             if (type != "renderer") return;
-            bool safe = safeMode;
+            bool safe;
+            lock (modeLock)
+            {
+                safe = safeMode;
+                if (pageFile != null)
+                {
+                    commandLine.AppendSwitch(CefFlags.PageFileSwitch, pageFile);
+                    commandLine.AppendSwitch(CefFlags.PageGenerationSwitch, pageGeneration.ToString());
+                }
+            }
             if (safe)
             {
                 // Page processes take the V8 flags from their own command line. Keep any flags that are already there.
@@ -619,6 +665,7 @@ namespace IngameComputer.Browser
             CheckFiles();
             string profile = LockProfile(DataDir);
             ProfileDir = profile;
+            StartPageGenerations(profile);
             // From here on a failure can end the whole process instead of throwing: leave a marker (see StartedButNeverRan).
             WriteGuard();
 
@@ -723,6 +770,7 @@ namespace IngameComputer.Browser
             {
                 // Global preferences exist from here on.
                 CefEnvironment.ApplyDnsNow();
+                CefEnvironment.ApplyProfileSettings();
             }
 
             protected override void OnBeforeChildProcessLaunch(CefCommandLine commandLine)
@@ -742,6 +790,50 @@ namespace IngameComputer.Browser
     {
         public const string CefDirSwitch = "igc-cef-dir";
         public const string ParentSwitch = "igc-parent";
+        /// <summary>Page processes only: the file to watch and the number this process was started under.</summary>
+        public const string PageFileSwitch = "igc-page-file";
+        public const string PageGenerationSwitch = "igc-page-gen";
+        public const string PageFileName = "page-generation.txt";
+        /// <summary>How often (ms) a page process looks at the file.</summary>
+        public const int PagePollMs = 250;
+
+        /// <summary>
+        /// The number is written in place with a fixed width, and both sides open the file shared: a page process
+        /// reading at the same moment never blocks the write, and never sees a half-written file as a real number of
+        /// another length.
+        /// </summary>
+        public static bool WritePageGeneration(string file, int generation)
+        {
+            try
+            {
+                byte[] text = System.Text.Encoding.ASCII.GetBytes(generation.ToString("D10") + "\n");
+                using var f = new FileStream(file, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+                f.Write(text, 0, text.Length);
+                f.SetLength(text.Length);
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>The number in the file, or 0 if it can't be read right now (never a reason to stop).</summary>
+        public static int ReadPageGeneration(string file)
+        {
+            try
+            {
+                using var f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var buf = new byte[16];
+                int n = f.Read(buf, 0, buf.Length);
+                if (n < 11 || buf[10] != (byte)'\n') return 0;
+                int value = 0;
+                for (int i = 0; i < 10; i++)
+                {
+                    if (buf[i] < (byte)'0' || buf[i] > (byte)'9') return 0;
+                    value = checked(value * 10 + (buf[i] - '0'));
+                }
+                return value;
+            }
+            catch (Exception) { return 0; }
+        }
 
         public static void Apply(CefCommandLine cl)
         {

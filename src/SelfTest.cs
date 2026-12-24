@@ -117,7 +117,8 @@ namespace IngameComputer
             string sname = sb?.GetHeldItemName(new ItemStack(sb)) ?? "";
             Check("touch screen name translated", sname == "Touch screen", sname);
             foreach (string k in new[] { "blockhelp-touch", "blockhelp-open", "info-screen-notrect", "settings-detail",
-                         "safety-title", "safety-intro", "safety-ask", "safety-safe", "safety-single", "safety-short", "error-notallowed" })
+                         "safety-title", "safety-intro", "safety-ask", "safety-safe", "safety-safe-servers", "safety-single", "safety-short",
+                         "error-notallowed", "engine-heldback" })
                 Check($"lang '{k}' translated", Lang.Get(M + ":" + k) != M + ":" + k, "missing");
             string size = Lang.Get(M + ":info-screen-size", 3, 2);
             Check("screen size text", size.Contains("3") && size.Contains("2"), size);
@@ -242,6 +243,14 @@ namespace IngameComputer
             Check("blocked host", BlockEntityComputer.IsBlocked("https://example.com/x", blocked), "not blocked");
             Check("blocked subdomain", BlockEntityComputer.IsBlocked("https://www.example.com/", blocked), "not blocked");
             Check("other host not blocked", !BlockEntityComputer.IsBlocked("https://notexample.com/", blocked), "blocked");
+            Check("a block list entry may be written as an address", BlockEntityComputer.IsBlocked("https://example.com/", new List<string> { "https://Example.com/page" }), "not blocked");
+            Check("a full-width spelling of a blocked host is still blocked",
+                BlockEntityComputer.IsBlocked(UrlRules.Normalize("https://\uFF45\uFF58\uFF41\uFF4D\uFF50\uFF4C\uFF45.com/"), blocked), UrlRules.Normalize("https://\uFF45\uFF58\uFF41\uFF4D\uFF50\uFF4C\uFF45.com/") ?? "refused");
+            Check("the part before @ doesn't make an address an allowed site",
+                !BlockEntityComputer.IsAllowed(UrlRules.Normalize("https://youtube.com@evil.example/"), new List<string> { "youtube.com" }), "allowed");
+
+            // The rules every player's game applies by itself to what a server sends (also run by the CI browser test).
+            SafetyChecks.Run(Check);
         }
 
         private void CheckFacing()
@@ -321,8 +330,11 @@ namespace IngameComputer
             allowed.Add("youtube.com");
             Check("allow-list: other sites refused", !be.TrySetUrl("https://example.org/", out string r3) && r3 == "ingamecomputer:error-notallowed", r3);
             Check("allow-list: listed site and its subdomains allowed", be.TrySetUrl("https://music.youtube.com/", out _) && be.Url == "https://music.youtube.com/", be.Url);
+            Check("allow-list: a listed name before @ doesn't help another site", !be.TrySetUrl("https://youtube.com@example.org/", out string r4) && r4 == "ingamecomputer:error-notallowed", r4);
             allowed.Remove("youtube.com");
             Check("allow-list empty = everything allowed", BlockEntityComputer.IsAllowed("https://example.org/", allowed), "");
+            Check("the server stores an address in its plain spelling", be.TrySetUrl("HTTPS://user@EXAMPLE.org:443/a b", out _) && be.Url == "https://example.org/a%20b", be.Url);
+            Check("an address two programs could read differently is refused", !be.TrySetUrl("https://example.org\\@youtube.com/", out string r5) && r5 == "ingamecomputer:error-badurl", be.Url + " " + r5);
             Check("host match ignores www.", BlockEntityComputer.HostMatches("https://www.wikipedia.org/x", new[] { "www.wikipedia.org" }), "");
             Check("short links recognised", UrlRules.IsLinkShortener("https://bit.ly/abc") && UrlRules.IsLinkShortener("https://www.tinyurl.com/x")
                 && !UrlRules.IsLinkShortener("https://www.youtube.com/") && !UrlRules.IsLinkShortener("https://notbit.ly/"), "");

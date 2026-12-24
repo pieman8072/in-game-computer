@@ -141,20 +141,25 @@ namespace IngameComputer
         /// <summary>The safety prompt was answered.</summary>
         public bool SafetyChosen { get; set; } = false;
 
-        /// <summary>Pages other players open wait for you to click them before they load (yours, the server's home page and
-        /// trusted sites load straight away).</summary>
+        /// <summary>Pages you didn't open yourself in this game session wait for you to click them before they load
+        /// (trusted sites load straight away). Addresses on your own network never load unless you typed them.</summary>
         public bool AskBeforeOthersPages { get; set; } = true;
 
         /// <summary>Sites that always load, even when another player opened them.</summary>
         public List<string> TrustedHosts { get; set; } = new List<string> { "youtube.com", "duckduckgo.com", "wikipedia.org" };
 
-        /// <summary>Safe mode: Chromium runs JavaScript without its JIT compiler (slower, far fewer ways to attack it). Needs a restart.</summary>
+        /// <summary>Safe mode everywhere, single player included: Chromium runs JavaScript without its JIT compiler
+        /// (slower, no WebAssembly, far fewer ways to attack it).</summary>
         public bool SafeMode { get; set; } = false;
+
+        /// <summary>Safe mode whenever other players can put pages on your screens: on a server, or in a single-player
+        /// world you opened to others. On unless you turn it off.</summary>
+        public bool SafeModeOnServers { get; set; } = true;
 
         /// <summary>Refuse short links (bit.ly, tinyurl...): they hide where a link really goes.</summary>
         public bool BlockLinkShorteners { get; set; } = true;
 
-        /// <summary>In single player everything loads without asking.</summary>
+        /// <summary>In single player everything loads without asking (not while the world is open to other players).</summary>
         public bool TrustAllInSinglePlayer { get; set; } = true;
 
         /// <summary>Screens keep running after you walk away (video keeps playing, sound fades out) until their chunk

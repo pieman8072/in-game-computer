@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using Xilium.CefGlue;
 
 namespace IngameComputer.Browser
@@ -27,6 +28,15 @@ namespace IngameComputer.Browser
         private string pendingUrl;
         private bool disposed;
         private volatile string gestureUrl;
+        private int popupRequests, modeRestarts, permissionsRefused;
+        private volatile string lastPermission = "";
+        /// <summary>How often a page asked for a new window (they open in this screen instead).</summary>
+        public int PopupRequests => Volatile.Read(ref popupRequests);
+        /// <summary>How often this screen's page process was replaced because safe mode was switched.</summary>
+        public int ModeRestarts => Volatile.Read(ref modeRestarts);
+        /// <summary>How often a page asked for a permission (all refused), and what the last one was.</summary>
+        public int PermissionsRefused => Volatile.Read(ref permissionsRefused);
+        public string LastPermission => lastPermission;
 
         public volatile string Address = "";
         public volatile string Title = "";
@@ -58,9 +68,11 @@ namespace IngameComputer.Browser
         public volatile int RendererRestarts;
         public bool IsCreated => browser != null;
 
-        public WebBrowser(string url, int width, int height, int frameRate, bool captureAudio)
+        /// <param name="navigationFilter">Set before the browser exists, so it also sees the very first load and its redirects.</param>
+        public WebBrowser(string url, int width, int height, int frameRate, bool captureAudio, Func<string, bool, bool> navigationFilter = null)
         {
             if (CefEnvironment.State != EngineState.Ready) throw new InvalidOperationException("CEF is not ready");
+            NavigationFilter = navigationFilter;
             Width = width;
             Height = height;
             view = new int[width * height];
@@ -75,7 +87,11 @@ namespace IngameComputer.Browser
                 BackgroundColor = new CefColor(255, 255, 255, 255),
             };
             pendingUrl = null;
-            CefBrowserHost.CreateBrowser(info, client, bs, UrlRules.IsBrowsable(url) ? url : "about:blank");
+            string first = UrlRules.IsBrowsable(url) ? url : "about:blank";
+            // Just after a switch of safe mode the old page processes are still leaving: start once they are gone.
+            int hold = CefEnvironment.PageHoldMs;
+            if (hold <= 0) CefBrowserHost.CreateBrowser(info, client, bs, first);
+            else CefEnvironment.PostUi(() => { if (!disposed) CefBrowserHost.CreateBrowser(info, client, bs, first); }, hold);
         }
 
         // ------------------------------------------------------------------ frames
@@ -249,10 +265,12 @@ namespace IngameComputer.Browser
             private readonly AudioHandler audio;
             private readonly Requests requests;
             private readonly Downloads downloads = new Downloads();
+            private readonly Permissions permissions;
 
             public Client(WebBrowser owner)
             {
                 this.owner = owner;
+                permissions = new Permissions(owner);
                 render = new RenderHandler(owner);
                 life = new LifeSpan(owner);
                 display = new Display(owner);
@@ -272,6 +290,7 @@ namespace IngameComputer.Browser
             protected override CefAudioHandler GetAudioHandler() => audio;
             protected override CefRequestHandler GetRequestHandler() => requests;
             protected override CefDownloadHandler GetDownloadHandler() => downloads;
+            protected override CefPermissionHandler GetPermissionHandler() => permissions;
         }
 
         /// <summary>
@@ -306,13 +325,18 @@ namespace IngameComputer.Browser
 
             protected override void OnRenderProcessTerminated(CefBrowser browser, CefTerminationStatus status, int errorCode, string errorString)
             {
-                // Stopped on purpose (safe mode was switched): not a crash, just load the page again in a new process.
-                if (!CefEnvironment.KilledPagesRecently)
+                // Left on purpose (safe mode was switched): not a crash, just load the page again in a new process,
+                // once the other old page processes have left too.
+                if (!CefEnvironment.RestartingPages)
                 {
                     o.RendererRestarts++;
                     try { o.RendererGone?.Invoke($"{status}, code {errorCode}{(string.IsNullOrEmpty(errorString) ? "" : " " + errorString)}"); } catch { }
                 }
-                if (!o.disposed && o.RendererRestarts <= 20) browser.Reload();
+                else Interlocked.Increment(ref o.modeRestarts);
+                if (o.disposed || o.RendererRestarts > 20) return;
+                int hold = CefEnvironment.PageHoldMs;
+                if (hold <= 0) browser.Reload();
+                else CefEnvironment.PostUi(() => { if (!o.disposed) browser.Reload(); }, hold);
             }
         }
 
@@ -320,6 +344,49 @@ namespace IngameComputer.Browser
         private sealed class Downloads : CefDownloadHandler
         {
             protected override bool CanDownload(CefBrowser browser, string url, string requestMethod) => false;
+        }
+
+        /// <summary>
+        /// Pages asking for more than a web page gets (your location, notifications, the clipboard, devices on your own
+        /// network, camera and microphone...): there is nobody to ask on a screen in a game, so the answer is no.
+        /// Answering also lets the page carry on, instead of waiting forever for a question nobody sees.
+        /// </summary>
+        private sealed class Permissions : CefPermissionHandler
+        {
+            private readonly WebBrowser o;
+            public Permissions(WebBrowser o) { this.o = o; }
+
+            protected override bool OnRequestMediaAccessPermission(CefBrowser browser, CefFrame frame, string requestingOrigin,
+                CefMediaAccessPermissionTypes requestedPermissions, CefMediaAccessCallback callback)
+            {
+                o.lastPermission = "media " + requestedPermissions;
+                Interlocked.Increment(ref o.permissionsRefused);
+                callback.Cancel();
+                return true;
+            }
+
+            protected override bool OnShowPermissionPrompt(CefBrowser browser, ulong promptId, string requestingOrigin,
+                CefPermissionRequestTypes requestedPermissions, CefPermissionPromptCallback callback)
+            {
+                o.lastPermission = PermissionName(requestedPermissions);
+                Interlocked.Increment(ref o.permissionsRefused);
+                callback.Continue(CefPermissionRequestResult.Deny);
+                return true;
+            }
+
+            /// <summary>Chromium's newer kinds have no name in the bindings yet (bits 25-28 of cef_permission_request_types_t).</summary>
+            private static string PermissionName(CefPermissionRequestTypes types)
+            {
+                uint bits = (uint)types;
+                var names = new List<string>();
+                if ((bits & (1u << 25)) != 0) names.Add("LocalNetworkAccess");
+                if ((bits & (1u << 26)) != 0) names.Add("LocalNetwork");
+                if ((bits & (1u << 27)) != 0) names.Add("LoopbackNetwork");
+                if ((bits & (1u << 28)) != 0) names.Add("Sensors");
+                uint rest = bits & ~(0xFu << 25);
+                if (rest != 0 || names.Count == 0) names.Add(((CefPermissionRequestTypes)rest).ToString());
+                return string.Join(", ", names);
+            }
         }
 
         private sealed class RenderHandler : CefRenderHandler
@@ -376,11 +443,17 @@ namespace IngameComputer.Browser
                 CefWindowOpenDisposition targetDisposition, bool userGesture, CefPopupFeatures popupFeatures, CefWindowInfo windowInfo,
                 ref CefClient client, CefBrowserSettings settings, ref CefDictionaryValue extraInfo, ref bool noJavascriptAccess)
             {
+                Interlocked.Increment(ref o.popupRequests);
                 string page = UrlRules.Canonical(targetUrl);
                 if (page != null)
                 {
-                    o.gestureUrl = userGesture ? page : null;
-                    browser.GetMainFrame()?.LoadUrl(page);
+                    // Not from inside this callback: the page is still in the middle of asking for its window.
+                    CefEnvironment.PostUi(() =>
+                    {
+                        if (o.disposed) return;
+                        o.gestureUrl = userGesture ? page : null;
+                        browser.GetMainFrame()?.LoadUrl(page);
+                    });
                 }
                 return true;
             }

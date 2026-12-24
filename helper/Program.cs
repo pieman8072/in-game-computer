@@ -23,6 +23,7 @@ namespace IngameComputer.CefHelper
                 return 1;
             }
             FollowParent(Switch(args, CefFlags.ParentSwitch));
+            FollowPages(Switch(args, CefFlags.PageFileSwitch), Switch(args, CefFlags.PageGenerationSwitch));
             CefEnvironment.InstallNativeResolver(cefDir);
             if (CefEnvironment.IsWindows) CefRuntime.Load(cefDir); else CefRuntime.Load();
             var mainArgs = new CefMainArgs(new[] { "IngameComputer.CefHelper" }.Concat(args).ToArray());
@@ -51,6 +52,29 @@ namespace IngameComputer.CefHelper
                 Thread.Sleep(3000);
                 Environment.Exit(0);
             }) { IsBackground = true, Name = "igc-parent-watch" };
+            t.Start();
+        }
+
+        /// <summary>
+        /// Page processes only. Safe mode (JavaScript without the JIT) is a start-up flag of this process, so it can't
+        /// be changed here afterwards. When the game switches it, it puts a new number in the file; this process was
+        /// started under the old number and ends itself, and Chromium starts a new one with the new flag for the page.
+        /// Ending has to look like a failure (not exit code 0), or the game is never told that the page is gone.
+        /// </summary>
+        private static void FollowPages(string file, string generationText)
+        {
+            if (string.IsNullOrEmpty(file) || !int.TryParse(generationText, out int mine) || mine <= 0) return;
+            var t = new Thread(() =>
+            {
+                while (true)
+                {
+                    Thread.Sleep(CefFlags.PagePollMs);
+                    int now = CefFlags.ReadPageGeneration(file);
+                    if (now <= 0 || now == mine) continue;
+                    try { Process.GetCurrentProcess().Kill(); } catch (Exception) { }
+                    Environment.Exit(3);
+                }
+            }) { IsBackground = true, Name = "igc-page-watch" };
             t.Start();
         }
 

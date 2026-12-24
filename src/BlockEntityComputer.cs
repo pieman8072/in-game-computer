@@ -21,7 +21,10 @@ namespace IngameComputer
         public const int PacketNavigate = 1001, PacketVolume = 1002, PacketSound = 1003;
 
         public string Url = "";
-        /// <summary>Name of the player who opened the current page ("" for the home page / unknown).</summary>
+        /// <summary>
+        /// Name of the player who opened the current page ("" for the home page / unknown). For showing only ("X opened
+        /// ..."): clients decide what loads from their own records, never from this.
+        /// </summary>
         public string OpenedBy = "";
         /// <summary>Saved before 1.3.0 (no record of who opened the page): treated like another player's page.</summary>
         public const string UnknownOpener = "?";
@@ -88,7 +91,9 @@ namespace IngameComputer
 
         /// <summary>
         /// Server: set the page from address-bar text. Empty text means the home page. Returns false (with a lang key in
-        /// <paramref name="reason"/>) for things a shared screen must not open.
+        /// <paramref name="reason"/>) for things a shared screen must not open. The address is stored in its canonical
+        /// spelling (<see cref="UrlRules.Canonical"/>), and the block and allow lists are checked against that.
+        /// Clients check every address again themselves; this is the server keeping its own world tidy.
         /// </summary>
         public virtual bool TrySetUrl(string text, out string reason)
         {
@@ -120,7 +125,7 @@ namespace IngameComputer
             if (host.Length == 0 || hosts == null) return false;
             foreach (string b in hosts)
             {
-                string h = (b ?? "").Trim().ToLowerInvariant();
+                string h = UrlRules.HostEntry(b);
                 if (h.StartsWith("www.")) h = h.Substring(4);
                 if (h.Length == 0) continue;
                 if (host == h || host.EndsWith("." + h)) return true;
@@ -134,7 +139,7 @@ namespace IngameComputer
             if (host.Length == 0 || blockedHosts == null) return false;
             foreach (string b in blockedHosts)
             {
-                string h = (b ?? "").Trim().ToLowerInvariant();
+                string h = UrlRules.HostEntry(b);
                 if (h.Length == 0) continue;
                 if (host == h || host.EndsWith("." + h)) return true;
             }
@@ -188,7 +193,8 @@ namespace IngameComputer
             {
                 case PacketNavigate:
                     if (text.Length > UrlRules.MaxLength) text = text.Substring(0, UrlRules.MaxLength);
-                    // Who opened it goes out in the same update as the address (clients decide by it whether to load).
+                    // Who opened it goes out in the same update as the address, for the notice other players see
+                    // ("X opened ..."). Their games decide by their own records whether it loads, not by this name.
                     string prevBy = OpenedBy;
                     OpenedBy = fromPlayer.PlayerName ?? "";
                     if (!TrySetUrl(text, out string reason))

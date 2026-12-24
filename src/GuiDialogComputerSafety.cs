@@ -16,7 +16,7 @@ namespace IngameComputer
     {
         private readonly ScreenManager manager;
         private readonly bool firstTime;
-        private bool ask, safe, trustSingle, noShort;
+        private bool ask, safe, safeServers, trustSingle, noShort;
 
         public override string ToggleKeyCombinationCode => null;
         public override EnumDialogType DialogType => EnumDialogType.Dialog;
@@ -28,6 +28,7 @@ namespace IngameComputer
             var cfg = IngameComputerModSystem.ClientSettings;
             ask = cfg.AskBeforeOthersPages;
             safe = cfg.SafeMode;
+            safeServers = cfg.SafeModeOnServers;
             trustSingle = cfg.TrustAllInSinglePlayer;
             noShort = cfg.BlockLinkShorteners;
             Compose();
@@ -55,6 +56,7 @@ namespace IngameComputer
 
             var intro = Next(TextHeight(help, L("safety-intro"), w)); y += gap;
             var (askSw, askLabel) = Switch("safety-ask");
+            var (safeSrvSw, safeSrvLabel) = Switch("safety-safe-servers");
             var (safeSw, safeLabel) = Switch("safety-safe");
             var (shortSw, shortLabel) = Switch("safety-short");
             var (spSw, spLabel) = Switch("safety-single");
@@ -62,7 +64,7 @@ namespace IngameComputer
             var allowedLabel = Next(single ? TextHeight(text, L("safety-allowed"), w) : TextHeight(help, L("safety-allowed-server"), w)); ElementBounds allowed = single ? Next(30) : null; y += gap;
             var save = ElementBounds.Fixed(0, y, 160, 30); y += 30;
 
-            var children = new List<ElementBounds> { intro, askSw, askLabel, safeSw, safeLabel, shortSw, shortLabel, spSw, spLabel, trustedLabel, trusted, allowedLabel, save };
+            var children = new List<ElementBounds> { intro, askSw, askLabel, safeSrvSw, safeSrvLabel, safeSw, safeLabel, shortSw, shortLabel, spSw, spLabel, trustedLabel, trusted, allowedLabel, save };
             if (allowed != null) children.Add(allowed);
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
@@ -76,6 +78,8 @@ namespace IngameComputer
                     .AddStaticText(L("safety-intro"), help, intro)
                     .AddSwitch(on => ask = on, askSw, "ask")
                     .AddStaticText(L("safety-ask"), text, askLabel)
+                    .AddSwitch(on => safeServers = on, safeSrvSw, "safeservers")
+                    .AddStaticText(L("safety-safe-servers"), text, safeSrvLabel)
                     .AddSwitch(on => safe = on, safeSw, "safe")
                     .AddStaticText(L("safety-safe"), text, safeLabel)
                     .AddSwitch(on => noShort = on, shortSw, "short")
@@ -93,6 +97,7 @@ namespace IngameComputer
 
             SingleComposer.GetSwitch("ask").SetValue(ask);
             SingleComposer.GetSwitch("safe").SetValue(safe);
+            SingleComposer.GetSwitch("safeservers").SetValue(safeServers);
             SingleComposer.GetSwitch("single").SetValue(trustSingle);
             SingleComposer.GetSwitch("short").SetValue(noShort);
             SingleComposer.GetTextInput("trusted").SetValue(string.Join(", ", cfg.TrustedHosts ?? new List<string>()));
@@ -121,9 +126,9 @@ namespace IngameComputer
         private bool OnSave()
         {
             var cfg = IngameComputerModSystem.ClientSettings;
-            bool restart = cfg.SafeMode != safe && CefEnvironment.State == EngineState.Ready;
             cfg.AskBeforeOthersPages = ask;
             cfg.SafeMode = safe;
+            cfg.SafeModeOnServers = safeServers;
             cfg.TrustAllInSinglePlayer = trustSingle;
             cfg.BlockLinkShorteners = noShort;
             cfg.TrustedHosts = Hosts(SingleComposer.GetTextInput("trusted").GetText());
@@ -133,8 +138,7 @@ namespace IngameComputer
             if (capi.IsSinglePlayer && SingleComposer.GetTextInput("allowed") is GuiElementTextInput allowedInput)
                 SaveAllowedHosts(Hosts(allowedInput.GetText()));
 
-            manager.SafetyChanged();
-            if (restart) capi.ShowChatMessage(L("safety-restart"));
+            manager.SafetyChanged(); // takes effect now, safe mode included (pages reload in new processes)
             TryClose();
             return true;
         }

@@ -40,7 +40,7 @@ namespace IngameComputer
             this.capi = capi;
             this.mod = mod;
             DataDir = Path.Combine(GamePaths.DataPath, "ingamecomputer");
-            isSinglePlayer = capi.IsSinglePlayer;
+            ApplySafetySettings();
             capi.Event.RegisterRenderer(this, EnumRenderStage.Opaque, "ingamecomputer-screens");
             tickId = capi.Event.RegisterGameTickListener(_ => UpdateSessions(), 500);
             capi.Event.LeaveWorld += Dispose;
@@ -81,10 +81,10 @@ namespace IngameComputer
             if (sessions.TryGetValue(be.Pos, out var s)) s.ServerUrlChanged(be.Url);
         }
 
-        /// <summary>Only who opened the page changed (e.g. this player opened the same address): a waiting page may load now.</summary>
+        /// <summary>Only who opened the page changed (the address is the same): a waiting page may be allowed by now.</summary>
         public void OnServerOpener(BlockEntityComputer be)
         {
-            if (sessions.TryGetValue(be.Pos, out var s) && s.PendingUrl != null && s.PendingUrl == be.Url && MayLoad(be, be.Url)) s.Approve();
+            if (sessions.TryGetValue(be.Pos, out var s)) s.Recheck();
         }
 
         // ------------------------------------------------------------------ the window
@@ -114,57 +114,75 @@ namespace IngameComputer
 
         // ------------------------------------------------------------------ safety
 
-        private readonly HashSet<string> approvedSites = new HashSet<string>();
+        /// <summary>
+        /// This player's own decisions about which pages load. The server only ever supplies addresses; it is never
+        /// asked, or believed, about who opened a page (see <see cref="PageGate"/>).
+        /// </summary>
+        public PageGate Gate { get; } = new PageGate();
 
         /// <summary>
-        /// May this player's browser load <paramref name="url"/> without asking? Yes for their own pages, the server's home
-        /// page, trusted and already allowed sites, single player (if trusted) or when asking is turned off.
+        /// Nobody else can put pages on this player's screens: single player, and the world isn't opened to other
+        /// players. (A single-player world opened to LAN or the internet counts as a server.)
         /// </summary>
-        public bool MayLoad(BlockEntityComputer be, string url)
+        private bool PlayingAlone => capi.IsSinglePlayer && !capi.OpenedToLan;
+
+        /// <summary>Should pages run in safe mode in this world, by the player's settings?</summary>
+        private bool SafeModeWanted => Cfg.SafeMode || (Cfg.SafeModeOnServers && !PlayingAlone);
+
+        /// <summary>The player's safety settings, read again (world joined, Safety window saved).</summary>
+        private void ApplySafetySettings()
         {
-            if (string.IsNullOrEmpty(url) || url == "about:blank") return true;
-            if (TrustsEverything) return true;
-            string by = be?.OpenedBy ?? "";
-            if (by.Length == 0 || by == myName) return true;
-            return SiteTrusted(url);
+            Gate.SetTrustedHosts(Cfg.TrustedHosts);
+            SyncSafety();
         }
 
         /// <summary>
-        /// May a running page go to <paramref name="url"/> (link, script, redirect)? Called on CEF's thread, so it only
-        /// reads settings and thread-safe state. Short links are refused when that's on; otherwise the same rules as
-        /// <see cref="MayLoad"/>, and anything goes while this player is using the screen.
+        /// Keep the gate and safe mode in line with the settings and with who can reach this world. Runs on every
+        /// update, so opening a single-player world to other players takes effect right away.
         /// </summary>
-        public bool MayNavigate(ScreenSession s, string url)
+        private void SyncSafety()
         {
-            if (url.StartsWith("data:") || url.StartsWith("about:")) return true;
-            if (Cfg.BlockLinkShorteners && UrlRules.IsLinkShortener(url)) return false;
-            if (TrustsEverything || s.Driving) return true;
-            string by = s.Computer?.OpenedBy ?? "";
-            if (by.Length == 0 || by == myName) return true;
-            return SiteTrusted(url);
+            Gate.AskBeforeOthersPages = Cfg.AskBeforeOthersPages;
+            Gate.BlockLinkShorteners = Cfg.BlockLinkShorteners;
+            Gate.Alone = PlayingAlone && Cfg.TrustAllInSinglePlayer;
+            bool safe = SafeModeWanted;
+            if (safe == CefEnvironment.SafeMode) return;
+            // Takes effect at once, also when the engine is still running from another world: every page process is
+            // replaced and open pages come back in new ones (see CefEnvironment.SetSafeMode).
+            CefEnvironment.SetSafeMode(safe);
+            if (CefEnvironment.State == EngineState.Ready)
+                mod.Logger.Notification("Safe mode for web pages is now {0}", safe ? "on" : "off");
         }
 
-        private bool TrustsEverything => (isSinglePlayer && Cfg.TrustAllInSinglePlayer) || !Cfg.AskBeforeOthersPages;
-        private readonly bool isSinglePlayer;
-        private volatile string myName = "";
-
-        private bool SiteTrusted(string url)
+        /// <summary>
+        /// This player asks for a page themselves (typed an address, pressed Home). The game remembers the address it
+        /// expects back, so the page loads without asking when the server confirms exactly that address.
+        /// </summary>
+        public void RequestPage(BlockPos pos, string text)
         {
-            if (BlockEntityComputer.HostMatches(url, Cfg.TrustedHosts)) return true;
-            lock (approvedSites) return approvedSites.Contains(UrlRules.Host(url));
+            // The server turns the text into an address with these rules and its own settings; ours are the same in
+            // single player and the defaults otherwise. If the server answers with something else, that is not this
+            // player's page and gets the usual questions.
+            ServerConfig cfg = IngameComputerModSystem.Config ?? new ServerConfig();
+            string expected = string.IsNullOrWhiteSpace(text)
+                ? UrlRules.Normalize(cfg.HomePage, cfg.SearchUrl)
+                : UrlRules.Normalize(text.Length > UrlRules.MaxLength ? text.Substring(0, UrlRules.MaxLength) : text, cfg.SearchUrl);
+            if (expected != null) Gate.NoteOwn(expected);
+            Send(pos, BlockEntityComputer.PacketNavigate, text);
+            RecheckNotices();
         }
 
-        public void ApproveSite(string url)
+        /// <summary>Notices that stand in for pages which are allowed by now give way to them.</summary>
+        private void RecheckNotices()
         {
-            string host = UrlRules.Host(url);
-            if (host.Length > 0) lock (approvedSites) approvedSites.Add(host);
+            foreach (var s in sessions.Values.ToList()) s.Recheck();
         }
 
-        /// <summary>The safety settings changed: waiting pages that are now allowed load.</summary>
+        /// <summary>The safety settings changed: apply them; waiting pages that are now allowed load.</summary>
         public void SafetyChanged()
         {
-            foreach (var s in sessions.Values)
-                if (s.PendingUrl != null && MayLoad(s.Computer, s.PendingUrl)) s.Approve();
+            ApplySafetySettings();
+            RecheckNotices();
         }
 
         public void ShowSafety(bool firstTime)
@@ -211,10 +229,31 @@ namespace IngameComputer
             mod.Logger.Notification("Starting the web browser engine (data in {0})", DataDir);
             CefEnvironment.UserAgentMode = Cfg.UserAgent ?? "";
             CefEnvironment.DnsMode = Cfg.Dns ?? "";
-            CefEnvironment.SafeMode = Cfg.SafeMode;
+            SyncSafety();
             CefEnvironment.Begin(DataDir, InstallHelper,
                 action => capi.Event.EnqueueMainThreadTask(action, "ingamecomputer-cef"),
                 msg => mod.Logger.Notification("[browser] {0}", msg));
+        }
+
+        private bool? heldBack;
+
+        /// <summary>
+        /// The engine was started last time but never ran for long: the game most likely crashed while the browser
+        /// started. Then it isn't started just by walking up to a screen (which could crash the game on every world
+        /// load); opening a computer window still starts it.
+        /// </summary>
+        private bool HeldBackAfterCrash()
+        {
+            if (heldBack == null)
+            {
+                heldBack = CefEnvironment.StartedButNeverRan(DataDir);
+                if (heldBack == true)
+                {
+                    mod.Logger.Warning("The web browser did not finish starting last time (the game may have crashed while it started). Screens stay off until a computer is opened.");
+                    capi.ShowChatMessage(Lang.Get("ingamecomputer:engine-heldback"));
+                }
+            }
+            return heldBack == true;
         }
 
         /// <summary>Unpack the Chromium helper program for this platform from our DLL.</summary>
@@ -235,7 +274,7 @@ namespace IngameComputer
             EntityPlayer me = capi.World.Player?.Entity;
             if (me == null) return;
             Vec3d eye = me.Pos.XYZ;
-            myName = capi.World.Player?.PlayerName ?? "";
+            SyncSafety();
             double range = Cfg.ScreenRange;
 
             // Stale entries: the block entity object was replaced (keep the browser) or the computer is gone.
@@ -297,7 +336,7 @@ namespace IngameComputer
 
             if (!Cfg.EnableBrowser || wanted.Count == 0) return;
             // Walking up to a computer starts the engine only if it's already downloaded; opening one downloads it.
-            if (CefEnvironment.State == EngineState.NotStarted && CefEnvironment.IsDownloaded(DataDir)) StartEngine();
+            if (CefEnvironment.State == EngineState.NotStarted && CefEnvironment.IsDownloaded(DataDir) && !HeldBackAfterCrash()) StartEngine();
             if (CefEnvironment.State != EngineState.Ready) return;
 
             WatchHelpers();
@@ -379,9 +418,11 @@ namespace IngameComputer
             bool usingWindow = dialog != null && dialog.Pos.Equals(s.Pos) && dialog.IsOpened();
             bool touchedLately = lastTouchMs.TryGetValue(s.Pos, out long t) && Environment.TickCount64 - t < TouchDriveMs;
             if (!usingWindow && !touchedLately) return;
-            if (url.StartsWith("data:") || url == s.Computer.Url) return;
-            if (UrlRules.Normalize(url) == null) return;
-            Send(s.Pos, BlockEntityComputer.PacketNavigate, url);
+            string page = UrlRules.Canonical(url);
+            if (page == null || page == UrlRules.Canonical(s.Computer.Url)) return;
+            // Browsing on from a page this player opened is still this player's doing.
+            if (s.Mine) Gate.NoteOwn(page);
+            Send(s.Pos, BlockEntityComputer.PacketNavigate, page);
         }
 
         // ------------------------------------------------------------------ touch screens
