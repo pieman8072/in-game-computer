@@ -1,0 +1,279 @@
+INFO platform linux-x64, .NET 10.0.16, Ubuntu 26.04.1 LTS
+PASS address https://example.com is read as https://example.com/
+PASS address HTTPS://EXAMPLE.COM:443/a b is read as https://example.com/a%20b
+PASS address https://example.com:8443/x?y=1#z is read as https://example.com:8443/x?y=1#z
+PASS address https://youtube.com@evil.example/ is read as https://evil.example/
+PASS address https://b\u00FCcher.de/ is read as https://xn--bcher-kva.de/
+PASS address https://\uFF39\uFF2F\uFF35\uFF34\uFF35\uFF22\uFF25.com/ is read as https://youtube.com/
+PASS address https://\uFF11\uFF12\uFF17.\uFF10.\uFF10.\uFF11/ is read as https://127.0.0.1/
+PASS address http://2130706433/ is read as http://127.0.0.1/
+PASS address http://0x7f.1/ is read as http://127.0.0.1/
+PASS address http://[::FFFF:C0A8:0101]/ is read as http://[::ffff:192.168.1.1]/
+PASS address https://evil.example\@youtube.com/ is read as not a web address
+PASS address https://evil.example\uFF0F.youtube.com/ is read as not a web address
+PASS address https://evil.example\uFF03.youtube.com/ is read as not a web address
+PASS address https://youtube.com%2eevil.example/ is read as not a web address
+PASS address https://youtube.com\u0009.evil.example/ is read as not a web address
+PASS address http://256.1.1.1/ is read as not a web address
+PASS address http://1.2.3.4.5/ is read as not a web address
+PASS address https://example.com:0/ is read as not a web address
+PASS address file:///etc/passwd is read as not a web address
+PASS address chrome://version/ is read as not a web address
+PASS address javascript:alert(1) is read as not a web address
+PASS address data:text/html,hi is read as not a web address
+PASS address ftp://example.com/ is read as not a web address
+PASS address steam://run/1 is read as not a web address
+PASS address about:blank is read as not a web address
+PASS address (empty) is read as not a web address
+PASS address (nothing) is read as not a web address
+PASS a server may put https://example.com/ on a screen (as far as the address goes)
+PASS a server may put http://192.168.1.1/ on a screen (as far as the address goes)
+PASS a server may put about:blank on a screen (as far as the address goes)
+PASS a server can never put file:///C:/Windows/win.ini on a screen
+PASS a server can never put chrome://settings/ on a screen
+PASS a server can never put data:text/html,<script>1</script> on a screen
+PASS a server can never put javascript:1 on a screen
+PASS a server can never put about:version on a screen
+PASS a server can never put view-source:https://example.com/ on a screen
+PASS a server can never put blob:https://example.com/1 on a screen
+PASS a server can never put ms-settings:display on a screen
+PASS the browser itself may open https://example.com/
+PASS the browser itself may open data:text/html,notice
+PASS the browser itself may open about:blank
+PASS the browser itself may open blob:https://example.com/1-2
+PASS the browser itself never opens file:///etc/passwd
+PASS the browser itself never opens chrome://quit/
+PASS the browser itself never opens chrome://inducebrowsercrashforrealz/
+PASS the browser itself never opens devtools://devtools/
+PASS the browser itself never opens view-source:https://example.com/
+PASS the browser itself never opens steam://run/1
+PASS the browser itself never opens ms-msdt:/id
+PASS the browser itself never opens blob:file:///x
+PASS the browser itself never opens about:version
+PASS the browser itself never opens chrome-extension://abc/x.html
+PASS host of an address
+PASS host of something that isn't a web address is empty
+PASS a host typed into a list
+PASS http://localhost/ is an address in the player's own network
+PASS http://localhost:8096/web is an address in the player's own network
+PASS https://LOCALHOST./ is an address in the player's own network
+PASS http://127.0.0.1/ is an address in the player's own network
+PASS http://127.9.9.9:8080/ is an address in the player's own network
+PASS http://0.0.0.0/ is an address in the player's own network
+PASS http://10.0.0.5/ is an address in the player's own network
+PASS http://172.16.0.1/ is an address in the player's own network
+PASS http://172.31.255.254/ is an address in the player's own network
+PASS http://192.168.1.1/admin is an address in the player's own network
+PASS http://169.254.169.254/latest/meta-data is an address in the player's own network
+PASS http://100.64.0.1/ is an address in the player's own network
+PASS http://[::1]/ is an address in the player's own network
+PASS http://[fe80::1]/ is an address in the player's own network
+PASS http://[fd12:3456::1]/ is an address in the player's own network
+PASS http://[::ffff:10.0.0.1]/ is an address in the player's own network
+PASS http://2130706433/ is an address in the player's own network
+PASS http://0x7f.0.0.1/ is an address in the player's own network
+PASS http://017700000001/ is an address in the player's own network
+PASS https://\uFF11\uFF19\uFF12.168.1.1/ is an address in the player's own network
+PASS http://router/ is an address in the player's own network
+PASS http://nas.local/ is an address in the player's own network
+PASS http://printer.lan/ is an address in the player's own network
+PASS http://fritz.box/ is an address in the player's own network
+PASS http://pc.home.arpa/ is an address in the player's own network
+PASS http://app.localhost/ is an address in the player's own network
+PASS https://example.com/ is a public address
+PASS https://www.youtube.com/watch?v=x is a public address
+PASS http://1.1.1.1/ is a public address
+PASS http://8.8.8.8/ is a public address
+PASS http://172.32.0.1/ is a public address
+PASS http://192.169.1.1/ is a public address
+PASS http://100.128.0.1/ is a public address
+PASS http://[2001:4860:4860::8888]/ is a public address
+PASS https://localhost.example.com/ is a public address
+PASS https://my-lan.example/ is a public address
+PASS about:blank is a public address
+PASS a frame to http://192.168.1.1/ counts as the player's own network
+PASS a frame to http://127.0.0.1:8080/x?y#z counts as the player's own network
+PASS a frame to https://user:pw@10.0.0.5:8443/ counts as the player's own network
+PASS a frame to http://[::1]/ counts as the player's own network
+PASS a frame to http://[fe80::1]:81/a counts as the player's own network
+PASS a frame to http://localhost:3000/ counts as the player's own network
+PASS a frame to http://router/ counts as the player's own network
+PASS a frame to http://nas.local/x counts as the player's own network
+PASS a frame to HTTP://192.168.1.1 counts as the player's own network
+PASS a frame to http://192.168.1.1?x counts as the player's own network
+PASS a frame to http://192.168.1.1#x counts as the player's own network
+PASS a frame to http://[::1 counts as the player's own network
+PASS a frame to http:///x counts as the player's own network
+PASS a frame to https://example.com/ is not refused for being local
+PASS a frame to https://www.youtube.com/embed/x?origin=http://192.168.1.1/ is not refused for being local
+PASS a frame to https://example.com/#http://127.0.0.1/ is not refused for being local
+PASS a frame to https://example.com:8443/127.0.0.1 is not refused for being local
+PASS a frame to https://192.168.1.1.example.com/ is not refused for being local
+PASS a frame to https://[2001:4860:4860::8888]/ is not refused for being local
+PASS a frame to http://8.8.8.8/ is not refused for being local
+PASS a frame to data:text/html,http://127.0.0.1/ is not refused for being local
+PASS a frame to about:blank is not refused for being local
+PASS a frame to about:srcdoc is not refused for being local
+PASS a frame to blob:https://example.com/0b8a is not refused for being local
+PASS a frame to  is not refused for being local
+PASS a frame to (nothing) is not refused for being local
+PASS a frame to https://example.com/?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... is not refused for being local
+PASS a page nobody here asked for waits for a click
+PASS a site on the player's own list loads
+PASS a look-alike of a listed site does not
+PASS the part before @ can't borrow a listed site's name
+PASS what would load is the real site's address
+PASS about:blank loads
+PASS file:///etc/passwd from the server is refused
+PASS chrome://quit/ from the server is refused
+PASS data:text/html,<script>1</script> from the server is refused
+PASS javascript:alert(1) from the server is refused
+PASS (empty) from the server is refused
+PASS (nothing) from the server is refused
+PASS http://192.168.1.1/ from someone else is never loaded, and can't be clicked through
+PASS http://localhost:8096/ from someone else is never loaded, and can't be clicked through
+PASS http://router/ from someone else is never loaded, and can't be clicked through
+PASS http://[::1]/ from someone else is never loaded, and can't be clicked through
+PASS http://2130706433/ from someone else is never loaded, and can't be clicked through
+PASS an address this player asked for loads
+PASS another page of the same site still asks
+PASS a local address this player typed loads
+PASS another local address still doesn't
+PASS asking for something that isn't a web page changes nothing
+PASS a clicked-through site loads from then on
+PASS a local address can't be approved by a click
+PASS asking off: other players' public pages load
+PASS asking off: local addresses from others still don't
+PASS asking off: non-web addresses still don't
+PASS our own notice pages may load
+PASS a page can't go to an unknown site by itself
+PASS it can go to a listed or clicked-through site
+PASS while the player uses the screen, links go anywhere on the web
+PASS the player's own page goes where it likes
+PASS someone else's page can't walk into the player's network
+PASS unless the player clicks the link themselves
+PASS short links are refused even on the player's own page
+PASS no page may go to file:///etc/passwd, not even the player's own
+PASS no page may go to chrome://quit/, not even the player's own
+PASS no page may go to devtools://devtools/, not even the player's own
+PASS no page may go to steam://run/1, not even the player's own
+PASS a refused local address is explained as such
+PASS alone: any web page loads, local ones too
+PASS alone: non-web addresses are still refused
+PASS alone: short links are still refused when that's on
+PASS only the latest few hundred own addresses are remembered
+PASS a download with the pinned size and hash is accepted
+PASS a download with a different hash is refused, and nothing is left on disk
+PASS a download with a different size is refused, and nothing is left on disk
+PASS the restart number for page processes is written and read back
+PASS writing the number works while a page process is reading it
+PASS a missing, cut-off or damaged number is never a reason to stop a page
+PASS old profile: what sites saved is in the folder the new engine uses
+PASS old profile: nothing is done a second time, and nothing else in the folder is touched
+PASS a new profile is left alone
+INFO engine package Robust.Natives.Cef.linux-x64 154.0.34, 141528449 bytes, SHA-512 2Q3JKWdTnoUCAzbXt9NERKHDfx+fYmcyUZr7+mnZIsgstHXgwHI+PWINZj/g6lCcaKhYDU5yLvXmL/b3d3uAXw==
+INFO engine already unpacked: True
+PASS browser engine ready
+INFO engine ready after 2 s (cef dir /home/runner/work/in-game-computer/in-game-computer/cefdata/cef-154.0.34-linux-x64/runtimes/linux-x64/native)
+INFO Chromium 154.0.8037.98 (bindings built for 154.0.8037.98), profile /home/runner/work/in-game-computer/in-game-computer/cefdata/profile
+PASS the package hash check ran before anything was unpacked (or the engine was already unpacked)
+PASS the start marker is there while the engine is new
+INFO checking that a null reference is still an exception (if this is the last line, the process died of it)
+PASS a null reference in the game is still a catchable error after the engine starts
+INFO helper /home/runner/work/in-game-computer/in-game-computer/cefdata/helper/1.0.0.0-08e58152/IngameComputer.CefHelper
+INFO resources /home/runner/work/in-game-computer/in-game-computer/cefdata/cef-154.0.34-linux-x64/runtimes/linux-x64/native, locales /home/runner/work/in-game-computer/in-game-computer/cefdata/cef-154.0.34-linux-x64/runtimes/linux-x64/native/cef_resources/locales (en-US.pak found)
+INFO helper mode OtherExecute, OtherRead, GroupExecute, GroupRead, UserExecute, UserWrite, UserRead
+INFO helper run without arguments: exit 1, said: IngameComputer.CefHelper is started by the In-Game Computer mod, not by hand.
+PASS the helper refuses to run by hand, and its exit is noticed
+PASS browser created
+PASS test page loaded
+PASS page painted
+PASS page colours arrive as BGRA (red background = 0xFFFF0000)
+PASS typing reaches the page
+PASS page repaints after typing
+INFO frames painted in 1.5 s with a blinking text cursor: 3
+PASS Chromium paints at the size we asked for
+PASS backspace works
+PASS Enter submits a form
+PASS clicking a button works
+PASS mouse wheel scrolls the page
+PASS page sound is captured
+PASS captured sound is not silent
+INFO audio sample rate 48000
+INFO the new-window link is at LINK:608,317,217,34 (clicking 608,317)
+PASS new-window links open in the same screen
+PASS real website loads (example.com)
+INFO screenshot screen-linux-x64.bmp
+PASS back button history
+INFO from an earlier run on this data folder, example.com has: no cookie, no site data
+INFO a public page asking for a program on this PC, Chromium's own checks only: the page saw 'PROBE-lo0:{"ws":"error","fetch":"refused","img":"error"}'; arrived there: 2 connection(s), 0 request(s); permissions refused 1 (last: LoopbackNetwork); a frame did not reach it
+PASS a public page can't fetch from a program on this PC
+PASS nor load a picture from a program on this PC
+PASS nor open a WebSocket to a program on this PC
+PASS nor show a program on this PC in a frame
+INFO a public page asking for a device on the home network (10.1.0.210), Chromium's own checks only: the page saw 'PROBE-net0:{"fetch":"refused","ws":"error","img":"error"}'; arrived there: 3 connection(s), 1 request(s): GET /control HTTP/1.1; permissions refused 1 (last: LocalNetwork); a frame did not reach it
+PASS a public page can't fetch from a device on the home network (10.1.0.210)
+PASS nor load a picture from a device on the home network (10.1.0.210)
+PASS nor open a WebSocket to a device on the home network (10.1.0.210)
+PASS nor show a device on the home network (10.1.0.210) in a frame
+PASS unreachable site shows an error page
+PASS a screen keeps drawing after another screen on the same site was closed
+PASS deep JavaScript recursion runs without crashing the renderer
+INFO deepest recursion reached: DEEP:8000
+PASS duckduckgo.com loads without crashing the renderer
+INFO user agent mode '': the page sees 'UA/ua-page:hints[Not A(Brand 99, Chromium 154] Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36 WORKER:[{"brand":"Not A(Brand","version":"99"},{"brand":"Chromium","version":"154"}]'
+INFO   sent with the page: sec-ch-ua: "Not A(Brand";v="99", "Chromium";v="154"; sec-ch-ua-mobile: ?0; sec-ch-ua-platform: "Linux"; User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36
+INFO   sent with a picture on it: sec-ch-ua-platform: "Linux"; User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36; sec-ch-ua: "Not A(Brand";v="99", "Chromium";v="154"; sec-ch-ua-mobile: ?0
+PASS normal mode: the page sees Chrome
+PASS normal mode: Chromium's identity hints are there for this test page to see
+PASS DNS over HTTPS can be switched on (AdGuard)
+PASS with AdGuard DNS a normal site still loads
+PASS with AdGuard DNS an ad server is blocked
+INFO ad server with AdGuard DNS: ERR_CONNECTION_REFUSED (ConnectionRefused)
+INFO ad server with normal DNS again: address 'data:text/html;charset=utf-8,%3Chtml%3E%3Cbody%20style%3D%27font-family%3Asans-serif%3Bbackground%3A%231d2733%3Bcolor%3A%23e8eef5%3Bpadding%3A40px%27%3E%3Ch2%3EThis%20page%20could%20not%20be%20opened%3C%2Fh2%3E%3Cp%3Ehttps%3A%2F%2Fpagead2.googlesyndication.com%2Fpagead%2Fjs%2Fadsbygoogle.js%3C%2Fp%3E%3Cp%20style%3D%27color%3A%239fb3c8%27%3EERR_CONNECTION_REFUSED%3C%2Fp%3E%3C%2Fbody%3E%3C%2Fhtml%3E', error 
+PASS safe mode: JavaScript runs without the JIT (no WebAssembly)
+PASS switching safe mode off restarts the open page with the new setting
+INFO the open page was back with the new setting after 953 ms (its process was replaced 1 time(s))
+PASS a restart for safe mode is not counted as a page crash
+PASS a screen opened after the switch runs with safe mode off
+PASS switching safe mode back on works too
+PASS a screen opened after switching back runs with safe mode on
+PASS screens opened in the same moment as a switch all get the new setting
+PASS and none of them ran with the old setting first
+PASS the first screen follows every switch
+PASS none of these restarts was counted as a page crash
+INFO page processes started so far: 38
+PASS a page script going to a refused site is stopped
+PASS a short link is stopped
+PASS addresses that aren't web pages are refused by the browser itself
+PASS a page can't open them in a new window either
+PASS an address on this PC that someone else picked is refused
+PASS and the program on this PC was never contacted
+PASS the same address loads once this player asked for it
+PASS a public page someone else picked waits to be allowed
+PASS and loads after the click that allows it
+PASS page zoom 200 % reaches the page
+PASS page zoom back to 100 %
+PASS a second browser runs alongside
+INFO second game said: SECOND-OK profile=profile-2 title=second-ok frames=1 identity=firefox saw=UA/ua-second:no hints Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0 WORKER:[] page=[User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0] picture=[User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0]
+PASS a second game on the same data folder starts its own browser
+PASS the second game uses its own profile folder
+PASS the other identity (a game that says it is Firefox): scripts and requests see Firefox and none of Chromium's hints
+PASS the first game's browser carries on afterwards
+PASS YouTube opens (Chrome identity, safe mode)
+INFO YouTube (Chrome identity, safe mode): page loaded after 1456 ms, address 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+INFO YouTube (Chrome identity, safe mode): www.youtube.com/watch | video t=0.0 paused=true ready=0 size=0x0 err=none | player says: Sign in to confirm you’re not a bot This helps protect our community Sign in Learn more | no ad | ua=Chrome/154.0.0.0 hints=yes
+INFO YouTube (Chrome identity, safe mode): 0.0 s of sound captured, page process crashes 0, address now 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+INFO screenshot screen-youtube-linux-x64-safe.bmp
+INFO YouTube (Chrome identity, safe mode): YouTube refused to play for this machine
+PASS no page process crashed on YouTube (Chrome identity, safe mode)
+PASS YouTube opens (Chrome identity, safe mode off)
+INFO YouTube (Chrome identity, safe mode off): page loaded after 1608 ms, address 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+INFO YouTube (Chrome identity, safe mode off): www.youtube.com/watch | video t=0.0 paused=true ready=0 size=0x0 err=none | player says: Sign in to confirm you’re not a bot This helps protect our community Sign in Learn more | no ad | ua=Chrome/154.0.0.0 hints=yes
+INFO YouTube (Chrome identity, safe mode off): 0.0 s of sound captured, page process crashes 0, address now 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+INFO screenshot screen-youtube-linux-x64-normal.bmp
+INFO YouTube (Chrome identity, safe mode off): YouTube refused to play for this machine
+PASS no page process crashed on YouTube (Chrome identity, safe mode off)
+PASS the start marker is removed once the engine has run for a while
+INFO page processes started in this run: 57
+DONE 241 passed, 0 failed

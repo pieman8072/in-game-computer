@@ -1,0 +1,818 @@
+24.12.2026 10:21:09 [Notification] External Origins in load order: modorigin@~/work/in-game-computer/in-game-computer/vs/assets/creative/, modorigin@~/work/in-game-computer/in-game-computer/vs/assets/survival/, mod@ingamecomputer_1.3.5.zip, mod@vintagedoctor_1.14.0.zip
+24.12.2026 10:21:09 [Notification] Mods, sorted by dependency: game, ingamecomputer, vintagedoctor, creative, survival
+24.12.2026 10:21:09 [Server Notification] External Origins in load order: modorigin@~/work/in-game-computer/in-game-computer/vs/assets/creative/, modorigin@~/work/in-game-computer/in-game-computer/vs/assets/survival/, mod@ingamecomputer_1.3.5.zip, mod@vintagedoctor_1.14.0.zip
+24.12.2026 10:21:09 [Server Notification] Mods, sorted by dependency: game, ingamecomputer, vintagedoctor, creative, survival
+24.12.2026 10:21:09.531 [VerboseDebug] [ingamecomputer] Check for mod systems in mod /tmp/tmp.79FSfmtIXr/data/Cache/unpack/ingamecomputer_1.3.5.zip_4b947eeabb63/IngameComputer.dll
+24.12.2026 10:21:09.538 [VerboseDebug] [ingamecomputer] Loaded assembly /tmp/tmp.79FSfmtIXr/data/Cache/unpack/ingamecomputer_1.3.5.zip_4b947eeabb63/IngameComputer.dll
+24.12.2026 10:21:09.553 [VerboseDebug] Instantiate mod systems for ingamecomputer
+24.12.2026 10:21:17 [Notification]         IngameComputer.IngameComputerModSystem
+24.12.2026 10:21:17 [Notification]     Mod 'ingamecomputer_1.3.5.zip' (ingamecomputer):
+24.12.2026 10:21:17 [Notification] [ingamecomputer] SelfTestOnStart is on: the self-test will run once the world is loaded.
+24.12.2026 10:21:17 [Server Notification]         IngameComputer.IngameComputerModSystem
+24.12.2026 10:21:17 [Server Notification]     Mod 'ingamecomputer_1.3.5.zip' (ingamecomputer):
+24.12.2026 10:21:17 [Server Notification] [ingamecomputer] SelfTestOnStart is on: the self-test will run once the world is loaded.
+24.12.2026 10:21:17.220 [VerboseDebug] Starting system: IngameComputerModSystem
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] DONE 406 passed, 0 failed (game 1.22.8)
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS (empty) from the server is refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS (nothing) from the server is refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS DNS presets: AdGuard
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS DNS presets: every preset but the first has an https address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS DNS presets: normal DNS has no DoH address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS DNS: a custom https address is used as is
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS Firefox version is current (from the date)
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS GlKeys.A is 83
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Enter is 49
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS GlKeys.F1 is 10
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Keypad0 is 67
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS GlKeys.Slash is 128
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS Sounds app is rate limited
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS Sounds app plays a sound
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a block list entry may be written as an address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a clicked-through site loads from then on
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to  is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to (nothing) is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to HTTP://192.168.1.1 counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to about:blank is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to about:srcdoc is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to blob:https://example.com/0b8a is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to data:text/html,http://127.0.0.1/ is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http:///x counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://127.0.0.1:8080/x?y#z counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://192.168.1.1#x counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://192.168.1.1/ counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://192.168.1.1?x counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://8.8.8.8/ is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://[::1 counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://[::1]/ counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://[fe80::1]:81/a counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://localhost:3000/ counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://nas.local/x counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to http://router/ counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to https://192.168.1.1.example.com/ is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to https://[2001:4860:4860::8888]/ is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to https://example.com/ is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to https://example.com/#http://127.0.0.1/ is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to https://example.com/?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to https://example.com:8443/127.0.0.1 is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to https://user:pw@10.0.0.5:8443/ counts as the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a frame to https://www.youtube.com/embed/x?origin=http://192.168.1.1/ is not refused for being local
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a full-width spelling of a blocked host is still blocked
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a host typed into a list
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a local address can't be approved by a click
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a local address this player typed loads
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a look-alike of a listed site does not
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a page can't go to an unknown site by itself
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a page nobody here asked for waits for a click
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a page saved before 1.3.0 counts as opened by someone unknown (asks first)
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a refused local address is explained as such
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server can never put about:version on a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server can never put blob:https://example.com/1 on a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server can never put chrome://settings/ on a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server can never put data:text/html,<script>1</script> on a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server can never put file:///C:/Windows/win.ini on a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server can never put javascript:1 on a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server can never put ms-settings:display on a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server can never put view-source:https://example.com/ on a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server may put about:blank on a screen (as far as the address goes)
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server may put http://192.168.1.1/ on a screen (as far as the address goes)
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a server may put https://example.com/ on a screen (as far as the address goes)
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS a site on the player's own list loads
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS about:blank is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS about:blank loads
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address '' -> refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com' -> refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'about:blank' -> about:blank
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'chrome://settings' -> refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'data:text/html,hi' -> refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'example.com' -> https://example.com/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'file:///etc/passwd' -> refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'http://localhost:8080/a' -> http://localhost:8080/a
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'https://www.youtube.com/watch?v=x' -> https://www.youtube.com/watch?v=x
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'javascript:alert(1)' -> refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'localhost:8080' -> https://localhost:8080/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address 'vintage story wiki' -> https://duckduckgo.com/?q=vintage%20story%20wiki
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address (empty) is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address (nothing) is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address HTTPS://EXAMPLE.COM:443/a b is read as https://example.com/a%20b
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address about:blank is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address chrome://version/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address data:text/html,hi is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address file:///etc/passwd is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address ftp://example.com/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address http://0x7f.1/ is read as http://127.0.0.1/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address http://1.2.3.4.5/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address http://2130706433/ is read as http://127.0.0.1/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address http://256.1.1.1/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address http://[::FFFF:C0A8:0101]/ is read as http://[::ffff:192.168.1.1]/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://\uFF11\uFF12\uFF17.\uFF10.\uFF10.\uFF11/ is read as https://127.0.0.1/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://\uFF39\uFF2F\uFF35\uFF34\uFF35\uFF22\uFF25.com/ is read as https://youtube.com/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://b\u00FCcher.de/ is read as https://xn--bcher-kva.de/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://evil.example\@youtube.com/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://evil.example\uFF03.youtube.com/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://evil.example\uFF0F.youtube.com/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://example.com is read as https://example.com/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://example.com:0/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://example.com:8443/x?y=1#z is read as https://example.com:8443/x?y=1#z
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://youtube.com%2eevil.example/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://youtube.com@evil.example/ is read as https://evil.example/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address https://youtube.com\u0009.evil.example/ is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address javascript:alert(1) is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address saved and loaded
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS address steam://run/1 is read as not a web address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS allow-list empty = everything allowed
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS allow-list: a listed name before @ doesn't help another site
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS allow-list: listed site and its subdomains allowed
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS allow-list: other sites refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS alone: any web page loads, local ones too
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS alone: non-web addresses are still refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS alone: short links are still refused when that's on
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS an address this player asked for loads
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS an address two programs could read differently is refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS another local address still doesn't
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS another page of the same site still asks
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS asking for something that isn't a web page changes nothing
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS asking off: local addresses from others still don't
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS asking off: non-web addresses still don't
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS asking off: other players' public pages load
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block computer-east registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block computer-north registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block computer-south registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block computer-west registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block entity class registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block entity knows its facing
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block info text
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block name translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block screen-east registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block screen-north registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block screen-south registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS block screen-west registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS blocked host
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS blocked host refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS blocked subdomain
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS breaking drops one north-facing computer
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS browser helper for linux-x64 is in the DLL
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS browser helper for win-x64 is in the DLL
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS chrome://quit/ from the server is refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer recipe has 9 ingredients
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer recipe loaded
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-east faces east
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-east has the computer block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-east is not in the mod's creative tab
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-east uses BlockComputer
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-north faces north
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-north has the computer block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-north is in the mod's creative tab
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-north uses BlockComputer
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-south faces south
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-south has the computer block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-south is not in the mod's creative tab
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-south uses BlockComputer
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-west faces west
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-west has the computer block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-west is not in the mod's creative tab
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS computer-west uses BlockComputer
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS creative tab name translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS data:text/html,<script>1</script> from the server is refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS empty address = home page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS engine for linux-x64: one package of the pinned version
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS engine for win-x64: one package of the pinned version
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS engine package Robust.Natives.Cef.linux-x64 has a size and a SHA-512 pinned
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS engine package address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS engine package chromiumembeddedframework.runtime.win-x64 has a size and a SHA-512 pinned
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS file:///etc/passwd from the server is refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS game:sounds/block/anvil1.ogg is playable
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.dll
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS helper linux-x64 entries use forward slashes
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.dll
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.exe
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS helper win-x64 entries use forward slashes
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS host match doesn't match look-alikes
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS host match ignores www.
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS host of an address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS host of something that isn't a web address is empty
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://0.0.0.0/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://017700000001/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://0x7f.0.0.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://1.1.1.1/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://10.0.0.5/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://100.128.0.1/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://100.64.0.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://127.0.0.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://127.9.9.9:8080/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://169.254.169.254/latest/meta-data is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://172.16.0.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://172.31.255.254/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://172.32.0.1/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://192.168.1.1/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://192.168.1.1/admin is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://192.169.1.1/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://2130706433/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://2130706433/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://8.8.8.8/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://[2001:4860:4860::8888]/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://[::1]/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://[::1]/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://[::ffff:10.0.0.1]/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://[fd12:3456::1]/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://[fe80::1]/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://app.localhost/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://fritz.box/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://localhost/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://localhost:8096/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://localhost:8096/web is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://nas.local/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://pc.home.arpa/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://printer.lan/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://router/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS http://router/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS https://LOCALHOST./ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS https://\uFF11\uFF19\uFF12.168.1.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS https://example.com/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS https://localhost.example.com/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS https://my-lan.example/ is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS https://www.youtube.com/watch?v=x is a public address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS it can go to a listed or clicked-through site
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS javascript: refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS javascript:alert(1) from the server is refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS key A -> VK 0x41
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS key Backspace -> VK 0x08
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS key Enter -> VK 0x0D
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS key F5 -> VK 0x74
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-open' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-touch' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-use' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'engine-heldback' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'error-badurl' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'error-blocked' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'error-notallowed' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-go' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-home' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-sounds' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-title' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'gui-urlhint' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'info-screen-notrect' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-ask' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-intro' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-safe' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-safe-servers' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-short' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-single' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'safety-title' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'settings-detail' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-none' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-play' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-search' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'sounds-title' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'status-disabled' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'status-loading' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS lang 'status-starting' translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS new computer shows the home page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS no engine for other platforms (nothing is downloaded there)
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS no page may go to chrome://quit/, not even the player's own
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS no page may go to devtools://devtools/, not even the player's own
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS no page may go to file:///etc/passwd, not even the player's own
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS no page may go to steam://run/1, not even the player's own
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS non-sound asset refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS non-sound path refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS only the latest few hundred own addresses are remembered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS other host not blocked
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS our own notice pages may load
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS path escape refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS placed computer has its block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:gear-rusty exists
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:glass-plain exists
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:ingot-copper exists
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:metalplate-iron exists
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS removed computer leaves no block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen block entity class registered
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen centre is in front of the north face
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen picture faces north at 180 deg
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,16) faces south
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,5) faces north
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (16,10.6) faces east
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (3,10.4) faces west
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen right: east -> north
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen right: north -> west
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen size text
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 7 panels are not a rectangle
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 8 panels make 4 x 2 again
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel drops a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel facing the other way stays separate
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel has the screen block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a seventh panel copies the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: changing the page on any panel changes all
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: new panels show the wall's page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: only the bottom-left panel draws
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: picture size 1080 x 720
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: six panels join into 3 x 2
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the bottom-left panel (seen from the front) holds the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the middle of the wall is the middle of the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the top-left corner is the page's top-left
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: touching the bottom-left panel hits the page's lower left
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing east: volume is shared
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 7 panels are not a rectangle
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 8 panels make 4 x 2 again
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel drops a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel facing the other way stays separate
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel has the screen block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a seventh panel copies the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: changing the page on any panel changes all
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: new panels show the wall's page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: only the bottom-left panel draws
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: picture size 1080 x 720
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: six panels join into 3 x 2
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the bottom-left panel (seen from the front) holds the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the middle of the wall is the middle of the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the top-left corner is the page's top-left
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: touching the bottom-left panel hits the page's lower left
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing north: volume is shared
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 7 panels are not a rectangle
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 8 panels make 4 x 2 again
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel drops a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel facing the other way stays separate
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel has the screen block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a seventh panel copies the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: changing the page on any panel changes all
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: new panels show the wall's page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: only the bottom-left panel draws
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: picture size 1080 x 720
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: six panels join into 3 x 2
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the bottom-left panel (seen from the front) holds the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the middle of the wall is the middle of the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the top-left corner is the page's top-left
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: touching the bottom-left panel hits the page's lower left
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing south: volume is shared
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 7 panels are not a rectangle
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 8 panels make 4 x 2 again
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel drops a screen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel facing the other way stays separate
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel has the screen block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a seventh panel copies the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: changing the page on any panel changes all
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: new panels show the wall's page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: only the bottom-left panel draws
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: picture size 1080 x 720
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: six panels join into 3 x 2
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the bottom-left panel (seen from the front) holds the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the middle of the wall is the middle of the page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the top-left corner is the page's top-left
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: touching the bottom-left panel hits the page's lower left
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen wall facing west: volume is shared
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-east faces east
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-east has the screen block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-east selection box is a thin plate at the back
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-east uses BlockScreen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-north faces north
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-north has the screen block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-north selection box is a thin plate at the back
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-north uses BlockScreen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-south faces south
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-south has the screen block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-south selection box is a thin plate at the back
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-south uses BlockScreen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-west faces west
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-west has the screen block entity
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-west selection box is a thin plate at the back
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS screen-west uses BlockScreen
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS shape exists
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS short links are refused even on the player's own page
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS short links recognised
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS someone else's page can't walk into the player's network
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS sounds count text
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself may open about:blank
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself may open blob:https://example.com/1-2
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself may open data:text/html,notice
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself may open https://example.com/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens about:version
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens blob:file:///x
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens chrome-extension://abc/x.html
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens chrome://inducebrowsercrashforrealz/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens chrome://quit/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens devtools://devtools/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens file:///etc/passwd
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens ms-msdt:/id
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens steam://run/1
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the browser itself never opens view-source:https://example.com/
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the part before @ can't borrow a listed site's name
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the part before @ doesn't make an address an allowed site
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the player's own page goes where it likes
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS the server stores an address in its plain spelling
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS touch screen name translated
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS touch screen recipe loaded
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS touch screen recipe makes 2
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS typing an address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS unknown mod domain refused
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS unless the player clicks the link themselves
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS very wide walls are capped at 2560 pixels
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS volume at least 0
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS volume capped at 100
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS volume info text
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS volume saved and loaded
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS what would load is the real site's address
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS while the player uses the screen, links go anywhere on the web
+24.12.2026 10:21:31 [Notification] [ingamecomputer] [selftest] PASS who opened the page saved and loaded
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] DONE 406 passed, 0 failed (game 1.22.8)
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS (empty) from the server is refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS (nothing) from the server is refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS DNS presets: AdGuard
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS DNS presets: every preset but the first has an https address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS DNS presets: normal DNS has no DoH address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS DNS: a custom https address is used as is
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS Firefox version is current (from the date)
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.A is 83
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.Enter is 49
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.F1 is 10
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.Keypad0 is 67
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS GlKeys.Slash is 128
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS Sounds app is rate limited
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS Sounds app plays a sound
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a block list entry may be written as an address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a clicked-through site loads from then on
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to  is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to (nothing) is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to HTTP://192.168.1.1 counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to about:blank is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to about:srcdoc is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to blob:https://example.com/0b8a is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to data:text/html,http://127.0.0.1/ is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http:///x counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://127.0.0.1:8080/x?y#z counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://192.168.1.1#x counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://192.168.1.1/ counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://192.168.1.1?x counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://8.8.8.8/ is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://[::1 counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://[::1]/ counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://[fe80::1]:81/a counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://localhost:3000/ counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://nas.local/x counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to http://router/ counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to https://192.168.1.1.example.com/ is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to https://[2001:4860:4860::8888]/ is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to https://example.com/ is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to https://example.com/#http://127.0.0.1/ is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to https://example.com/?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to https://example.com:8443/127.0.0.1 is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to https://user:pw@10.0.0.5:8443/ counts as the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a frame to https://www.youtube.com/embed/x?origin=http://192.168.1.1/ is not refused for being local
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a full-width spelling of a blocked host is still blocked
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a host typed into a list
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a local address can't be approved by a click
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a local address this player typed loads
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a look-alike of a listed site does not
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a page can't go to an unknown site by itself
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a page nobody here asked for waits for a click
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a page saved before 1.3.0 counts as opened by someone unknown (asks first)
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a refused local address is explained as such
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server can never put about:version on a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server can never put blob:https://example.com/1 on a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server can never put chrome://settings/ on a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server can never put data:text/html,<script>1</script> on a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server can never put file:///C:/Windows/win.ini on a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server can never put javascript:1 on a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server can never put ms-settings:display on a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server can never put view-source:https://example.com/ on a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server may put about:blank on a screen (as far as the address goes)
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server may put http://192.168.1.1/ on a screen (as far as the address goes)
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a server may put https://example.com/ on a screen (as far as the address goes)
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS a site on the player's own list loads
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS about:blank is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS about:blank loads
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address '' -> refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com' -> refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'about:blank' -> about:blank
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'chrome://settings' -> refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'data:text/html,hi' -> refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'example.com' -> https://example.com/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'file:///etc/passwd' -> refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'http://localhost:8080/a' -> http://localhost:8080/a
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'https://www.youtube.com/watch?v=x' -> https://www.youtube.com/watch?v=x
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'javascript:alert(1)' -> refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'localhost:8080' -> https://localhost:8080/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address 'vintage story wiki' -> https://duckduckgo.com/?q=vintage%20story%20wiki
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address (empty) is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address (nothing) is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address HTTPS://EXAMPLE.COM:443/a b is read as https://example.com/a%20b
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address about:blank is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address chrome://version/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address data:text/html,hi is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address file:///etc/passwd is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address ftp://example.com/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address http://0x7f.1/ is read as http://127.0.0.1/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address http://1.2.3.4.5/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address http://2130706433/ is read as http://127.0.0.1/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address http://256.1.1.1/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address http://[::FFFF:C0A8:0101]/ is read as http://[::ffff:192.168.1.1]/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://\uFF11\uFF12\uFF17.\uFF10.\uFF10.\uFF11/ is read as https://127.0.0.1/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://\uFF39\uFF2F\uFF35\uFF34\uFF35\uFF22\uFF25.com/ is read as https://youtube.com/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://b\u00FCcher.de/ is read as https://xn--bcher-kva.de/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://evil.example\@youtube.com/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://evil.example\uFF03.youtube.com/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://evil.example\uFF0F.youtube.com/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://example.com is read as https://example.com/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://example.com:0/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://example.com:8443/x?y=1#z is read as https://example.com:8443/x?y=1#z
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://youtube.com%2eevil.example/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://youtube.com@evil.example/ is read as https://evil.example/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address https://youtube.com\u0009.evil.example/ is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address javascript:alert(1) is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address saved and loaded
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS address steam://run/1 is read as not a web address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS allow-list empty = everything allowed
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS allow-list: a listed name before @ doesn't help another site
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS allow-list: listed site and its subdomains allowed
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS allow-list: other sites refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS alone: any web page loads, local ones too
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS alone: non-web addresses are still refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS alone: short links are still refused when that's on
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS an address this player asked for loads
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS an address two programs could read differently is refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS another local address still doesn't
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS another page of the same site still asks
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS asking for something that isn't a web page changes nothing
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS asking off: local addresses from others still don't
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS asking off: non-web addresses still don't
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS asking off: other players' public pages load
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block computer-east registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block computer-north registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block computer-south registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block computer-west registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block entity class registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block entity knows its facing
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block info text
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block name translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block screen-east registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block screen-north registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block screen-south registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS block screen-west registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS blocked host
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS blocked host refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS blocked subdomain
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS breaking drops one north-facing computer
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS browser helper for linux-x64 is in the DLL
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS browser helper for win-x64 is in the DLL
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS chrome://quit/ from the server is refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer recipe has 9 ingredients
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer recipe loaded
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-east faces east
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-east has the computer block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-east is not in the mod's creative tab
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-east uses BlockComputer
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-north faces north
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-north has the computer block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-north is in the mod's creative tab
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-north uses BlockComputer
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-south faces south
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-south has the computer block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-south is not in the mod's creative tab
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-south uses BlockComputer
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-west faces west
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-west has the computer block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-west is not in the mod's creative tab
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS computer-west uses BlockComputer
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS creative tab name translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS data:text/html,<script>1</script> from the server is refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS empty address = home page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS engine for linux-x64: one package of the pinned version
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS engine for win-x64: one package of the pinned version
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS engine package Robust.Natives.Cef.linux-x64 has a size and a SHA-512 pinned
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS engine package address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS engine package chromiumembeddedframework.runtime.win-x64 has a size and a SHA-512 pinned
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS file:///etc/passwd from the server is refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS game:sounds/block/anvil1.ogg is playable
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.dll
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS helper linux-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS helper linux-x64 entries use forward slashes
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.dll
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.exe
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS helper win-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS helper win-x64 entries use forward slashes
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS host match doesn't match look-alikes
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS host match ignores www.
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS host of an address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS host of something that isn't a web address is empty
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://0.0.0.0/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://017700000001/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://0x7f.0.0.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://1.1.1.1/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://10.0.0.5/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://100.128.0.1/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://100.64.0.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://127.0.0.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://127.9.9.9:8080/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://169.254.169.254/latest/meta-data is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://172.16.0.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://172.31.255.254/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://172.32.0.1/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://192.168.1.1/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://192.168.1.1/admin is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://192.169.1.1/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://2130706433/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://2130706433/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://8.8.8.8/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://[2001:4860:4860::8888]/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://[::1]/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://[::1]/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://[::ffff:10.0.0.1]/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://[fd12:3456::1]/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://[fe80::1]/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://app.localhost/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://fritz.box/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://localhost/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://localhost:8096/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://localhost:8096/web is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://nas.local/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://pc.home.arpa/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://printer.lan/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://router/ from someone else is never loaded, and can't be clicked through
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS http://router/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS https://LOCALHOST./ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS https://\uFF11\uFF19\uFF12.168.1.1/ is an address in the player's own network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS https://example.com/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS https://localhost.example.com/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS https://my-lan.example/ is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS https://www.youtube.com/watch?v=x is a public address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS it can go to a listed or clicked-through site
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS javascript: refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS javascript:alert(1) from the server is refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS key A -> VK 0x41
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS key Backspace -> VK 0x08
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS key Enter -> VK 0x0D
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS key F5 -> VK 0x74
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-open' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-touch' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'blockhelp-use' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'engine-heldback' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'error-badurl' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'error-blocked' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'error-notallowed' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-go' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-home' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-sounds' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-title' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'gui-urlhint' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'info-screen-notrect' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-ask' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-intro' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-safe' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-safe-servers' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-short' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-single' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'safety-title' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'settings-detail' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'sounds-none' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'sounds-play' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'sounds-search' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'sounds-title' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'status-disabled' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'status-loading' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS lang 'status-starting' translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS new computer shows the home page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS no engine for other platforms (nothing is downloaded there)
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS no page may go to chrome://quit/, not even the player's own
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS no page may go to devtools://devtools/, not even the player's own
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS no page may go to file:///etc/passwd, not even the player's own
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS no page may go to steam://run/1, not even the player's own
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS non-sound asset refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS non-sound path refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS only the latest few hundred own addresses are remembered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS other host not blocked
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS our own notice pages may load
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS path escape refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS placed computer has its block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:gear-rusty exists
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:glass-plain exists
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:ingot-copper exists
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS recipe ingredient game:metalplate-iron exists
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS removed computer leaves no block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen block entity class registered
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen centre is in front of the north face
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen picture faces north at 180 deg
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,16) faces south
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (10.5,5) faces north
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (16,10.6) faces east
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen placed with the player at (3,10.4) faces west
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen right: east -> north
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen right: north -> west
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen size text
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 7 panels are not a rectangle
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: 8 panels make 4 x 2 again
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel drops a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel facing the other way stays separate
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a panel has the screen block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: a seventh panel copies the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: changing the page on any panel changes all
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: new panels show the wall's page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: only the bottom-left panel draws
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: picture size 1080 x 720
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: six panels join into 3 x 2
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the bottom-left panel (seen from the front) holds the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the middle of the wall is the middle of the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: the top-left corner is the page's top-left
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: touching the bottom-left panel hits the page's lower left
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing east: volume is shared
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 7 panels are not a rectangle
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: 8 panels make 4 x 2 again
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel drops a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel facing the other way stays separate
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a panel has the screen block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: a seventh panel copies the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: changing the page on any panel changes all
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: new panels show the wall's page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: only the bottom-left panel draws
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: picture size 1080 x 720
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: six panels join into 3 x 2
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the bottom-left panel (seen from the front) holds the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the middle of the wall is the middle of the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: the top-left corner is the page's top-left
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: touching the bottom-left panel hits the page's lower left
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing north: volume is shared
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 7 panels are not a rectangle
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: 8 panels make 4 x 2 again
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel drops a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel facing the other way stays separate
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a panel has the screen block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: a seventh panel copies the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: changing the page on any panel changes all
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: new panels show the wall's page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: only the bottom-left panel draws
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: picture size 1080 x 720
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: six panels join into 3 x 2
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the bottom-left panel (seen from the front) holds the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the middle of the wall is the middle of the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: the top-left corner is the page's top-left
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: touching the bottom-left panel hits the page's lower left
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing south: volume is shared
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 7 panels are not a rectangle
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: 8 panels make 4 x 2 again
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel drops a screen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel facing the other way stays separate
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a panel has the screen block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: a seventh panel copies the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: changing the page on any panel changes all
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: new panels show the wall's page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: only the bottom-left panel draws
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: picture size 1080 x 720
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: six panels join into 3 x 2
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the bottom-left panel (seen from the front) holds the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the middle of the wall is the middle of the page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: the top-left corner is the page's top-left
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: touching the bottom-left panel hits the page's lower left
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen wall facing west: volume is shared
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-east faces east
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-east has the screen block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-east selection box is a thin plate at the back
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-east uses BlockScreen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-north faces north
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-north has the screen block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-north selection box is a thin plate at the back
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-north uses BlockScreen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-south faces south
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-south has the screen block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-south selection box is a thin plate at the back
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-south uses BlockScreen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-west faces west
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-west has the screen block entity
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-west selection box is a thin plate at the back
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS screen-west uses BlockScreen
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS shape exists
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS short links are refused even on the player's own page
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS short links recognised
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS someone else's page can't walk into the player's network
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS sounds count text
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself may open about:blank
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself may open blob:https://example.com/1-2
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself may open data:text/html,notice
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself may open https://example.com/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens about:version
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens blob:file:///x
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens chrome-extension://abc/x.html
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens chrome://inducebrowsercrashforrealz/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens chrome://quit/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens devtools://devtools/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens file:///etc/passwd
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens ms-msdt:/id
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens steam://run/1
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the browser itself never opens view-source:https://example.com/
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the part before @ can't borrow a listed site's name
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the part before @ doesn't make an address an allowed site
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the player's own page goes where it likes
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS the server stores an address in its plain spelling
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS touch screen name translated
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS touch screen recipe loaded
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS touch screen recipe makes 2
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS typing an address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS unknown mod domain refused
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS unless the player clicks the link themselves
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS very wide walls are capped at 2560 pixels
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS volume at least 0
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS volume capped at 100
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS volume info text
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS volume saved and loaded
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS what would load is the real site's address
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS while the player uses the screen, links go anywhere on the web
+24.12.2026 10:21:31 [Server Notification] [ingamecomputer] [selftest] PASS who opened the page saved and loaded
