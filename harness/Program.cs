@@ -45,7 +45,7 @@ namespace IngameComputer.BrowserTest
             Directory.CreateDirectory(results);
             dataDir = data;
             helperDir = helperSrc;
-            if (args.Length > 3) CefEnvironment.UserAgentMode = args[3] == "normal" || args[3] == "safe" || args[3] == "second" ? "" : args[3];
+            if (args.Length > 3) CefEnvironment.UserAgentMode = args[3] == "normal" || args[3] == "safe" || args[3] == "nosafe" || args[3] == "second" ? "" : args[3];
             startSafe = args.Contains("safe");
             CefEnvironment.SafeMode = startSafe;
             if (args.Contains("second")) return SecondGame(data, helperSrc);
@@ -300,18 +300,47 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                     $"title '{b.Title}', renderer crashes {b.RendererRestarts - before}");
             }
 
-            // User agent: normal Chromium, or Firefox mode (Google sign-in workaround).
+            // User agent: normal Chromium, or Firefox mode (the Google sign-in workaround). Checked on a page Chromium
+            // counts as secure (one on this PC), because only those get its identity hints: a data: page never sees them,
+            // which is why an earlier version of this test noticed nothing when Chromium dropped the switch for them.
             {
-                string ua = "data:text/html;charset=utf-8," + Uri.EscapeDataString(
-                    "<html><head><title>ua</title></head><body><script>document.title='UA:'+(navigator.userAgentData?'hints ':'')+navigator.userAgent</script></body></html>");
-                b.LoadUrl(ua);
-                Wait(() => b.Title.StartsWith("UA:"), 10);
-                Add($"INFO user agent mode '{CefEnvironment.UserAgentMode}': {b.Title}");
+                using var ident = new TinyServer(Encoding.ASCII.GetBytes(IdentityPage), "text/html");
+                string Sent(string head) => SentIdentity(head);
+                bool Hints(string head) => head.IndexOf("sec-ch-ua", StringComparison.OrdinalIgnoreCase) >= 0;
+                string Open(string name) => OpenIdentityPage(b, ident, name);
+
                 if (CefEnvironment.FirefoxMode)
-                    Check("Firefox mode: the page sees Firefox and no Chromium client hints",
-                        b.Title.StartsWith("UA:Mozilla/") && b.Title.Contains("Firefox/") && !b.Title.Contains("Chrome/"), $"title '{b.Title}'");
+                {
+                    // For the record: what goes out when our own header filter is off.
+                    WebBrowser.ClientHintsLeftOn = true;
+                    string raw = Open("ua-raw");
+                    WebBrowser.ClientHintsLeftOn = false;
+                    Add($"INFO Firefox mode with our header filter off: the page sees '{raw}'; sent with the page: {Sent(ident.HeadOf("ua-raw"))}; with a picture: {Sent(ident.HeadOf("pic-ua-raw"))}");
+                }
+                string saw = Open("ua-page");
+                string pageHead = ident.HeadOf("ua-page"), pictureHead = ident.HeadOf("pic-ua-page");
+                Add($"INFO user agent mode '{CefEnvironment.UserAgentMode}': the page sees '{saw}'");
+                Add($"INFO   sent with the page: {Sent(pageHead)}");
+                Add($"INFO   sent with a picture on it: {Sent(pictureHead)}");
+                bool answered = saw.StartsWith("UA/ua-page:") && pageHead.Length > 0 && pictureHead.Length > 0;
+                if (CefEnvironment.FirefoxMode)
+                {
+                    Check("Firefox mode: the page sees Firefox", answered && saw.Contains("Firefox/") && !saw.Contains("Chrome/"), $"title '{saw}'");
+                    Check("Firefox mode: scripts find none of Chromium's identity hints (navigator.userAgentData is gone)", saw.StartsWith("UA/ua-page:no hints "), $"title '{saw}'");
+                    Check("Firefox mode: in a worker, where it can't be removed, it doesn't name Chromium", saw.Contains(" WORKER:") && !saw.Contains("Chromium"), $"title '{saw}'");
+                    Check("Firefox mode: requests say Firefox", answered && pageHead.Contains("Firefox/") && !pageHead.Contains("Chrome/") && pictureHead.Contains("Firefox/") && !pictureHead.Contains("Chrome/"),
+                        $"page: {Sent(pageHead)} | picture: {Sent(pictureHead)}");
+                    Check("Firefox mode: requests carry none of Chromium's identity headers (Sec-CH-UA)", answered && !Hints(pageHead) && !Hints(pictureHead),
+                        $"page: {Sent(pageHead)} | picture: {Sent(pictureHead)}");
+                }
                 else
-                    Check("normal mode: the page sees Chrome", b.Title.Contains("Chrome/"), $"title '{b.Title}'");
+                {
+                    Check("normal mode: the page sees Chrome", answered && saw.Contains("Chrome/"), $"title '{saw}'");
+                    // If this ever fails, the test page can't see the hints any more and the Firefox-mode checks prove nothing.
+                    Check("normal mode: Chromium's identity hints are there for this test page to see",
+                        saw.StartsWith("UA/ua-page:hints[") && saw.Contains("Chromium") && Hints(pageHead) && Hints(pictureHead),
+                        $"title '{saw}' | page: {Sent(pageHead)} | picture: {Sent(pictureHead)}");
+                }
             }
 
             // Encrypted DNS with an ad-blocking provider (settings window): normal sites load, ad servers don't.
@@ -488,11 +517,121 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                 Add("INFO second game said: " + verdict);
                 Check("a second game on the same data folder starts its own browser", code == 0 && verdict.StartsWith("SECOND-OK"), $"exit {code}: {verdict}");
                 Check("the second game uses its own profile folder", verdict.Contains("profile=profile-2"), verdict);
+                if (CefEnvironment.FirefoxMode)
+                    Check("the other identity (a game in normal mode): Chromium's identity hints are there",
+                        verdict.Contains("identity=normal") && verdict.Contains("saw=UA/ua-second:hints[") && verdict.Contains("sec-ch-ua"), verdict);
+                else
+                    Check("the other identity (a game that says it is Firefox): scripts and requests see Firefox and none of Chromium's hints",
+                        verdict.Contains("identity=firefox") && verdict.Contains("saw=UA/ua-second:no hints ") && verdict.Contains("Firefox/")
+                        && verdict.Contains("page=[User-Agent:") && verdict.Contains("picture=[User-Agent:")
+                        && !verdict.Contains("sec-ch-ua") && !verdict.Contains("Chromium") && !verdict.Contains("Chrome/"), verdict);
                 if (code != 0) Add("INFO second game output: " + said.Replace('\n', '|'));
                 string again = "data:text/html;charset=utf-8," + Uri.EscapeDataString("<html><head><title>still-here</title></head><body>1</body></html>");
                 b.LoadUrl(again);
                 Check("the first game's browser carries on afterwards", Wait(() => b.Title == "still-here", 15), $"title '{b.Title}'");
             }
+
+            // YouTube, the site these screens are used for most: in this run's identity (Windows: says it is Firefox,
+            // Linux: Chrome) and with safe mode both on and off.
+            YouTubeTest(b, px);
+        }
+
+        /// <summary>
+        /// A page that reports who the browser says it is: to scripts (navigator.userAgent, navigator.userAgentData, the
+        /// same inside a worker) and, through the requests for the page and a picture on it, to servers.
+        /// </summary>
+        private const string IdentityPage = "<html><head><title>ua</title></head><body><script>" +
+            "var name=location.pathname.slice(1);var img=new Image();img.src='/pic-'+name;window.keep=img;" +
+            "var d=navigator.userAgentData;" +
+            "var t='UA/'+name+':'+(d?'hints['+d.brands.map(function(x){return x.brand+' '+x.version}).join(', ')+'] ':'no hints ')+navigator.userAgent;" +
+            "document.title=t;" +
+            "try{var w=new Worker(URL.createObjectURL(new Blob([\"postMessage(navigator.userAgentData?JSON.stringify(navigator.userAgentData.brands):'none')\"])));" +
+            "w.onmessage=function(e){document.title=t+' WORKER:'+e.data}}catch(e){document.title=t+' WORKER:failed '+e}</script></body></html>";
+
+        /// <summary>The identity headers in a request: User-Agent and Chromium's Sec-CH-UA family.</summary>
+        private static string SentIdentity(string head) => string.Join("; ", head.Split('\n').Select(l => l.Trim())
+            .Where(l => l.StartsWith("sec-ch-ua", StringComparison.OrdinalIgnoreCase) || l.StartsWith("user-agent", StringComparison.OrdinalIgnoreCase)));
+
+        private static string OpenIdentityPage(WebBrowser b, TinyServer ident, string name)
+        {
+            b.LoadUrl(ident.Url + name);
+            Wait(() => b.Title.StartsWith("UA/" + name + ":") && b.Title.Contains(" WORKER:"), 15);
+            Wait(() => ident.WasAsked("pic-" + name), 5);
+            return b.Title;
+        }
+
+        private const string YouTubeReport = @"(function(){
+var v=document.querySelector('video');
+var e=document.querySelector('.ytp-error,yt-playability-error-supported-renderers');
+var parts=[location.hostname+location.pathname];
+parts.push(v?('video t='+v.currentTime.toFixed(1)+' paused='+v.paused+' ready='+v.readyState+' size='+v.videoWidth+'x'+v.videoHeight+' err='+(v.error?v.error.code:'none')):'no video element');
+var msg=e?(e.innerText||'').replace(/\s+/g,' ').trim().slice(0,140):'';
+parts.push(msg?('player says: '+msg):'no player message');
+if(!v){parts.push('page says: '+(document.body?(document.body.innerText||'').replace(/\s+/g,' ').trim().slice(0,160):'(no body)'));}
+parts.push(document.querySelector('.ad-showing')?'ad showing':'no ad');
+var m=navigator.userAgent.match(/(Firefox|Chrome)\/[0-9.]+/);
+parts.push('ua='+(m?m[0]:'?')+' hints='+(navigator.userAgentData?'yes':'no'));
+document.title='TAG'+parts.join(' | ');
+})()";
+
+        /// <summary>Open a short, always-available YouTube video and see whether it really plays (time moves on, sound arrives).</summary>
+        private static void YouTubeTest(WebBrowser b, int[] px)
+        {
+            const string video = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
+            string identity = CefEnvironment.FirefoxMode ? "says it is Firefox" : "Chrome identity";
+            bool startSafe = CefEnvironment.SafeMode;
+            foreach (bool safe in new[] { startSafe, !startSafe })
+            {
+                string mode = identity + (safe ? ", safe mode" : ", safe mode off");
+                try
+                {
+                    if (CefEnvironment.SafeMode != safe)
+                    {
+                        CefEnvironment.SetSafeMode(safe);
+                        System.Threading.Thread.Sleep(5500); // past the window in which a page process ending is not counted as a crash
+                    }
+                    b.LoadUrl("about:blank");
+                    Wait(() => b.Address == "about:blank", 8);
+                    int crashes = b.RendererRestarts;
+                    long sound = Interlocked.Read(ref b.Audio.TotalFrames);
+                    b.LastError = null;
+                    var took = Stopwatch.StartNew();
+                    b.LoadUrl(video);
+                    bool opened = Wait(() => b.Address.Contains("youtube.com/") && !b.IsLoading, 60);
+                    Check($"YouTube opens ({mode})", opened && b.LastError == null, $"address '{b.Address}', error {b.LastError}, loading {b.IsLoading}");
+                    Add($"INFO YouTube ({mode}): page loaded after {took.ElapsedMilliseconds} ms, address '{b.Address}'");
+
+                    string report = "(the page never answered)";
+                    double previous = -1;
+                    bool playing = false;
+                    for (int i = 0; i < 12 && !playing; i++)
+                    {
+                        System.Threading.Thread.Sleep(4000);
+                        string tag = "YT" + i + ":";
+                        b.ExecuteJavaScript(YouTubeReport.Replace("TAG", tag));
+                        if (!Wait(() => b.Title.StartsWith(tag), 4)) continue;
+                        report = b.Title.Substring(tag.Length);
+                        if (report.Contains("player says:")) break; // YouTube won't play here (see below): no point waiting
+                        var m = System.Text.RegularExpressions.Regex.Match(report, @"video t=([0-9.]+) paused=(true|false)");
+                        if (!m.Success) continue;
+                        double t = double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+                        if (previous >= 0 && t > previous + 1) playing = true;
+                        previous = t;
+                    }
+                    double seconds = (Interlocked.Read(ref b.Audio.TotalFrames) - sound) / (double)Math.Max(1, b.Audio.SampleRate);
+                    Add($"INFO YouTube ({mode}): {report}");
+                    Add($"INFO YouTube ({mode}): {seconds:0.0} s of sound captured, page process crashes {b.RendererRestarts - crashes}, address now '{b.Address}'");
+                    b.TakeFrame(px);
+                    SaveBmp(px, 1280, 720, Path.Combine(results, $"screen-youtube-{CefEnvironment.Rid}-{(safe ? "safe" : "normal")}.bmp"));
+                    // YouTube asks machines in data centres (like the ones these tests run on) to sign in before it plays
+                    // anything, whatever the browser. So playing is reported, not required; opening and not crashing is.
+                    Add($"INFO YouTube ({mode}): {(playing ? "the video PLAYS" : report.Contains("player says:") ? "YouTube refused to play for this machine" : "the video did not start playing")}");
+                    Check($"no page process crashed on YouTube ({mode})", b.RendererRestarts == crashes, $"{b.RendererRestarts - crashes} crash(es)");
+                }
+                catch (Exception e) { Fail($"YouTube test ({mode})", e.ToString()); }
+            }
+            if (CefEnvironment.SafeMode != startSafe) CefEnvironment.SetSafeMode(startSafe);
+            b.LoadUrl("about:blank");
         }
 
         /// <summary>The page in <paramref name="b"/> (a public one) asks for things on <paramref name="local"/> in four ways.</summary>
@@ -701,7 +840,16 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             string page = "data:text/html;charset=utf-8," + Uri.EscapeDataString("<html><head><title>second-ok</title></head><body>2</body></html>");
             var b = new WebBrowser(page, 320, 200, 10, captureAudio: false);
             bool ok = Wait(() => b.Title == "second-ok" && b.FramesPainted > 0, 30);
-            Console.WriteLine($"SECOND-{(ok ? "OK" : "FAIL")} profile={Path.GetFileName(CefEnvironment.ProfileDir)} title={b.Title} frames={b.FramesPainted}");
+            string first = b.Title;
+            string identity = "(not asked)";
+            if (ok)
+            {
+                using var ident = new TinyServer(Encoding.ASCII.GetBytes(IdentityPage), "text/html");
+                string saw = OpenIdentityPage(b, ident, "ua-second");
+                identity = $"saw={saw} page=[{SentIdentity(ident.HeadOf("ua-second"))}] picture=[{SentIdentity(ident.HeadOf("pic-ua-second"))}]";
+            }
+            Console.WriteLine($"SECOND-{(ok ? "OK" : "FAIL")} profile={Path.GetFileName(CefEnvironment.ProfileDir)} title={first} frames={b.FramesPainted} " +
+                $"identity={(CefEnvironment.FirefoxMode ? "firefox" : "normal")} {identity}");
             Console.Out.Flush();
             Environment.Exit(ok ? 0 : 3);
             return 0;
@@ -713,7 +861,8 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             var psi = new ProcessStartInfo(Environment.ProcessPath) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
             string self = typeof(Program).Assembly.Location;
             if (Path.GetFileNameWithoutExtension(Environment.ProcessPath).Equals("dotnet", StringComparison.OrdinalIgnoreCase)) psi.ArgumentList.Add(self);
-            foreach (string a in new[] { dataDir, helperDir, results, "normal", startSafe ? "safe" : "nosafe", "second" }) psi.ArgumentList.Add(a);
+            // The second game runs with the other identity, so both are tried on both platforms.
+            foreach (string a in new[] { dataDir, helperDir, results, CefEnvironment.FirefoxMode ? "normal" : "firefox", startSafe ? "safe" : "nosafe", "second" }) psi.ArgumentList.Add(a);
             var output = new StringBuilder();
             using var p = new Process { StartInfo = psi };
             p.OutputDataReceived += (_, e) => { if (e.Data != null) lock (output) output.AppendLine(e.Data); };
@@ -742,6 +891,10 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             private readonly string type;
             private int hits, requests;
             private readonly List<string> asked = new List<string>();
+            private readonly List<string> heads = new List<string>();
+            /// <summary>Everything the browser sent with the first request for <paramref name="path"/> (request line and headers), or "".</summary>
+            public string HeadOf(string path) => HeadsOf(path).FirstOrDefault() ?? "";
+            public string[] HeadsOf(string path) { lock (asked) return heads.Where(h => h.Split('\r', '\n')[0].Contains("/" + path + " ")).ToArray(); }
             /// <summary>Connections made to this server (a browser can connect ahead of time without asking for anything).</summary>
             public int Hits => Volatile.Read(ref hits);
             /// <summary>Connections that went on to send a request.</summary>
@@ -787,7 +940,7 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
                                 req.Append(Encoding.ASCII.GetString(buf, 0, n));
                             if (req.Length == 0) continue; // connected and left (or still waiting) without asking for anything
                             Interlocked.Increment(ref requests);
-                            lock (asked) asked.Add(req.ToString().Split('\r', '\n')[0]);
+                            lock (asked) { asked.Add(req.ToString().Split('\r', '\n')[0]); heads.Add(req.ToString()); }
                             byte[] head = Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: {type}\r\nContent-Length: {body.Length}\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
                             s.Write(head, 0, head.Length);
                             s.Write(body, 0, body.Length);

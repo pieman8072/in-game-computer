@@ -308,7 +308,8 @@ namespace IngameComputer.Browser
             public Requests(WebBrowser o) { this.o = o; }
 
             protected override CefResourceRequestHandler GetResourceRequestHandler(CefBrowser browser, CefFrame frame, CefRequest request,
-                bool isNavigation, bool isDownload, string requestInitiator, ref bool disableDefaultHandling) => null;
+                bool isNavigation, bool isDownload, string requestInitiator, ref bool disableDefaultHandling) =>
+                CefEnvironment.FirefoxMode && !ClientHintsLeftOn ? NoClientHints.Instance : null;
 
             protected override bool OnBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, bool userGesture, bool isRedirect)
             {
@@ -351,6 +352,41 @@ namespace IngameComputer.Browser
                 int hold = CefEnvironment.PageHoldMs;
                 if (hold <= 0) browser.Reload();
                 else CefEnvironment.PostUi(() => { if (!o.disposed) browser.Reload(); }, hold);
+            }
+        }
+
+        /// <summary>Tests only: leave Chromium's identity headers on in Firefox mode, to see what would go out otherwise.</summary>
+        public static volatile bool ClientHintsLeftOn;
+
+        /// <summary>
+        /// Firefox mode: next to the User-Agent header that says Firefox, Chromium names itself in "Sec-CH-UA" headers
+        /// on every request (Firefox sends none). Take them off. Until Chromium 120 a switch did this; see CefFlags.Apply.
+        /// </summary>
+        private sealed class NoClientHints : CefResourceRequestHandler
+        {
+            public static readonly NoClientHints Instance = new NoClientHints();
+
+            protected override CefCookieAccessFilter GetCookieAccessFilter(CefBrowser browser, CefFrame frame, CefRequest request) => null;
+
+            protected override CefReturnValue OnBeforeResourceLoad(CefBrowser browser, CefFrame frame, CefRequest request, CefCallback callback)
+            {
+                try
+                {
+                    if (!request.IsReadOnly)
+                    {
+                        var headers = request.GetHeaderMap();
+                        bool changed = false;
+                        foreach (string name in headers.AllKeys)
+                        {
+                            if (name == null || !name.StartsWith("sec-ch-ua", StringComparison.OrdinalIgnoreCase)) continue;
+                            headers.Remove(name);
+                            changed = true;
+                        }
+                        if (changed) request.SetHeaderMap(headers);
+                    }
+                }
+                catch (Exception) { }
+                return CefReturnValue.Continue;
             }
         }
 

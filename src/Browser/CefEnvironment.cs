@@ -243,6 +243,8 @@ namespace IngameComputer.Browser
                     commandLine.AppendSwitch(CefFlags.PageGenerationSwitch, pageGeneration.ToString());
                 }
             }
+            // Firefox mode: the helper takes navigator.userAgentData away from pages (see CefFlags.IdentitySwitch).
+            if (FirefoxMode) commandLine.AppendSwitch(CefFlags.IdentitySwitch, "firefox");
             if (safe)
             {
                 // Page processes take the V8 flags from their own command line. Keep any flags that are already there.
@@ -819,6 +821,9 @@ namespace IngameComputer.Browser
         public const string PageFileSwitch = "igc-page-file";
         public const string PageGenerationSwitch = "igc-page-gen";
         public const string PageFileName = "page-generation.txt";
+        /// <summary>Page processes only: "firefox" when the browser says it is Firefox (the helper then hides
+        /// navigator.userAgentData from pages).</summary>
+        public const string IdentitySwitch = "igc-identity";
         /// <summary>How often (ms) a page process looks at the file.</summary>
         public const int PagePollMs = 250;
 
@@ -870,8 +875,19 @@ namespace IngameComputer.Browser
             cl.AppendSwitch("autoplay-policy", "no-user-gesture-required");
             // CalculateNativeWinOcclusion: Chromium decides an off-screen browser is "covered" while a full-screen game
             // window is in front and stops painting it (pages froze in game on Windows, only navigation repainted).
-            // Firefox mode: also no Sec-CH-UA headers / navigator.userAgentData, which would still say "Chromium".
-            cl.AppendSwitch("disable-features", "CalculateNativeWinOcclusion" + (CefEnvironment.FirefoxMode ? ",UserAgentClientHint" : ""));
+            cl.AppendSwitch("disable-features", "CalculateNativeWinOcclusion");
+            // Firefox mode. Besides the User-Agent text, Chromium names itself in "client hints": Sec-CH-UA request
+            // headers and navigator.userAgentData, which Firefox doesn't have at all. Up to Chromium 120 one switch
+            // (--disable-features=UserAgentClientHint) turned both off; that switch no longer exists. Now:
+            // - WebBrowser takes the headers off every request it sees (NoClientHints),
+            // - the helper deletes navigator.userAgentData in every page and frame (IdentitySwitch),
+            // - and for what neither reaches (workers, requests made by service workers), this feature makes the
+            //   hints empty instead of saying "Chromium" when the user agent was set by us.
+            if (CefEnvironment.FirefoxMode)
+            {
+                string on = cl.GetSwitchValue("enable-features");
+                cl.AppendSwitch("enable-features", string.IsNullOrEmpty(on) ? "UACHOverrideBlank" : on + ",UACHOverrideBlank");
+            }
             // Never slow a page down for being "in the background": it is always on a screen in the world.
             cl.AppendSwitch("disable-backgrounding-occluded-windows");
             cl.AppendSwitch("disable-renderer-backgrounding");

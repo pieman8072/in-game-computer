@@ -27,7 +27,8 @@ namespace IngameComputer.CefHelper
             CefEnvironment.InstallNativeResolver(cefDir);
             if (CefEnvironment.IsWindows) CefRuntime.Load(cefDir); else CefRuntime.Load();
             var mainArgs = new CefMainArgs(new[] { "IngameComputer.CefHelper" }.Concat(args).ToArray());
-            return CefRuntime.ExecuteProcess(mainArgs, new HelperApp(), IntPtr.Zero);
+            bool firefox = string.Equals(Switch(args, CefFlags.IdentitySwitch), "firefox", StringComparison.OrdinalIgnoreCase);
+            return CefRuntime.ExecuteProcess(mainArgs, new HelperApp(firefox), IntPtr.Zero);
         }
 
         private static string Switch(string[] args, string name)
@@ -78,6 +79,30 @@ namespace IngameComputer.CefHelper
             t.Start();
         }
 
-        private sealed class HelperApp : CefApp { }
+        private sealed class HelperApp : CefApp
+        {
+            private readonly CefRenderProcessHandler pages;
+            public HelperApp(bool firefox) { pages = firefox ? new FirefoxPages() : null; }
+            protected override CefRenderProcessHandler GetRenderProcessHandler() => pages;
+        }
+
+        /// <summary>
+        /// Firefox mode (page processes only): Firefox has no navigator.userAgentData, and Chromium's would say
+        /// "Chromium". Take it away in every page and frame before any of the page's own scripts run. (Workers can't
+        /// be reached from here; there the hints are empty instead, see CefFlags.Apply.)
+        /// </summary>
+        private sealed class FirefoxPages : CefRenderProcessHandler
+        {
+            protected override void OnContextCreated(CefBrowser browser, CefFrame frame, CefV8Context context)
+            {
+                try
+                {
+                    context.TryEval("delete Navigator.prototype.userAgentData;", "", 1, out CefV8Value result, out CefV8Exception error);
+                    result?.Dispose();
+                    error?.Dispose();
+                }
+                catch (Exception) { }
+            }
+        }
     }
 }

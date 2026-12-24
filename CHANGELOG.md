@@ -2,6 +2,11 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.3.5] - 2026-12-24
+
+### Fixed
+- **Browser identity "Firefox" hides the browser's real name again.** In 1.3.4 the browser said it was Firefox in one place (its User-Agent) but still named itself Chromium in a second place websites can read (Chromium's "client hints"), because the newer Chromium no longer has the switch that turned those off. A site that compares the two can tell, and that may be enough for Google's sign-in to refuse the browser. The hints are now taken off every request and hidden from page scripts, as they were before 1.3.4.
+
 ## [1.3.4] - 2026-12-24
 
 A security update. Nothing about how you use the computers changes, apart from a few more pages asking before they load.

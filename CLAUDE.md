@@ -32,8 +32,13 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
       (a new one starts empty), and watching it costs CPU every second.
     - Flags in `CefFlags`: no GPU (software compositing so Chromium never touches the game's GL context), autoplay
       without a gesture, `no-zygote` on Linux (every child runs the helper's `Main`). `UserAgentMode` "firefox" (client
-      config `UserAgent`, `.igc useragent`): Firefox UA + `UserAgentClientHint` disabled, a Google sign-in workaround
-      (Google blocks CEF); CI's Windows harness runs in it.
+      config `UserAgent`, `.igc useragent`): a Google sign-in workaround (Google blocks CEF); CI's Windows harness runs
+      in it. It is the Firefox UA string **plus hiding Chromium's client hints**, which name Chromium whatever the UA
+      says. `--disable-features=UserAgentClientHint` did that up to CEF 120; the feature is gone (1.3.4 shipped with
+      the hints showing). Now: `WebBrowser.NoClientHints` (a `CefResourceRequestHandler`, Firefox mode only) removes
+      the `Sec-CH-UA*` request headers; the helper gets `--igc-identity=firefox` and deletes
+      `Navigator.prototype.userAgentData` in `OnContextCreated` (every page and frame); `UACHOverrideBlank` is enabled
+      so what neither reaches (workers, service-worker requests) has empty hints instead of "Chromium".
     - Preferences set in `OnContextInitialized` (UI thread): DNS over HTTPS (`dns_over_https.mode/templates`, live
       switchable; harness checks AdGuard blocks an ad server) and `net.network_prediction_options` = 2. CEF attaches
       all of Chrome's tab helpers to off-screen browsers, and the loading predictor opened a connection to an address
@@ -109,8 +114,16 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
   like the mod (cached), starts it with the real helper and checks painting/BGRA, typing, backspace, Enter, click,
   wheel scroll, captured sound, target=_blank, example.com, error page, a second browser, the page gate end to end,
   live safe-mode switching, refused non-web addresses, what a public page can reach on this PC and on the runner's
-  private address (fetch, picture, WebSocket, frame), a second game on the same data folder; screenshot
-  `screen-<rid>.png`. Linux runs in safe mode, Windows in Firefox mode.
+  private address (fetch, picture, WebSocket, frame), a second game on the same data folder (run with the other
+  identity, so Firefox mode and normal mode are both tried on both platforms), who the browser says it is to scripts,
+  workers and servers, YouTube opening without a page-process crash in both safe-mode settings; screenshots
+  `screen-<rid>.png`, `screen-youtube-*.png`. Linux runs in safe mode, Windows in Firefox mode.
+  - YouTube never *plays* in CI: it tells data-centre machines to sign in ("confirm you're not a bot"), whatever the
+    browser. Playback is reported as INFO only; the user's game is the only real test.
+  - Identity checks must run on a page Chromium counts as a secure context (the harness's `http://127.0.0.1` server):
+    a `data:` page has no `navigator.userAgentData` and gets no `Sec-CH-UA` headers in any mode, so a test there
+    passes whatever happens (how the 1.3.4 regression got through). The normal-mode run asserts the hints are
+    visible to the test page.
 - **Upgrade test**: on branches named `ci/upgrade*` the browser job first builds and runs release `UPGRADE_FROM`'s
   harness on the same data folder (`tools/upgrade_plant.py` makes it leave a cookie and site data on example.com),
   then the new one: the new engine must start on the old profile, remove the old engine folder, and it reports what
