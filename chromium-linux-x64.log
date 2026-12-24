@@ -1,0 +1,39 @@
+[4529:4557:1224/100013.702564:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4557:1224/100013.705485:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4557:1224/100013.712849:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4552:1224/100013.736138:WARNING:chrome/browser/signin/account_consistency_mode_manager.cc:74] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
+[4529:4557:1224/100013.747160:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4552:1224/100013.775715:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4557:1224/100013.775823:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4552:1224/100013.775928:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4557:1224/100013.776383:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4552:1224/100013.777085:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4552:1224/100013.786626:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4557:1224/100013.788173:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4552:1224/100013.793575:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4552:1224/100013.795321:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4557:1224/100013.795361:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4552:1224/100013.796294:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4552:1224/100013.796405:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
+[4529:4552:1224/100013.796414:WARNING:dbus/property.cc:174] GetAll request failed for: org.freedesktop.UPower.Device
+[4529:4552:1224/100013.796794:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4557:1224/100013.796875:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4552:1224/100013.813850:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4557:1224/100013.815542:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4529:4552:1224/100013.817358:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4529:4552:1224/100013.817385:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[4571:4571:1224/100013.829794:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1660] drmGetDevices2() has not found any devices
+[4571:4571:1224/100013.832272:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[4642:4642:1224/100013.963568:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4643:4643:1224/100013.978222:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4688:4688:1224/100014.136212:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4711:4711:1224/100014.297669:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4713:4713:1224/100014.302128:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4756:4756:1224/100014.469342:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4782:4782:1224/100015.371144:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4843:4843:1224/100021.036592:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4842:4842:1224/100021.055121:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4855:4855:1224/100021.060886:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4949:4949:1224/100025.783381:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4970:4970:1224/100025.921268:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5011:5011:1224/100031.263797:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.

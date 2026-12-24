@@ -1,0 +1,23 @@
+Archive:  bin/Release/ingamecomputer_1.3.5.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     1016  2026-12-24 09:59   modicon.png
+  1125376  2026-12-24 09:59   IngameComputer.dll
+    16388  2026-12-24 09:59   CHANGELOG.md
+      404  2026-12-24 09:59   modinfo.json
+     1079  2026-12-24 09:59   LICENSE-CefGlue.txt
+   771480  2026-12-24 09:59   IngameComputer.pdb
+     4450  2026-12-24 09:59   assets/ingamecomputer/lang/en.json
+     2033  2026-12-24 09:59   assets/ingamecomputer/blocktypes/screen.json
+     1663  2026-12-24 09:59   assets/ingamecomputer/blocktypes/computer.json
+     1322  2026-12-24 09:59   assets/ingamecomputer/shapes/block/screen.json
+     8065  2026-12-24 09:59   assets/ingamecomputer/shapes/block/computer.json
+      465  2026-12-24 09:59   assets/ingamecomputer/recipes/grid/screen.json
+      553  2026-12-24 09:59   assets/ingamecomputer/recipes/grid/computer.json
+      989  2026-12-24 09:59   assets/ingamecomputer/textures/block/screen.png
+      889  2026-12-24 09:59   assets/ingamecomputer/textures/block/keys.png
+     1357  2026-12-24 09:59   assets/ingamecomputer/textures/block/led.png
+     1082  2026-12-24 09:59   assets/ingamecomputer/textures/block/case.png
+     1201  2026-12-24 09:59   assets/ingamecomputer/textures/block/stand.png
+---------                     -------
+  1939812                     18 files
