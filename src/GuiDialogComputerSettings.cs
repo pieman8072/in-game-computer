@@ -209,8 +209,6 @@ namespace IngameComputer
             bool engineRunning = CefEnvironment.State == EngineState.Ready;
             if (engineRunning && CefEnvironment.FirefoxModeFor(Cfg.UserAgent) != CefEnvironment.FirefoxMode)
                 note += L("settings-restart") + "\n";
-            if (engineRunning && Cfg.SafeMode != CefEnvironment.RunningSafeMode)
-                note += L("settings-restart-safe") + "\n";
             if (engineRunning && !string.IsNullOrEmpty(CefEnvironment.DnsStatus))
                 note += L("settings-dns-now", CefEnvironment.DnsStatus);
             SingleComposer.GetDynamicText("notes")?.SetNewText(note.Trim());

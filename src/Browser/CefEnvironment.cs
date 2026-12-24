@@ -6,6 +6,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Xilium.CefGlue;
@@ -14,15 +16,28 @@ namespace IngameComputer.Browser
 {
     public enum EngineState { NotStarted, Downloading, Extracting, Starting, Ready, Failed, Unsupported }
 
+    /// <summary>One nuget.org package of the browser engine, with the SHA-512 nuget.org publishes for it (base64).</summary>
+    public sealed class EnginePackage
+    {
+        public readonly string Id, Version, Sha512;
+        public readonly long Size;
+        public EnginePackage(string id, string version, long size, string sha512) { Id = id; Version = version; Size = size; Sha512 = sha512; }
+    }
+
     /// <summary>
     /// Owns the one Chromium (CEF) runtime of this process: downloads the matching CEF build from nuget.org on first use,
-    /// unpacks the helper subprocess and starts CEF. CEF can only be started once per process, so this is static and
-    /// survives leaving and re-joining worlds. Has no Vintage Story references (CI tests it outside the game).
+    /// checks it against the pinned hash, unpacks the helper subprocess and starts CEF. CEF can only be started once per
+    /// process, so this is static and survives leaving and re-joining worlds. Has no Vintage Story references (CI tests
+    /// it outside the game).
     /// </summary>
     public static class CefEnvironment
     {
-        /// <summary>CEF build the bindings (CefGlue, pinned in tools/fetch_cefglue.sh) were generated for.</summary>
-        public const string CefVersion = "120.1.8";
+        /// <summary>
+        /// CEF build the bindings (CefGlue, pinned in tools/fetch_cefglue.sh) were generated for. To update the engine,
+        /// change this, the CefGlue commit, <see cref="PackagesFor"/> (sizes and hashes) and CEF_VERSION in build.yml
+        /// together.
+        /// </summary>
+        public const string CefVersion = "154.0.34";
 
         private static readonly object sync = new object();
         private static volatile EngineState state = EngineState.NotStarted;
@@ -40,6 +55,10 @@ namespace IngameComputer.Browser
         public static string LocalesDir { get; private set; }
         public static string HelperPath { get; private set; }
         public static string DataDir { get; private set; }
+        /// <summary>The unpacked engine's own folder (cef-&lt;version&gt;-&lt;platform&gt;) inside <see cref="DataDir"/>.</summary>
+        public static string EngineRoot { get; private set; }
+        /// <summary>The browser profile this process uses (logins, cookies). A second game on the same data folder gets its own.</summary>
+        public static string ProfileDir { get; private set; }
 
         /// <summary>
         /// "firefox": the browser says it is Firefox (user agent, no Chromium client hints). Google refuses sign-ins from
@@ -110,10 +129,88 @@ namespace IngameComputer.Browser
             protected override void Execute() => action();
         }
 
-        /// <summary>Safe mode: V8 without its JIT compilers (--jitless). Most real Chromium attacks go through the JIT. Read once at start.</summary>
-        public static bool SafeMode;
-        /// <summary>Whether the running engine started in safe mode.</summary>
-        public static bool RunningSafeMode { get; private set; }
+        // ------------------------------------------------------------------ safe mode
+
+        private static volatile bool safeMode;
+        private static long lastPageKillTicks = long.MinValue / 2;
+        private static int pageLaunches;
+        private static int lastLaunchSafe = -1;
+
+        /// <summary>
+        /// Safe mode: pages run JavaScript without V8's JIT compilers (--jitless). Most real attacks on Chromium go
+        /// through the JIT. The flag is given to each page (renderer) process when Chromium starts it, so it can change
+        /// while the engine runs: use <see cref="SetSafeMode"/> for that. Setting it directly only affects page
+        /// processes started afterwards.
+        /// </summary>
+        public static bool SafeMode { get => safeMode; set => safeMode = value; }
+
+        /// <summary>How many page processes Chromium has started (for the tests and the log).</summary>
+        public static int PageProcessLaunches => Volatile.Read(ref pageLaunches);
+
+        /// <summary>
+        /// Turn safe mode on or off now. If the engine is running, every page process is stopped, so none keeps running
+        /// with the old setting; pages that are open reload in a fresh process by themselves.
+        /// </summary>
+        public static void SetSafeMode(bool on)
+        {
+            if (safeMode == on) return;
+            safeMode = on;
+            if (state != EngineState.Ready) return;
+            log("Safe mode " + (on ? "on (pages run without the JavaScript JIT)" : "off") + ": restarting the page processes");
+            KillPageProcesses();
+        }
+
+        /// <summary>True for a few seconds after <see cref="KillPageProcesses"/>: a page process ending then is no crash.</summary>
+        public static bool KilledPagesRecently => Environment.TickCount64 - Interlocked.Read(ref lastPageKillTicks) < 5000;
+
+        /// <summary>Stop every page (renderer) process through Chromium's task manager. Open pages reload themselves.</summary>
+        public static void KillPageProcesses()
+        {
+            if (state != EngineState.Ready) return;
+            Interlocked.Exchange(ref lastPageKillTicks, Environment.TickCount64);
+            CefRuntime.PostTask(CefThreadId.UI, new ActionTask(() =>
+            {
+                try
+                {
+                    Interlocked.Exchange(ref lastPageKillTicks, Environment.TickCount64);
+                    CefTaskManager tm = CefTaskManager.Get();
+                    var ids = new List<long>();
+                    tm.GetTaskIdsList(ids);
+                    int killed = 0;
+                    foreach (long id in ids)
+                    {
+                        if (!tm.GetTaskInfo(id, out CefTaskInfo info) || info == null || !info.IsKillable) continue;
+                        if (IsPageTask(info.Type) && tm.KillTask(id)) killed++;
+                    }
+                    log($"Stopped {killed} page process(es); new ones start {(safeMode ? "in safe mode" : "normally")}");
+                }
+                catch (Exception e) { log("Could not stop the page processes: " + e.Message); }
+            }));
+        }
+
+        private static bool IsPageTask(CefTaskType type) =>
+            type == CefTaskType.Renderer || type == CefTaskType.Extension || type == CefTaskType.Guest
+            || type == CefTaskType.DedicatedWorker || type == CefTaskType.SharedWorker || type == CefTaskType.ServiceWorker;
+
+        /// <summary>CEF calls this (any thread) for every child process it starts: <paramref name="type"/> is its --type.</summary>
+        internal static void OnChildLaunch(string type, CefCommandLine commandLine)
+        {
+            if (type != "renderer") return;
+            bool safe = safeMode;
+            if (safe)
+            {
+                // Page processes take the V8 flags from their own command line. Keep any flags that are already there.
+                string flags = commandLine.GetSwitchValue("js-flags");
+                if (string.IsNullOrWhiteSpace(flags)) flags = "--jitless";
+                else if (!flags.Contains("--jitless")) flags += ",--jitless";
+                commandLine.AppendSwitch("js-flags", flags);
+            }
+            Interlocked.Increment(ref pageLaunches);
+            if (Interlocked.Exchange(ref lastLaunchSafe, safe ? 1 : 0) != (safe ? 1 : 0))
+                log(safe ? "Page processes now start in safe mode (no JavaScript JIT)" : "Page processes now start normally (JavaScript JIT on)");
+        }
+
+        // ------------------------------------------------------------------ user agent
 
         public static bool FirefoxMode => FirefoxModeFor(UserAgentMode);
         public static bool FirefoxModeFor(string mode) => string.Equals(mode?.Trim(), "firefox", StringComparison.OrdinalIgnoreCase);
@@ -140,6 +237,8 @@ namespace IngameComputer.Browser
             }
         }
 
+        // ------------------------------------------------------------------ platform and packages
+
         public static string Rid
         {
             get
@@ -151,16 +250,32 @@ namespace IngameComputer.Browser
             }
         }
 
-        /// <summary>The nuget.org package holding the native CEF files for this platform.</summary>
-        public static string PackageId => Rid switch
+        /// <summary>
+        /// The nuget.org packages holding the native CEF files for a platform: unmodified official CEF builds, repackaged
+        /// by the CefSharp project (Windows) and by Space Station 14's engine team (Linux, with libcef stripped).
+        /// Size and SHA-512 are the ones nuget.org lists for each package (catalog "packageSize" / "packageHash"); a
+        /// download that doesn't match is thrown away.
+        /// </summary>
+        public static EnginePackage[] PackagesFor(string rid)
         {
-            "win-x64" => "chromiumembeddedframework.runtime.win-x64",
-            "linux-x64" => "cef.redist.linux64",
-            _ => null
-        };
-
-        /// <summary>Extra packages: on Windows the locale files (.pak) ship separately in CefSharp's base package.</summary>
-        public static string[] ExtraPackageIds => Rid == "win-x64" ? new[] { "chromiumembeddedframework.runtime" } : new string[0];
+            switch (rid)
+            {
+                case "win-x64":
+                    return new[]
+                    {
+                        new EnginePackage("chromiumembeddedframework.runtime.win-x64", CefVersion, 183571287,
+                            "MnHgTXjzGD4nuaNByVcPCcOnVVDBJ5c/cA4BDVwdm5eBnChDTpaUp/uYpozffVOkvRBjXwCpfmsI8OSdfLH3ig=="),
+                    };
+                case "linux-x64":
+                    return new[]
+                    {
+                        new EnginePackage("Robust.Natives.Cef.linux-x64", CefVersion, 141528449,
+                            "2Q3JKWdTnoUCAzbXt9NERKHDfx+fYmcyUZr7+mnZIsgstHXgwHI+PWINZj/g6lCcaKhYDU5yLvXmL/b3d3uAXw=="),
+                    };
+                default:
+                    return new EnginePackage[0];
+            }
+        }
 
         public static string PackageUrl(string id, string version) =>
             $"https://api.nuget.org/v3-flatcontainer/{id.ToLowerInvariant()}/{version}/{id.ToLowerInvariant()}.{version}.nupkg";
@@ -168,6 +283,34 @@ namespace IngameComputer.Browser
         public static bool IsWindows => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
         public static string LibCefName => IsWindows ? "libcef.dll" : "libcef.so";
         public static string HelperFileName => IsWindows ? "IngameComputer.CefHelper.exe" : "IngameComputer.CefHelper";
+
+        // ------------------------------------------------------------------ crash guard
+
+        private const string GuardFile = "engine-starting.txt";
+        private static Timer healthyTimer;
+
+        /// <summary>
+        /// True if the engine was started last time and never got as far as running for a while: the game most likely
+        /// crashed while the browser started. The game then leaves the engine off until the player opens a computer,
+        /// so a browser that can't start on this PC can't crash the game every time a world with a screen loads.
+        /// </summary>
+        public static bool StartedButNeverRan(string dataDir)
+        {
+            try { return File.Exists(Path.Combine(dataDir, GuardFile)); } catch (Exception) { return false; }
+        }
+
+        private static void WriteGuard()
+        {
+            try { File.WriteAllText(Path.Combine(DataDir, GuardFile), $"Browser engine {CefVersion} started {DateTime.UtcNow:u}; removed once it has run for a while.\n"); }
+            catch (Exception e) { log("Could not write the start marker: " + e.Message); }
+        }
+
+        private static void ClearGuard()
+        {
+            try { if (DataDir != null) File.Delete(Path.Combine(DataDir, GuardFile)); } catch (Exception) { }
+        }
+
+        // ------------------------------------------------------------------ start
 
         /// <summary>
         /// Start getting CEF ready in the background. Safe to call often: only the first call does anything.
@@ -182,7 +325,7 @@ namespace IngameComputer.Browser
                 if (state != EngineState.NotStarted) return;
                 log = logger ?? (_ => { });
                 DataDir = dataDir;
-                if (Rid == null || PackageId == null)
+                if (Rid == null || PackagesFor(Rid).Length == 0)
                 {
                     Fail(EngineState.Unsupported, $"The web browser needs 64-bit Windows or Linux (this is {RuntimeInformation.OSDescription}, {RuntimeInformation.ProcessArchitecture}).");
                     return;
@@ -196,6 +339,7 @@ namespace IngameComputer.Browser
                 {
                     string cefRoot = Path.Combine(dataDir, "cef-" + CefVersion + "-" + Rid);
                     EnsureCefFiles(cefRoot);
+                    RemoveOldEngines(dataDir, cefRoot);
                     string helperDir = Path.Combine(dataDir, "helper", HelperStamp());
                     if (!File.Exists(Path.Combine(helperDir, HelperFileName)))
                     {
@@ -210,7 +354,12 @@ namespace IngameComputer.Browser
                     runOnMainThread(() =>
                     {
                         try { Initialize(); }
-                        catch (Exception e) { Fail(EngineState.Failed, "Starting the browser engine failed: " + e.Message); log(e.ToString()); }
+                        catch (Exception e)
+                        {
+                            ClearGuard(); // it failed, it didn't crash: trying again next time is fine
+                            Fail(EngineState.Failed, "Starting the browser engine failed: " + e.Message);
+                            log(e.ToString());
+                        }
                     });
                 }
                 catch (Exception e)
@@ -247,13 +396,13 @@ namespace IngameComputer.Browser
                 Directory.CreateDirectory(Path.GetDirectoryName(cefRoot));
                 string staging = cefRoot + ".tmp";
                 if (Directory.Exists(staging)) Directory.Delete(staging, true);
-                foreach (string id in new[] { PackageId }.Concat(ExtraPackageIds))
+                foreach (EnginePackage package in PackagesFor(Rid))
                 {
-                    string url = PackageUrl(id, CefVersion);
-                    log($"Downloading the browser engine (Chromium {CefVersion}) from {url}");
+                    string url = PackageUrl(package.Id, package.Version);
+                    log($"Downloading the browser engine (CEF {CefVersion}, {package.Size / 1048576} MB) from {url}");
                     state = EngineState.Downloading;
                     Progress = 0;
-                    Download(url, tmp);
+                    Download(url, tmp, package);
                     state = EngineState.Extracting;
                     Progress = 0;
                     ExtractNative(tmp, staging);
@@ -266,27 +415,57 @@ namespace IngameComputer.Browser
             Locate(cefRoot);
         }
 
-        private static void Download(string url, string target)
+        /// <summary>
+        /// Download a package and check it is byte for byte the one this mod was built for: nothing is unpacked, let
+        /// alone run, unless its size and SHA-512 match the pinned values.
+        /// </summary>
+        internal static void Download(string url, string target, EnginePackage package)
+        {
+            try { DownloadChecked(url, target, package); }
+            catch (Exception)
+            {
+                try { File.Delete(target); } catch (Exception) { }
+                throw;
+            }
+        }
+
+        private static void DownloadChecked(string url, string target, EnginePackage package)
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("IngameComputer-VintageStoryMod/1.0");
             using var resp = http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
             resp.EnsureSuccessStatusCode();
-            DownloadTotal = resp.Content.Headers.ContentLength ?? 0;
+            DownloadTotal = resp.Content.Headers.ContentLength ?? package.Size;
             DownloadBytes = 0;
-            using var src = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult();
-            using var dst = File.Create(target);
-            var buf = new byte[1 << 16];
-            int n;
-            while ((n = src.Read(buf, 0, buf.Length)) > 0)
+            if (DownloadTotal != package.Size)
+                throw new InvalidDataException($"{package.Id} {package.Version} is {DownloadTotal} bytes on the server, not the {package.Size} this mod expects. Nothing was installed.");
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA512);
+            using (var src = resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
+            using (var dst = File.Create(target))
             {
-                dst.Write(buf, 0, n);
-                DownloadBytes += n;
-                if (DownloadTotal > 0) Progress = (float)DownloadBytes / DownloadTotal;
+                var buf = new byte[1 << 16];
+                int n;
+                while ((n = src.Read(buf, 0, buf.Length)) > 0)
+                {
+                    DownloadBytes += n;
+                    if (DownloadBytes > package.Size)
+                        throw new InvalidDataException($"{package.Id} {package.Version} is bigger than the {package.Size} bytes this mod expects. Nothing was installed.");
+                    hash.AppendData(buf, 0, n);
+                    dst.Write(buf, 0, n);
+                    Progress = (float)DownloadBytes / package.Size;
+                }
             }
+            string actual = Convert.ToBase64String(hash.GetHashAndReset());
+            if (DownloadBytes != package.Size || !string.Equals(actual, package.Sha512, StringComparison.Ordinal))
+                throw new InvalidDataException($"The downloaded {package.Id} {package.Version} is not the file this mod was built for " +
+                    $"({DownloadBytes} bytes, SHA-512 {actual}; expected {package.Size} bytes, SHA-512 {package.Sha512}). Nothing was installed.");
+            log($"{package.Id} {package.Version}: {DownloadBytes} bytes, SHA-512 matches");
         }
 
-        /// <summary>Unpack only the native runtime files (skips NuGet metadata). Folder layout inside is kept.</summary>
+        /// <summary>
+        /// Unpack only the native runtime files (skips NuGet metadata, other CPU types and the other languages' text
+        /// files: the browser runs in en-US). Folder layout inside is kept.
+        /// </summary>
         private static void ExtractNative(string nupkg, string tmpDir)
         {
             Directory.CreateDirectory(tmpDir);
@@ -301,8 +480,9 @@ namespace IngameComputer.Browser
                     string name = e.FullName.Replace('\\', '/');
                     if (name.StartsWith("_rels/") || name.StartsWith("package/") || name.EndsWith(".nuspec") ||
                         name == "[Content_Types].xml" || name.EndsWith("/")) continue;
-                    // CefSharp's base package carries x86/x64/arm64 copies: keep only ours.
+                    // CefSharp's packages carry x86/x64/arm64 copies of some files: keep only ours.
                     if (name.StartsWith("CEF/win-") && !name.StartsWith("CEF/" + Rid + "/")) continue;
+                    if (name.Contains("/locales/") && !Path.GetFileName(name).StartsWith("en-US")) continue;
                     string outPath = Path.GetFullPath(Path.Combine(tmpDir, name));
                     if (!outPath.StartsWith(Path.GetFullPath(tmpDir) + Path.DirectorySeparatorChar)) continue; // zip-slip guard
                     Directory.CreateDirectory(Path.GetDirectoryName(outPath));
@@ -311,11 +491,35 @@ namespace IngameComputer.Browser
             }
         }
 
+        private static readonly Regex EngineFolder = new Regex(@"^cef-[0-9][0-9.]*-(win|linux)-x64(\.tmp|\.download)?$", RegexOptions.CultureInvariant);
+
+        /// <summary>Delete engine builds older versions of the mod left in our data folder (a few hundred MB each).</summary>
+        private static void RemoveOldEngines(string dataDir, string keep)
+        {
+            try
+            {
+                string keepName = Path.GetFileName(keep);
+                foreach (string path in Directory.GetFileSystemEntries(dataDir, "cef-*"))
+                {
+                    string name = Path.GetFileName(path);
+                    if (name == keepName || !EngineFolder.IsMatch(name)) continue;
+                    try
+                    {
+                        if (Directory.Exists(path)) Directory.Delete(path, true); else File.Delete(path);
+                        log("Removed the old browser engine " + name);
+                    }
+                    catch (Exception e) { log($"Could not remove the old browser engine {name} (still in use?): {e.Message}"); }
+                }
+            }
+            catch (Exception) { }
+        }
+
         /// <summary>Find libcef, the .pak resources and the locales folder wherever the package keeps them.</summary>
         public static void Locate(string cefRoot)
         {
             string lib = Directory.EnumerateFiles(cefRoot, LibCefName, SearchOption.AllDirectories).FirstOrDefault()
                 ?? throw new FileNotFoundException($"{LibCefName} not found in {cefRoot}");
+            EngineRoot = cefRoot;
             CefDir = Path.GetDirectoryName(lib);
             string res = Directory.EnumerateFiles(cefRoot, "resources.pak", SearchOption.AllDirectories).FirstOrDefault();
             ResourcesDir = res != null ? Path.GetDirectoryName(res) : CefDir;
@@ -323,14 +527,30 @@ namespace IngameComputer.Browser
             string loc = locs.FirstOrDefault(p => p.Replace('\\', '/').Contains("/" + Rid + "/")) ?? locs.FirstOrDefault();
             LocalesDir = loc != null ? Path.GetDirectoryName(loc) : Path.Combine(ResourcesDir, "locales");
 
-            // Chromium looks for icudtl.dat and the V8 snapshots next to libcef.
-            foreach (string f in new[] { "icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin" })
+            // Chromium looks for these next to libcef, whatever CefSettings says.
+            foreach (string f in new[] { "icudtl.dat", "v8_context_snapshot.bin", "resources.pak", "chrome_100_percent.pak", "chrome_200_percent.pak" })
             {
                 string at = Path.Combine(CefDir, f);
                 if (File.Exists(at)) continue;
                 string found = Directory.EnumerateFiles(cefRoot, f, SearchOption.AllDirectories).FirstOrDefault();
                 if (found != null) File.Copy(found, at);
             }
+        }
+
+        /// <summary>
+        /// Chromium ends the whole process (here: the game) if one of these is missing when it starts, so check first
+        /// and fail with a message instead.
+        /// </summary>
+        private static void CheckFiles()
+        {
+            var missing = new List<string>();
+            foreach (string f in new[] { LibCefName, "icudtl.dat", "v8_context_snapshot.bin", "resources.pak", "chrome_100_percent.pak" })
+                if (!File.Exists(Path.Combine(CefDir, f))) missing.Add(f);
+            if (!File.Exists(Path.Combine(LocalesDir ?? "", "en-US.pak"))) missing.Add("locales/en-US.pak");
+            if (IsWindows && !File.Exists(Path.Combine(CefDir, "chrome_elf.dll"))) missing.Add("chrome_elf.dll");
+            if (missing.Count > 0)
+                throw new FileNotFoundException("The browser engine's files are incomplete (" + string.Join(", ", missing) +
+                    "). Close the game, delete the folder " + EngineRoot + " and try again.");
         }
 
         private static void TryMakeExecutable(string path)
@@ -369,8 +589,39 @@ namespace IngameComputer.Browser
         public static bool IsDownloaded(string dataDir) =>
             Rid != null && File.Exists(Path.Combine(dataDir, "cef-" + CefVersion + "-" + Rid, ".complete"));
 
+        private static FileStream profileLock;
+
+        /// <summary>
+        /// Chromium allows one running browser per profile folder; a second one would hand its start over to the first
+        /// and stop. So each game process takes the first profile folder nobody else holds: "profile" normally,
+        /// "profile-2" and so on when another game on the same data folder is already using the browser.
+        /// </summary>
+        private static string LockProfile(string dataDir)
+        {
+            for (int i = 1; i <= 8; i++)
+            {
+                string dir = Path.Combine(dataDir, i == 1 ? "profile" : "profile-" + i);
+                try
+                {
+                    Directory.CreateDirectory(dir);
+                    profileLock = new FileStream(Path.Combine(dir, "in-use.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                    if (i > 1) log($"Another game is using the browser profile: this one uses {Path.GetFileName(dir)} (its own logins)");
+                    return dir;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+            throw new IOException("Too many games are using the browser on this data folder at once.");
+        }
+
         private static void Initialize()
         {
+            CheckFiles();
+            string profile = LockProfile(DataDir);
+            ProfileDir = profile;
+            // From here on a failure can end the whole process instead of throwing: leave a marker (see StartedButNeverRan).
+            WriteGuard();
+
             InstallNativeResolver(CefDir);
             // The helper is a framework-dependent .NET program: let it find the same .NET the game runs on.
             if (IsWindows && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOTNET_ROOT")))
@@ -387,13 +638,14 @@ namespace IngameComputer.Browser
             }
             if (IsWindows) CefRuntime.Load(CefDir); else CefRuntime.Load();
 
-            string profile = Path.Combine(DataDir, "profile");
-            Directory.CreateDirectory(profile);
             var settings = new CefSettings
             {
                 WindowlessRenderingEnabled = true,
                 MultiThreadedMessageLoop = true,
                 NoSandbox = true,
+                // Linux: Chromium must leave the process's signal handlers alone. The .NET runtime needs its own (it
+                // turns SIGSEGV into NullReferenceException, reaps child processes through SIGCHLD...).
+                DisableSignalHandlers = true,
                 BrowserSubprocessPath = HelperPath,
                 ResourcesDirPath = ResourcesDir,
                 LocalesDirPath = LocalesDir,
@@ -406,12 +658,15 @@ namespace IngameComputer.Browser
                 BackgroundColor = new CefColor(255, 255, 255, 255),
             };
             if (FirefoxMode) settings.UserAgent = FirefoxUserAgent;
-            RunningSafeMode = SafeMode;
             var app = new IgcCefApp(CefDir);
             string exe = Environment.ProcessPath;
             CefRuntime.Initialize(new CefMainArgs(new[] { string.IsNullOrEmpty(exe) ? "VintageStory" : exe }), settings, app, IntPtr.Zero);
             state = EngineState.Ready;
-            log($"Browser engine ready (Chromium {CefRuntime.ChromeVersion}{(FirefoxMode ? ", says it is Firefox" : "")}{(SafeMode ? ", safe mode: no JavaScript JIT" : "")})");
+            log($"Browser engine ready (Chromium {CefRuntime.ChromeRuntimeVersion}, CEF {CefVersion}{(FirefoxMode ? ", says it is Firefox" : "")}{(SafeMode ? ", safe mode: no JavaScript JIT" : "")})");
+
+            // Still running in 20 s (or the game closes normally before that): the engine works on this PC.
+            healthyTimer = new Timer(_ => ClearGuard(), null, 20000, Timeout.Infinite);
+            AppDomain.CurrentDomain.ProcessExit += (_, __) => ClearGuard();
         }
 
         /// <summary>Human readable status for the GUI.</summary>
@@ -472,15 +727,21 @@ namespace IngameComputer.Browser
 
             protected override void OnBeforeChildProcessLaunch(CefCommandLine commandLine)
             {
-                // The helper needs to know where libcef is before it can do anything.
+                // The helper needs to know where libcef is before it can do anything, and whom to follow out.
                 commandLine.AppendSwitch(CefFlags.CefDirSwitch, cefDir);
+                commandLine.AppendSwitch(CefFlags.ParentSwitch, Environment.ProcessId.ToString());
+                CefEnvironment.OnChildLaunch(commandLine.GetSwitchValue("type") ?? "", commandLine);
             }
+
+            /// <summary>Another process tried to start a browser on our profile folder: nothing to do here.</summary>
+            protected override bool OnAlreadyRunningAppRelaunch(CefCommandLine commandLine, string currentDirectory) => true;
         }
     }
 
     public static class CefFlags
     {
         public const string CefDirSwitch = "igc-cef-dir";
+        public const string ParentSwitch = "igc-parent";
 
         public static void Apply(CefCommandLine cl)
         {
@@ -490,18 +751,16 @@ namespace IngameComputer.Browser
             cl.AppendSwitch("disable-gpu-vsync");
             // Videos and music start without needing a click first (it's a screen in a game world).
             cl.AppendSwitch("autoplay-policy", "no-user-gesture-required");
-            // CEF 120 crashes on some YouTube pages without this (chromiumembedded/cef#3643, same fix as CefGlue).
             // CalculateNativeWinOcclusion: Chromium decides an off-screen browser is "covered" while a full-screen game
             // window is in front and stops painting it (pages froze in game on Windows, only navigation repainted).
             // Firefox mode: also no Sec-CH-UA headers / navigator.userAgentData, which would still say "Chromium".
-            cl.AppendSwitch("disable-features", "FirstPartySets,CalculateNativeWinOcclusion" + (CefEnvironment.FirefoxMode ? ",UserAgentClientHint" : ""));
+            cl.AppendSwitch("disable-features", "CalculateNativeWinOcclusion" + (CefEnvironment.FirefoxMode ? ",UserAgentClientHint" : ""));
             // Never slow a page down for being "in the background": it is always on a screen in the world.
             cl.AppendSwitch("disable-backgrounding-occluded-windows");
             cl.AppendSwitch("disable-renderer-backgrounding");
             cl.AppendSwitch("disable-background-timer-throttling");
             cl.AppendSwitch("disable-extensions");
-            // Safe mode: no JavaScript JIT in the page processes (passed on to every renderer).
-            if (CefEnvironment.SafeMode) cl.AppendSwitch("js-flags", "--jitless");
+            // (Safe mode's --js-flags=--jitless goes to each page process as it starts: CefEnvironment.OnChildLaunch.)
             // Windows display scaling (125 %, 150 %...) made Chromium paint bigger than the screen we asked for.
             cl.AppendSwitch("force-device-scale-factor", "1");
             cl.AppendSwitch("no-first-run");

@@ -26,6 +26,7 @@ namespace IngameComputer.Browser
         private readonly Client client;
         private string pendingUrl;
         private bool disposed;
+        private volatile string gestureUrl;
 
         public volatile string Address = "";
         public volatile string Title = "";
@@ -49,7 +50,7 @@ namespace IngameComputer.Browser
 
         /// <summary>
         /// Asked (on CEF's UI thread) before the page goes anywhere, redirects included: (url, user gesture) -> allow?
-        /// Null allows everything.
+        /// Null allows every web address. Addresses that aren't web pages (file:, chrome: ...) never get this far.
         /// </summary>
         public Func<string, bool, bool> NavigationFilter;
         /// <summary>A navigation the filter refused (CEF thread).</summary>
@@ -74,7 +75,7 @@ namespace IngameComputer.Browser
                 BackgroundColor = new CefColor(255, 255, 255, 255),
             };
             pendingUrl = null;
-            CefBrowserHost.CreateBrowser(info, client, bs, string.IsNullOrWhiteSpace(url) ? "about:blank" : url);
+            CefBrowserHost.CreateBrowser(info, client, bs, UrlRules.IsBrowsable(url) ? url : "about:blank");
         }
 
         // ------------------------------------------------------------------ frames
@@ -141,12 +142,19 @@ namespace IngameComputer.Browser
 
         // ------------------------------------------------------------------ navigation
 
+        /// <summary>
+        /// Go to an address. Only web pages, blank pages and our own notice pages (see <see cref="UrlRules.IsBrowsable"/>);
+        /// anything else is ignored here, whatever the caller checked.
+        /// </summary>
         public void LoadUrl(string url)
         {
-            if (string.IsNullOrWhiteSpace(url)) return;
+            if (!UrlRules.IsBrowsable(url)) { LastRefused = url ?? ""; return; }
             if (browser == null) { pendingUrl = url; return; }
             browser.GetMainFrame()?.LoadUrl(url);
         }
+
+        /// <summary>The last address this browser refused to open at all (wrong kind of address), for logs and tests.</summary>
+        public volatile string LastRefused;
 
         public void GoBack() => browser?.GoBack();
         public void GoForward() => browser?.GoForward();
@@ -240,6 +248,7 @@ namespace IngameComputer.Browser
             private readonly Menu menu;
             private readonly AudioHandler audio;
             private readonly Requests requests;
+            private readonly Downloads downloads = new Downloads();
 
             public Client(WebBrowser owner)
             {
@@ -262,6 +271,7 @@ namespace IngameComputer.Browser
             protected override CefContextMenuHandler GetContextMenuHandler() => menu;
             protected override CefAudioHandler GetAudioHandler() => audio;
             protected override CefRequestHandler GetRequestHandler() => requests;
+            protected override CefDownloadHandler GetDownloadHandler() => downloads;
         }
 
         /// <summary>
@@ -279,21 +289,37 @@ namespace IngameComputer.Browser
             protected override bool OnBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, bool userGesture, bool isRedirect)
             {
                 if (!frame.IsMain) return false;
-                var filter = o.NavigationFilter;
                 string url = request.Url ?? "";
-                bool allow = true;
-                try { allow = filter == null || filter(url, userGesture); } catch { }
+                // A link the player clicked that wanted a new window arrives here as a plain load (see OnBeforePopup).
+                if (url == o.gestureUrl) { userGesture = true; o.gestureUrl = null; }
+                bool allow = UrlRules.IsBrowsable(url);
+                if (!allow) o.LastRefused = url;
+                else
+                {
+                    var filter = o.NavigationFilter;
+                    try { allow = filter == null || filter(url, userGesture); } catch { allow = false; }
+                }
                 if (allow) return false;
                 try { o.NavigationBlocked?.Invoke(url); } catch { }
                 return true; // cancel
             }
 
-            protected override void OnRenderProcessTerminated(CefBrowser browser, CefTerminationStatus status)
+            protected override void OnRenderProcessTerminated(CefBrowser browser, CefTerminationStatus status, int errorCode, string errorString)
             {
-                o.RendererRestarts++;
-                try { o.RendererGone?.Invoke(status.ToString()); } catch { }
+                // Stopped on purpose (safe mode was switched): not a crash, just load the page again in a new process.
+                if (!CefEnvironment.KilledPagesRecently)
+                {
+                    o.RendererRestarts++;
+                    try { o.RendererGone?.Invoke($"{status}, code {errorCode}{(string.IsNullOrEmpty(errorString) ? "" : " " + errorString)}"); } catch { }
+                }
                 if (!o.disposed && o.RendererRestarts <= 20) browser.Reload();
             }
+        }
+
+        /// <summary>Downloads have nowhere to go on a screen in a game: never start one.</summary>
+        private sealed class Downloads : CefDownloadHandler
+        {
+            protected override bool CanDownload(CefBrowser browser, string url, string requestMethod) => false;
         }
 
         private sealed class RenderHandler : CefRenderHandler
@@ -330,7 +356,7 @@ namespace IngameComputer.Browser
             protected override void OnPaint(CefBrowser browser, CefPaintElementType type, CefRectangle[] dirtyRects, IntPtr buffer, int width, int height)
                 => o.OnPaint(type, buffer, width, height);
 
-            protected override void OnAcceleratedPaint(CefBrowser browser, CefPaintElementType type, CefRectangle[] dirtyRects, IntPtr sharedHandle) { }
+            protected override void OnAcceleratedPaint(CefBrowser browser, CefPaintElementType type, CefRectangle[] dirtyRects, in CefAcceleratedPaintInfo info) { }
             protected override void OnScrollOffsetChanged(CefBrowser browser, double x, double y) { }
             protected override void OnImeCompositionRangeChanged(CefBrowser browser, CefRange selectedRange, CefRectangle[] characterBounds) { }
         }
@@ -342,12 +368,20 @@ namespace IngameComputer.Browser
 
             protected override void OnAfterCreated(CefBrowser browser) => o.OnCreated(browser);
 
-            /// <summary>No extra windows: links that would open a new window/tab open in this screen instead.</summary>
-            protected override bool OnBeforePopup(CefBrowser browser, CefFrame frame, string targetUrl, string targetFrameName,
+            /// <summary>
+            /// No extra windows: links that would open a new window/tab open in this screen instead, if they lead to a
+            /// web page. The load then passes OnBeforeBrowse like any other.
+            /// </summary>
+            protected override bool OnBeforePopup(CefBrowser browser, CefFrame frame, int popupId, string targetUrl, string targetFrameName,
                 CefWindowOpenDisposition targetDisposition, bool userGesture, CefPopupFeatures popupFeatures, CefWindowInfo windowInfo,
                 ref CefClient client, CefBrowserSettings settings, ref CefDictionaryValue extraInfo, ref bool noJavascriptAccess)
             {
-                if (!string.IsNullOrEmpty(targetUrl)) browser.GetMainFrame()?.LoadUrl(targetUrl);
+                string page = UrlRules.Canonical(targetUrl);
+                if (page != null)
+                {
+                    o.gestureUrl = userGesture ? page : null;
+                    browser.GetMainFrame()?.LoadUrl(page);
+                }
                 return true;
             }
         }

@@ -194,10 +194,23 @@ namespace IngameComputer
                     Check($"helper {rid} contains {f}", names.Contains(f), string.Join(", ", names));
                 Check($"helper {rid} entries use forward slashes", names.All(n => !n.Contains('\\')), string.Join(", ", names));
             }
-            Check("CEF package url",
-                CefEnvironment.PackageUrl("cef.redist.linux64", CefEnvironment.CefVersion)
-                    == "https://api.nuget.org/v3-flatcontainer/cef.redist.linux64/120.1.8/cef.redist.linux64.120.1.8.nupkg",
-                CefEnvironment.PackageUrl("cef.redist.linux64", CefEnvironment.CefVersion));
+            Check("engine package address",
+                CefEnvironment.PackageUrl("Robust.Natives.Cef.linux-x64", "154.0.34")
+                    == "https://api.nuget.org/v3-flatcontainer/robust.natives.cef.linux-x64/154.0.34/robust.natives.cef.linux-x64.154.0.34.nupkg",
+                CefEnvironment.PackageUrl("Robust.Natives.Cef.linux-x64", "154.0.34"));
+            foreach (string rid in new[] { "win-x64", "linux-x64" })
+            {
+                EnginePackage[] packages = CefEnvironment.PackagesFor(rid);
+                Check($"engine for {rid}: one package of the pinned version", packages.Length == 1 && packages[0].Version == CefEnvironment.CefVersion,
+                    string.Join(", ", packages.Select(p => p.Id + " " + p.Version)));
+                foreach (EnginePackage p in packages)
+                {
+                    byte[] hash = null;
+                    try { hash = Convert.FromBase64String(p.Sha512); } catch (FormatException) { }
+                    Check($"engine package {p.Id} has a size and a SHA-512 pinned", p.Size > 50_000_000 && hash != null && hash.Length == 64, $"{p.Size} bytes, hash '{p.Sha512}'");
+                }
+            }
+            Check("no engine for other platforms (nothing is downloaded there)", CefEnvironment.PackagesFor("osx-arm64").Length == 0, "");
             Check("DNS presets: normal DNS has no DoH address", CefEnvironment.DnsTemplate("") == null && CefEnvironment.DnsTemplate("nonsense") == null, "");
             Check("DNS presets: AdGuard", CefEnvironment.DnsTemplate("adguard") == "https://dns.adguard-dns.com/dns-query", CefEnvironment.DnsTemplate("adguard"));
             Check("DNS presets: every preset but the first has an https address",
@@ -213,10 +226,10 @@ namespace IngameComputer
                 string got = UrlRules.Normalize(input);
                 Check($"address '{input}' -> {expected ?? "refused"}", got == expected, got ?? "refused");
             }
-            Url("example.com", "https://example.com");
+            Url("example.com", "https://example.com/");
             Url("https://www.youtube.com/watch?v=x", "https://www.youtube.com/watch?v=x");
             Url("http://localhost:8080/a", "http://localhost:8080/a");
-            Url("localhost:8080", "https://localhost:8080");
+            Url("localhost:8080", "https://localhost:8080/");
             Url("vintage story wiki", "https://duckduckgo.com/?q=vintage%20story%20wiki");
             Url("javascript:alert(1)", null);
             Url("file:///etc/passwd", null);
@@ -299,8 +312,8 @@ namespace IngameComputer
             Check("new computer shows the home page", be.Url == home, $"'{be.Url}' (home '{home}')");
             Check("block entity knows its facing", be.Facing == BlockFacing.EAST, be.Facing.Code);
 
-            Check("typing an address", be.TrySetUrl("example.com", out _) && be.Url == "https://example.com", be.Url);
-            Check("javascript: refused", !be.TrySetUrl("javascript:alert(1)", out string r1) && r1 == "ingamecomputer:error-badurl" && be.Url == "https://example.com", be.Url + " " + r1);
+            Check("typing an address", be.TrySetUrl("example.com", out _) && be.Url == "https://example.com/", be.Url);
+            Check("javascript: refused", !be.TrySetUrl("javascript:alert(1)", out string r1) && r1 == "ingamecomputer:error-badurl" && be.Url == "https://example.com/", be.Url + " " + r1);
             IngameComputerModSystem.Config.BlockedHosts.Add("blocked.test");
             Check("blocked host refused", !be.TrySetUrl("https://www.blocked.test/", out string r2) && r2 == "ingamecomputer:error-blocked", r2);
             IngameComputerModSystem.Config.BlockedHosts.Remove("blocked.test");
