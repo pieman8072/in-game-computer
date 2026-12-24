@@ -1,0 +1,17 @@
+upgrade_plant: added after: Check("real website loads (example.com)", Wait(() => b.Title == "Example Domain" && !b.IsL
+CefGlue 4fdf9cee5c2a9c49708abe27a774a585e1c7e388: 548 files in ./external/cefglue
+  Determining projects to restore...
+  Restored D:\a\in-game-computer\in-game-computer\old\helper\CefHelper.csproj (in 2 ms).
+  CefHelper -> D:\a\in-game-computer\in-game-computer\old\helper\bin\Release\net10.0\win-x64\IngameComputer.CefHelper.dll
+  CefHelper -> D:\a\in-game-computer\in-game-computer\old-helper-out\
+../old-helper-out/IngameComputer.CefHelper.exe: stack reserve set to 8388608 bytes
+  Determining projects to restore...
+  Restored D:\a\in-game-computer\in-game-computer\old\harness\BrowserTest.csproj (in 0.9 ms).
+  BrowserTest -> D:\a\in-game-computer\in-game-computer\old-harness-out\BrowserTest.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.42
+exit 0

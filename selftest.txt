@@ -1,0 +1,407 @@
+PASS block computer-north registered
+PASS computer-north uses BlockComputer
+PASS computer-north has the computer block entity
+PASS computer-north faces north
+PASS computer-north is in the mod's creative tab
+PASS block computer-east registered
+PASS computer-east uses BlockComputer
+PASS computer-east has the computer block entity
+PASS computer-east faces east
+PASS computer-east is not in the mod's creative tab
+PASS block computer-south registered
+PASS computer-south uses BlockComputer
+PASS computer-south has the computer block entity
+PASS computer-south faces south
+PASS computer-south is not in the mod's creative tab
+PASS block computer-west registered
+PASS computer-west uses BlockComputer
+PASS computer-west has the computer block entity
+PASS computer-west faces west
+PASS computer-west is not in the mod's creative tab
+PASS block screen-north registered
+PASS screen-north uses BlockScreen
+PASS screen-north has the screen block entity
+PASS screen-north faces north
+PASS screen-north selection box is a thin plate at the back
+PASS block screen-east registered
+PASS screen-east uses BlockScreen
+PASS screen-east has the screen block entity
+PASS screen-east faces east
+PASS screen-east selection box is a thin plate at the back
+PASS block screen-south registered
+PASS screen-south uses BlockScreen
+PASS screen-south has the screen block entity
+PASS screen-south faces south
+PASS screen-south selection box is a thin plate at the back
+PASS block screen-west registered
+PASS screen-west uses BlockScreen
+PASS screen-west has the screen block entity
+PASS screen-west faces west
+PASS screen-west selection box is a thin plate at the back
+PASS screen block entity class registered
+PASS block entity class registered
+PASS shape exists
+PASS lang 'blockhelp-use' translated
+PASS lang 'gui-title' translated
+PASS lang 'gui-home' translated
+PASS lang 'gui-go' translated
+PASS lang 'gui-sounds' translated
+PASS lang 'gui-urlhint' translated
+PASS lang 'status-disabled' translated
+PASS lang 'status-starting' translated
+PASS lang 'status-loading' translated
+PASS lang 'sounds-title' translated
+PASS lang 'sounds-play' translated
+PASS lang 'sounds-search' translated
+PASS lang 'sounds-none' translated
+PASS lang 'error-badurl' translated
+PASS lang 'error-blocked' translated
+PASS creative tab name translated
+PASS sounds count text
+PASS block info text
+PASS volume info text
+PASS block name translated
+PASS touch screen name translated
+PASS lang 'blockhelp-touch' translated
+PASS lang 'blockhelp-open' translated
+PASS lang 'info-screen-notrect' translated
+PASS lang 'settings-detail' translated
+PASS lang 'safety-title' translated
+PASS lang 'safety-intro' translated
+PASS lang 'safety-ask' translated
+PASS lang 'safety-safe' translated
+PASS lang 'safety-safe-servers' translated
+PASS lang 'safety-single' translated
+PASS lang 'safety-short' translated
+PASS lang 'error-notallowed' translated
+PASS lang 'engine-heldback' translated
+PASS screen size text
+PASS touch screen recipe loaded
+PASS touch screen recipe makes 2
+PASS computer recipe loaded
+PASS computer recipe has 9 ingredients
+PASS recipe ingredient game:glass-plain exists
+PASS recipe ingredient game:glass-plain exists
+PASS recipe ingredient game:glass-plain exists
+PASS recipe ingredient game:ingot-copper exists
+PASS recipe ingredient game:gear-rusty exists
+PASS recipe ingredient game:ingot-copper exists
+PASS recipe ingredient game:metalplate-iron exists
+PASS recipe ingredient game:metalplate-iron exists
+PASS recipe ingredient game:metalplate-iron exists
+PASS browser helper for win-x64 is in the DLL
+PASS helper win-x64 contains IngameComputer.CefHelper.exe
+PASS helper win-x64 contains IngameComputer.CefHelper.dll
+PASS helper win-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+PASS helper win-x64 entries use forward slashes
+PASS browser helper for linux-x64 is in the DLL
+PASS helper linux-x64 contains IngameComputer.CefHelper
+PASS helper linux-x64 contains IngameComputer.CefHelper.dll
+PASS helper linux-x64 contains IngameComputer.CefHelper.runtimeconfig.json
+PASS helper linux-x64 entries use forward slashes
+PASS engine package address
+PASS engine for win-x64: one package of the pinned version
+PASS engine package chromiumembeddedframework.runtime.win-x64 has a size and a SHA-512 pinned
+PASS engine for linux-x64: one package of the pinned version
+PASS engine package Robust.Natives.Cef.linux-x64 has a size and a SHA-512 pinned
+PASS no engine for other platforms (nothing is downloaded there)
+PASS DNS presets: normal DNS has no DoH address
+PASS DNS presets: AdGuard
+PASS DNS presets: every preset but the first has an https address
+PASS DNS: a custom https address is used as is
+PASS Firefox version is current (from the date)
+PASS address 'example.com' -> https://example.com/
+PASS address 'https://www.youtube.com/watch?v=x' -> https://www.youtube.com/watch?v=x
+PASS address 'http://localhost:8080/a' -> http://localhost:8080/a
+PASS address 'localhost:8080' -> https://localhost:8080/
+PASS address 'vintage story wiki' -> https://duckduckgo.com/?q=vintage%20story%20wiki
+PASS address 'javascript:alert(1)' -> refused
+PASS address 'file:///etc/passwd' -> refused
+PASS address 'chrome://settings' -> refused
+PASS address 'data:text/html,hi' -> refused
+PASS address '' -> refused
+PASS address 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com' -> refused
+PASS address 'about:blank' -> about:blank
+PASS blocked host
+PASS blocked subdomain
+PASS other host not blocked
+PASS a block list entry may be written as an address
+PASS a full-width spelling of a blocked host is still blocked
+PASS the part before @ doesn't make an address an allowed site
+PASS address https://example.com is read as https://example.com/
+PASS address HTTPS://EXAMPLE.COM:443/a b is read as https://example.com/a%20b
+PASS address https://example.com:8443/x?y=1#z is read as https://example.com:8443/x?y=1#z
+PASS address https://youtube.com@evil.example/ is read as https://evil.example/
+PASS address https://b\u00FCcher.de/ is read as https://xn--bcher-kva.de/
+PASS address https://\uFF39\uFF2F\uFF35\uFF34\uFF35\uFF22\uFF25.com/ is read as https://youtube.com/
+PASS address https://\uFF11\uFF12\uFF17.\uFF10.\uFF10.\uFF11/ is read as https://127.0.0.1/
+PASS address http://2130706433/ is read as http://127.0.0.1/
+PASS address http://0x7f.1/ is read as http://127.0.0.1/
+PASS address http://[::FFFF:C0A8:0101]/ is read as http://[::ffff:192.168.1.1]/
+PASS address https://evil.example\@youtube.com/ is read as not a web address
+PASS address https://evil.example\uFF0F.youtube.com/ is read as not a web address
+PASS address https://evil.example\uFF03.youtube.com/ is read as not a web address
+PASS address https://youtube.com%2eevil.example/ is read as not a web address
+PASS address https://youtube.com\u0009.evil.example/ is read as not a web address
+PASS address http://256.1.1.1/ is read as not a web address
+PASS address http://1.2.3.4.5/ is read as not a web address
+PASS address https://example.com:0/ is read as not a web address
+PASS address file:///etc/passwd is read as not a web address
+PASS address chrome://version/ is read as not a web address
+PASS address javascript:alert(1) is read as not a web address
+PASS address data:text/html,hi is read as not a web address
+PASS address ftp://example.com/ is read as not a web address
+PASS address steam://run/1 is read as not a web address
+PASS address about:blank is read as not a web address
+PASS address (empty) is read as not a web address
+PASS address (nothing) is read as not a web address
+PASS a server may put https://example.com/ on a screen (as far as the address goes)
+PASS a server may put http://192.168.1.1/ on a screen (as far as the address goes)
+PASS a server may put about:blank on a screen (as far as the address goes)
+PASS a server can never put file:///C:/Windows/win.ini on a screen
+PASS a server can never put chrome://settings/ on a screen
+PASS a server can never put data:text/html,<script>1</script> on a screen
+PASS a server can never put javascript:1 on a screen
+PASS a server can never put about:version on a screen
+PASS a server can never put view-source:https://example.com/ on a screen
+PASS a server can never put blob:https://example.com/1 on a screen
+PASS a server can never put ms-settings:display on a screen
+PASS the browser itself may open https://example.com/
+PASS the browser itself may open data:text/html,notice
+PASS the browser itself may open about:blank
+PASS the browser itself may open blob:https://example.com/1-2
+PASS the browser itself never opens file:///etc/passwd
+PASS the browser itself never opens chrome://quit/
+PASS the browser itself never opens chrome://inducebrowsercrashforrealz/
+PASS the browser itself never opens devtools://devtools/
+PASS the browser itself never opens view-source:https://example.com/
+PASS the browser itself never opens steam://run/1
+PASS the browser itself never opens ms-msdt:/id
+PASS the browser itself never opens blob:file:///x
+PASS the browser itself never opens about:version
+PASS the browser itself never opens chrome-extension://abc/x.html
+PASS host of an address
+PASS host of something that isn't a web address is empty
+PASS a host typed into a list
+PASS http://localhost/ is an address in the player's own network
+PASS http://localhost:8096/web is an address in the player's own network
+PASS https://LOCALHOST./ is an address in the player's own network
+PASS http://127.0.0.1/ is an address in the player's own network
+PASS http://127.9.9.9:8080/ is an address in the player's own network
+PASS http://0.0.0.0/ is an address in the player's own network
+PASS http://10.0.0.5/ is an address in the player's own network
+PASS http://172.16.0.1/ is an address in the player's own network
+PASS http://172.31.255.254/ is an address in the player's own network
+PASS http://192.168.1.1/admin is an address in the player's own network
+PASS http://169.254.169.254/latest/meta-data is an address in the player's own network
+PASS http://100.64.0.1/ is an address in the player's own network
+PASS http://[::1]/ is an address in the player's own network
+PASS http://[fe80::1]/ is an address in the player's own network
+PASS http://[fd12:3456::1]/ is an address in the player's own network
+PASS http://[::ffff:10.0.0.1]/ is an address in the player's own network
+PASS http://2130706433/ is an address in the player's own network
+PASS http://0x7f.0.0.1/ is an address in the player's own network
+PASS http://017700000001/ is an address in the player's own network
+PASS https://\uFF11\uFF19\uFF12.168.1.1/ is an address in the player's own network
+PASS http://router/ is an address in the player's own network
+PASS http://nas.local/ is an address in the player's own network
+PASS http://printer.lan/ is an address in the player's own network
+PASS http://fritz.box/ is an address in the player's own network
+PASS http://pc.home.arpa/ is an address in the player's own network
+PASS http://app.localhost/ is an address in the player's own network
+PASS https://example.com/ is a public address
+PASS https://www.youtube.com/watch?v=x is a public address
+PASS http://1.1.1.1/ is a public address
+PASS http://8.8.8.8/ is a public address
+PASS http://172.32.0.1/ is a public address
+PASS http://192.169.1.1/ is a public address
+PASS http://100.128.0.1/ is a public address
+PASS http://[2001:4860:4860::8888]/ is a public address
+PASS https://localhost.example.com/ is a public address
+PASS https://my-lan.example/ is a public address
+PASS about:blank is a public address
+PASS a frame to http://192.168.1.1/ counts as the player's own network
+PASS a frame to http://127.0.0.1:8080/x?y#z counts as the player's own network
+PASS a frame to https://user:pw@10.0.0.5:8443/ counts as the player's own network
+PASS a frame to http://[::1]/ counts as the player's own network
+PASS a frame to http://[fe80::1]:81/a counts as the player's own network
+PASS a frame to http://localhost:3000/ counts as the player's own network
+PASS a frame to http://router/ counts as the player's own network
+PASS a frame to http://nas.local/x counts as the player's own network
+PASS a frame to HTTP://192.168.1.1 counts as the player's own network
+PASS a frame to http://192.168.1.1?x counts as the player's own network
+PASS a frame to http://192.168.1.1#x counts as the player's own network
+PASS a frame to http://[::1 counts as the player's own network
+PASS a frame to http:///x counts as the player's own network
+PASS a frame to https://example.com/ is not refused for being local
+PASS a frame to https://www.youtube.com/embed/x?origin=http://192.168.1.1/ is not refused for being local
+PASS a frame to https://example.com/#http://127.0.0.1/ is not refused for being local
+PASS a frame to https://example.com:8443/127.0.0.1 is not refused for being local
+PASS a frame to https://192.168.1.1.example.com/ is not refused for being local
+PASS a frame to https://[2001:4860:4860::8888]/ is not refused for being local
+PASS a frame to http://8.8.8.8/ is not refused for being local
+PASS a frame to data:text/html,http://127.0.0.1/ is not refused for being local
+PASS a frame to about:blank is not refused for being local
+PASS a frame to about:srcdoc is not refused for being local
+PASS a frame to blob:https://example.com/0b8a is not refused for being local
+PASS a frame to  is not refused for being local
+PASS a frame to (nothing) is not refused for being local
+PASS a frame to https://example.com/?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa... is not refused for being local
+PASS a page nobody here asked for waits for a click
+PASS a site on the player's own list loads
+PASS a look-alike of a listed site does not
+PASS the part before @ can't borrow a listed site's name
+PASS what would load is the real site's address
+PASS about:blank loads
+PASS file:///etc/passwd from the server is refused
+PASS chrome://quit/ from the server is refused
+PASS data:text/html,<script>1</script> from the server is refused
+PASS javascript:alert(1) from the server is refused
+PASS (empty) from the server is refused
+PASS (nothing) from the server is refused
+PASS http://192.168.1.1/ from someone else is never loaded, and can't be clicked through
+PASS http://localhost:8096/ from someone else is never loaded, and can't be clicked through
+PASS http://router/ from someone else is never loaded, and can't be clicked through
+PASS http://[::1]/ from someone else is never loaded, and can't be clicked through
+PASS http://2130706433/ from someone else is never loaded, and can't be clicked through
+PASS an address this player asked for loads
+PASS another page of the same site still asks
+PASS a local address this player typed loads
+PASS another local address still doesn't
+PASS asking for something that isn't a web page changes nothing
+PASS a clicked-through site loads from then on
+PASS a local address can't be approved by a click
+PASS asking off: other players' public pages load
+PASS asking off: local addresses from others still don't
+PASS asking off: non-web addresses still don't
+PASS our own notice pages may load
+PASS a page can't go to an unknown site by itself
+PASS it can go to a listed or clicked-through site
+PASS while the player uses the screen, links go anywhere on the web
+PASS the player's own page goes where it likes
+PASS someone else's page can't walk into the player's network
+PASS unless the player clicks the link themselves
+PASS short links are refused even on the player's own page
+PASS no page may go to file:///etc/passwd, not even the player's own
+PASS no page may go to chrome://quit/, not even the player's own
+PASS no page may go to devtools://devtools/, not even the player's own
+PASS no page may go to steam://run/1, not even the player's own
+PASS a refused local address is explained as such
+PASS alone: any web page loads, local ones too
+PASS alone: non-web addresses are still refused
+PASS alone: short links are still refused when that's on
+PASS only the latest few hundred own addresses are remembered
+PASS screen placed with the player at (10.5,5) faces north
+PASS screen placed with the player at (10.5,16) faces south
+PASS screen placed with the player at (16,10.6) faces east
+PASS screen placed with the player at (3,10.4) faces west
+PASS screen picture faces north at 180 deg
+PASS very wide walls are capped at 2560 pixels
+PASS screen right: north -> west
+PASS screen right: east -> north
+PASS screen centre is in front of the north face
+PASS key A -> VK 0x41
+PASS key Enter -> VK 0x0D
+PASS key Backspace -> VK 0x08
+PASS key F5 -> VK 0x74
+PASS GlKeys.A is 83
+PASS GlKeys.Enter is 49
+PASS GlKeys.Slash is 128
+PASS GlKeys.F1 is 10
+PASS GlKeys.Keypad0 is 67
+PASS placed computer has its block entity
+PASS new computer shows the home page
+PASS block entity knows its facing
+PASS typing an address
+PASS javascript: refused
+PASS blocked host refused
+PASS allow-list: other sites refused
+PASS allow-list: listed site and its subdomains allowed
+PASS allow-list: a listed name before @ doesn't help another site
+PASS allow-list empty = everything allowed
+PASS the server stores an address in its plain spelling
+PASS an address two programs could read differently is refused
+PASS host match ignores www.
+PASS short links recognised
+PASS host match doesn't match look-alikes
+PASS empty address = home page
+PASS volume capped at 100
+PASS volume at least 0
+PASS address saved and loaded
+PASS volume saved and loaded
+PASS who opened the page saved and loaded
+PASS a page saved before 1.3.0 counts as opened by someone unknown (asks first)
+PASS game:sounds/block/anvil1.ogg is playable
+PASS Sounds app plays a sound
+PASS Sounds app is rate limited
+PASS non-sound path refused
+PASS path escape refused
+PASS unknown mod domain refused
+PASS non-sound asset refused
+PASS breaking drops one north-facing computer
+PASS removed computer leaves no block entity
+PASS screen wall facing north: a panel has the screen block entity
+PASS screen wall facing north: new panels show the wall's page
+PASS screen wall facing north: six panels join into 3 x 2
+PASS screen wall facing north: the bottom-left panel (seen from the front) holds the page
+PASS screen wall facing north: only the bottom-left panel draws
+PASS screen wall facing north: changing the page on any panel changes all
+PASS screen wall facing north: volume is shared
+PASS screen wall facing north: picture size 1080 x 720
+PASS screen wall facing north: the middle of the wall is the middle of the page
+PASS screen wall facing north: the top-left corner is the page's top-left
+PASS screen wall facing north: touching the bottom-left panel hits the page's lower left
+PASS screen wall facing north: a seventh panel copies the page
+PASS screen wall facing north: 7 panels are not a rectangle
+PASS screen wall facing north: 8 panels make 4 x 2 again
+PASS screen wall facing north: a panel facing the other way stays separate
+PASS screen wall facing north: a panel drops a screen
+PASS screen wall facing east: a panel has the screen block entity
+PASS screen wall facing east: new panels show the wall's page
+PASS screen wall facing east: six panels join into 3 x 2
+PASS screen wall facing east: the bottom-left panel (seen from the front) holds the page
+PASS screen wall facing east: only the bottom-left panel draws
+PASS screen wall facing east: changing the page on any panel changes all
+PASS screen wall facing east: volume is shared
+PASS screen wall facing east: picture size 1080 x 720
+PASS screen wall facing east: the middle of the wall is the middle of the page
+PASS screen wall facing east: the top-left corner is the page's top-left
+PASS screen wall facing east: touching the bottom-left panel hits the page's lower left
+PASS screen wall facing east: a seventh panel copies the page
+PASS screen wall facing east: 7 panels are not a rectangle
+PASS screen wall facing east: 8 panels make 4 x 2 again
+PASS screen wall facing east: a panel facing the other way stays separate
+PASS screen wall facing east: a panel drops a screen
+PASS screen wall facing south: a panel has the screen block entity
+PASS screen wall facing south: new panels show the wall's page
+PASS screen wall facing south: six panels join into 3 x 2
+PASS screen wall facing south: the bottom-left panel (seen from the front) holds the page
+PASS screen wall facing south: only the bottom-left panel draws
+PASS screen wall facing south: changing the page on any panel changes all
+PASS screen wall facing south: volume is shared
+PASS screen wall facing south: picture size 1080 x 720
+PASS screen wall facing south: the middle of the wall is the middle of the page
+PASS screen wall facing south: the top-left corner is the page's top-left
+PASS screen wall facing south: touching the bottom-left panel hits the page's lower left
+PASS screen wall facing south: a seventh panel copies the page
+PASS screen wall facing south: 7 panels are not a rectangle
+PASS screen wall facing south: 8 panels make 4 x 2 again
+PASS screen wall facing south: a panel facing the other way stays separate
+PASS screen wall facing south: a panel drops a screen
+PASS screen wall facing west: a panel has the screen block entity
+PASS screen wall facing west: new panels show the wall's page
+PASS screen wall facing west: six panels join into 3 x 2
+PASS screen wall facing west: the bottom-left panel (seen from the front) holds the page
+PASS screen wall facing west: only the bottom-left panel draws
+PASS screen wall facing west: changing the page on any panel changes all
+PASS screen wall facing west: volume is shared
+PASS screen wall facing west: picture size 1080 x 720
+PASS screen wall facing west: the middle of the wall is the middle of the page
+PASS screen wall facing west: the top-left corner is the page's top-left
+PASS screen wall facing west: touching the bottom-left panel hits the page's lower left
+PASS screen wall facing west: a seventh panel copies the page
+PASS screen wall facing west: 7 panels are not a rectangle
+PASS screen wall facing west: 8 panels make 4 x 2 again
+PASS screen wall facing west: a panel facing the other way stays separate
+PASS screen wall facing west: a panel drops a screen
+DONE 406 passed, 0 failed (game 1.22.8)

@@ -1,0 +1,53 @@
+== data folder after the new version ran
+total 28
+drwxr-xr-x 1 runneradmin 197121    0 Dec 24 09:09 .
+drwxr-xr-x 1 runneradmin 197121    0 Dec 24 09:07 ..
+drwxr-xr-x 1 runneradmin 197121    0 Dec 24 09:08 cef-154.0.34-win-x64
+-rw-r--r-- 1 runneradmin 197121 1189 Dec 24 09:09 chromium.log
+drwxr-xr-x 1 runneradmin 197121    0 Dec 24 09:08 helper
+drwxr-xr-x 1 runneradmin 197121    0 Dec 24 09:09 profile
+drwxr-xr-x 1 runneradmin 197121    0 Dec 24 09:09 profile-2
+== profile
+total 83
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:09 .
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:09 ..
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 ActorSafetyLists
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 AmountExtractionHeuristicRegexes
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 CaptchaProviders
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 CertificateRevocation
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 Crowd Deny
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:07 Dictionaries
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 FileTypePolicies
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 FirstPartySetsPreloaded
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 GPUPersistentCache
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:07 GrShaderCache
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:07 GraphiteDawnCache
+-rw-r--r-- 1 runneradmin 197121    68 Dec 24 09:08 Last Browser
+-rw-r--r-- 1 runneradmin 197121  3115 Dec 24 09:09 Local State
+-rw-r--r-- 1 runneradmin 197121   755 Dec 24 09:08 LocalPrefs.json
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 MEIPreload
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 OnDeviceHeadSuggestModel
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 OptimizationGuideModelsManifest
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 OptimizationHints
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 OriginTrials
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 PKIMetadata
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 PrivacySandboxAttestationsPreloaded
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 SSLErrorAssistant
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 Safe Browsing
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 SafetyTips
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:07 ShaderCache
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 Subresource Filter
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 TrustTokenKeyCommitments
+-rw-r--r-- 1 runneradmin 197121    86 Dec 24 09:08 Variations
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 WasmTtsEngine
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:07 WidevineCdm
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 ZxcvbnData
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 component_crx_cache
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:09 default
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:09 extensions_crx_cache
+-rw-r--r-- 1 runneradmin 197121 49152 Dec 24 09:08 first_party_sets.db
+-rw-r--r-- 1 runneradmin 197121     0 Dec 24 09:08 first_party_sets.db-journal
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 hyphen-data
+-rw-r--r-- 1 runneradmin 197121     0 Dec 24 09:08 in-use.lock
+-rw-r--r-- 1 runneradmin 197121    11 Dec 24 09:09 page-generation.txt
+drwxr-xr-x 1 runneradmin 197121     0 Dec 24 09:08 segmentation_platform

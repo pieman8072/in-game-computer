@@ -1,0 +1,56 @@
+== data folder after the new version ran
+total 32
+drwxr-xr-x  6 runner runner 4096 Dec 24 09:08 .
+drwxr-xr-x 18 runner runner 4096 Dec 24 09:06 ..
+drwxr-xr-x  3 runner runner 4096 Dec 24 09:07 cef-154.0.34-linux-x64
+-rw-r--r--  1 runner runner 5269 Dec 24 09:08 chromium.log
+drwxr-xr-x  4 runner runner 4096 Dec 24 09:07 helper
+drwxr-xr-x 35 runner runner 4096 Dec 24 09:08 profile
+drwxr-xr-x 31 runner runner 4096 Dec 24 09:08 profile-2
+== profile
+total 204
+drwxr-xr-x 35 runner runner  4096 Dec 24 09:08 .
+drwxr-xr-x  6 runner runner  4096 Dec 24 09:08 ..
+drwx------  2 runner runner  4096 Dec 24 09:07 ActorSafetyLists
+drwx------  2 runner runner  4096 Dec 24 09:07 AmountExtractionHeuristicRegexes
+drwx------  2 runner runner  4096 Dec 24 09:07 CaptchaProviders
+drwx------  2 runner runner  4096 Dec 24 09:07 CertificateRevocation
+drwx------  2 runner runner  4096 Dec 24 09:07 Crowd Deny
+drwx------ 32 runner runner  4096 Dec 24 09:08 Default
+drwx------  2 runner runner  4096 Dec 24 09:07 Dictionaries
+drwx------  2 runner runner  4096 Dec 24 09:07 FileTypePolicies
+drwx------  2 runner runner  4096 Dec 24 09:07 FirstPartySetsPreloaded
+drwx------  3 runner runner  4096 Dec 24 09:07 GPUPersistentCache
+drwx------  2 runner runner  4096 Dec 24 09:06 GrShaderCache
+drwx------  2 runner runner  4096 Dec 24 09:06 GraphiteDawnCache
+-rw-------  1 runner runner  2446 Dec 24 09:08 Local State
+-rw-------  1 runner runner   322 Dec 24 09:07 LocalPrefs.json
+drwx------  2 runner runner  4096 Dec 24 09:07 MEIPreload
+drwx------  2 runner runner  4096 Dec 24 09:07 NativeMessagingHosts
+drwx------  2 runner runner  4096 Dec 24 09:07 OnDeviceHeadSuggestModel
+drwx------  3 runner runner  4096 Dec 24 09:07 OptimizationGuideModelsManifest
+drwx------  2 runner runner  4096 Dec 24 09:07 OptimizationHints
+drwx------  2 runner runner  4096 Dec 24 09:07 OriginTrials
+drwx------  2 runner runner  4096 Dec 24 09:07 PKIMetadata
+drwx------  2 runner runner  4096 Dec 24 09:07 PrivacySandboxAttestationsPreloaded
+drwx------  2 runner runner  4096 Dec 24 09:07 SSLErrorAssistant
+drwx------  2 runner runner  4096 Dec 24 09:07 Safe Browsing
+drwx------  2 runner runner  4096 Dec 24 09:07 SafetyTips
+drwx------  2 runner runner  4096 Dec 24 09:06 ShaderCache
+lrwxrwxrwx  1 runner runner    20 Dec 24 09:07 SingletonCookie -> 17827241690014896338
+lrwxrwxrwx  1 runner runner    18 Dec 24 09:07 SingletonLock -> runnervmee2he-5094
+lrwxrwxrwx  1 runner runner    49 Dec 24 09:07 SingletonSocket -> /tmp/org.chromium.Chromium.ZqJ83V/SingletonSocket
+drwx------  3 runner runner  4096 Dec 24 09:07 Subresource Filter
+drwx------  2 runner runner  4096 Dec 24 09:07 TrustTokenKeyCommitments
+-rw-r--r--  1 runner runner    86 Dec 24 09:07 Variations
+drwx------  2 runner runner  4096 Dec 24 09:07 WasmTtsEngine
+drwx------  2 runner runner  4096 Dec 24 09:06 WidevineCdm
+drwx------  2 runner runner  4096 Dec 24 09:07 ZxcvbnData
+drwx------  2 runner runner  4096 Dec 24 09:07 component_crx_cache
+drwx------  2 runner runner  4096 Dec 24 09:07 extensions_crx_cache
+-rw-------  1 runner runner 49152 Dec 24 09:07 first_party_sets.db
+-rw-------  1 runner runner     0 Dec 24 09:07 first_party_sets.db-journal
+drwx------  2 runner runner  4096 Dec 24 09:07 hyphen-data
+-rw-r--r--  1 runner runner     0 Dec 24 09:07 in-use.lock
+-rw-r--r--  1 runner runner    11 Dec 24 09:08 page-generation.txt
+drwx------  2 runner runner  4096 Dec 24 09:07 segmentation_platform

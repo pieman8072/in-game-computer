@@ -1,0 +1,35 @@
+== data folder left by v1.3.3
+total 13
+drwxr-xr-x 1 runneradmin 197121  0 Dec 24 09:07 .
+drwxr-xr-x 1 runneradmin 197121  0 Dec 24 09:07 ..
+drwxr-xr-x 1 runneradmin 197121  0 Dec 24 09:07 cef-120.1.8-win-x64
+-rw-r--r-- 1 runneradmin 197121 86 Dec 24 09:08 chromium.log
+drwxr-xr-x 1 runneradmin 197121  0 Dec 24 09:07 helper
+drwxr-xr-x 1 runneradmin 197121  0 Dec 24 09:08 profile
+== profile
+cefdata/profile:
+total 12
+drwxr-xr-x 1 runneradmin 197121   0 Dec 24 09:08 .
+drwxr-xr-x 1 runneradmin 197121   0 Dec 24 09:07 ..
+drwxr-xr-x 1 runneradmin 197121   0 Dec 24 09:07 Dictionaries
+drwxr-xr-x 1 runneradmin 197121   0 Dec 24 09:07 GrShaderCache
+drwxr-xr-x 1 runneradmin 197121   0 Dec 24 09:07 GraphiteDawnCache
+-rw-r--r-- 1 runneradmin 197121 755 Dec 24 09:08 LocalPrefs.json
+drwxr-xr-x 1 runneradmin 197121   0 Dec 24 09:07 ShaderCache
+drwxr-xr-x 1 runneradmin 197121   0 Dec 24 09:07 WidevineCdm
+drwxr-xr-x 1 runneradmin 197121   0 Dec 24 09:07 default
+
+cefdata/profile/default:
+total 140
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 .
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:08 ..
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 Cache
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 Code Cache
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 DawnCache
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 GPUCache
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 Local Storage
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:08 Network
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 Session Storage
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 Shared Dictionary
+-rw-r--r-- 1 runneradmin 197121 131072 Dec 24 09:08 Visited Links
+drwxr-xr-x 1 runneradmin 197121      0 Dec 24 09:07 blob_storage

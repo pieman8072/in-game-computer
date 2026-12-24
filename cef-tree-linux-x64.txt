@@ -1,0 +1,350 @@
+helper/
+cef-154.0.34-linux-x64/
+chromium.log  4709
+profile/
+engine-starting.txt  91
+helper/1.0.0.0-93f9d9ce/
+helper/1.0.0.0-ee963d54/
+cef-154.0.34-linux-x64/.complete  8
+cef-154.0.34-linux-x64/.signature.p7s  12987
+cef-154.0.34-linux-x64/runtimes/
+cef-154.0.34-linux-x64/readme_linux-x64.txt  6140
+cef-154.0.34-linux-x64/license.txt  1662
+profile/SafetyTips/
+profile/WasmTtsEngine/
+profile/ShaderCache/
+profile/SSLErrorAssistant/
+profile/TrustTokenKeyCommitments/
+profile/LocalPrefs.json  322
+profile/WidevineCdm/
+profile/Safe Browsing/
+profile/NativeMessagingHosts/
+profile/PrivacySandboxAttestationsPreloaded/
+profile/GPUPersistentCache/
+profile/hyphen-data/
+profile/page-generation.txt  11
+profile/MEIPreload/
+profile/Dictionaries/
+profile/FileTypePolicies/
+profile/BrowserMetrics/
+profile/CertificateRevocation/
+profile/OptimizationGuideModelsManifest/
+profile/SingletonCookie  20
+profile/OptimizationHints/
+profile/CaptchaProviders/
+profile/component_crx_cache/
+profile/segmentation_platform/
+profile/OriginTrials/
+profile/AmountExtractionHeuristicRegexes/
+profile/Local State  460
+profile/Default/
+profile/ZxcvbnData/
+profile/GrShaderCache/
+profile/Subresource Filter/
+profile/SingletonLock  18
+profile/OnDeviceHeadSuggestModel/
+profile/SingletonSocket  49
+profile/GraphiteDawnCache/
+profile/Variations  86
+profile/PKIMetadata/
+profile/in-use.lock  0
+profile/Crowd Deny/
+profile/ActorSafetyLists/
+helper/1.0.0.0-93f9d9ce/IngameComputer.CefHelper.dll  872448
+helper/1.0.0.0-93f9d9ce/IngameComputer.CefHelper.deps.json  501
+helper/1.0.0.0-93f9d9ce/IngameComputer.CefHelper  78352
+helper/1.0.0.0-93f9d9ce/IngameComputer.CefHelper.runtimeconfig.json  435
+helper/1.0.0.0-93f9d9ce/IngameComputer.CefHelper.pdb  875884
+helper/1.0.0.0-ee963d54/IngameComputer.CefHelper.dll  516096
+helper/1.0.0.0-ee963d54/IngameComputer.CefHelper.deps.json  501
+helper/1.0.0.0-ee963d54/IngameComputer.CefHelper  78352
+helper/1.0.0.0-ee963d54/IngameComputer.CefHelper.runtimeconfig.json  435
+helper/1.0.0.0-ee963d54/IngameComputer.CefHelper.pdb  732892
+cef-154.0.34-linux-x64/runtimes/linux-x64/
+profile/ShaderCache/index  262512
+profile/ShaderCache/data_1  270336
+profile/ShaderCache/data_3  8192
+profile/ShaderCache/data_2  8192
+profile/ShaderCache/data_0  8192
+profile/GPUPersistentCache/GPUCache/
+profile/Dictionaries/en-US-10-1.bdic  451968
+profile/BrowserMetrics/BrowserMetrics-6B2CE0DF-13E6.pma  4194304
+profile/segmentation_platform/ukm_db  4096
+profile/segmentation_platform/ukm_db-wal  90672
+profile/Default/Web Data  153600
+profile/Default/SCT Auditing Pending Reports  2
+profile/Default/LOG  0
+profile/Default/Affiliation Database-journal  0
+profile/Default/Favicons  20480
+profile/Default/Network Persistent State  1009
+profile/Default/discount_infos_db/
+profile/Default/Trust Tokens-journal  0
+profile/Default/Segmentation Platform/
+profile/Default/Reporting and NEL-journal  0
+profile/Default/Local Storage/
+profile/Default/TransportSecurity  357
+profile/Default/Extension Scripts/
+profile/Default/Favicons-journal  0
+profile/Default/Trust Tokens  36864
+profile/Default/Extension State/
+profile/Default/declarative_performance_observer.db-journal  0
+profile/Default/Code Cache/
+profile/Default/blob_storage/
+profile/Default/Affiliation Database  53248
+profile/Default/DawnCache/
+profile/Default/.org.chromium.Chromium.VPw6wr  1040
+profile/Default/Web Data-journal  0
+profile/Default/chrome_cart_db/
+profile/Default/commerce_subscription_db/
+profile/Default/discounts_db/
+profile/Default/Login Data  40960
+profile/Default/LOCK  0
+profile/Default/History  163840
+profile/Default/Session Storage/
+profile/Default/declarative_performance_observer.db  32768
+profile/Default/Cookies  20480
+profile/Default/Cache/
+profile/Default/Account Web Data  77824
+profile/Default/Sync Data/
+profile/Default/Login Data For Account-journal  0
+profile/Default/shared_proto_db/
+profile/Default/parcel_tracking_db/
+profile/Default/Login Data-journal  0
+profile/Default/Site Characteristics Database/
+profile/Default/Reporting and NEL  36864
+profile/Default/Account Web Data-journal  0
+profile/Default/Login Data For Account  40960
+profile/Default/Shared Dictionary/
+profile/Default/ServerCertificate-journal  0
+profile/Default/Cookies-journal  0
+profile/Default/Visited Links  131072
+profile/Default/History-journal  0
+profile/Default/ClientCertificates/
+profile/Default/PersistentOriginTrials/
+profile/Default/ServerCertificate  20480
+profile/Default/Extension Rules/
+profile/Default/GPUCache/
+profile/GrShaderCache/index  262512
+profile/GrShaderCache/data_1  270336
+profile/GrShaderCache/data_3  8192
+profile/GrShaderCache/data_2  8192
+profile/GrShaderCache/data_0  8192
+profile/Subresource Filter/Unindexed Rules/
+profile/GraphiteDawnCache/index  262512
+profile/GraphiteDawnCache/data_1  270336
+profile/GraphiteDawnCache/data_3  8192
+profile/GraphiteDawnCache/data_2  8192
+profile/GraphiteDawnCache/data_0  8192
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/
+profile/GPUPersistentCache/GPUCache/BPNVKGFSEWL4N7Z7CQESYGEA77I2WLN2/
+profile/Default/discount_infos_db/LOG  0
+profile/Default/discount_infos_db/LOCK  0
+profile/Default/Segmentation Platform/SignalStorageConfigDB/
+profile/Default/Segmentation Platform/SegmentInfoDB/
+profile/Default/Segmentation Platform/SignalDB/
+profile/Default/Local Storage/leveldb/
+profile/Default/Extension Scripts/LOG  313
+profile/Default/Extension Scripts/CURRENT  16
+profile/Default/Extension Scripts/000003.log  19
+profile/Default/Extension Scripts/LOCK  0
+profile/Default/Extension Scripts/MANIFEST-000001  41
+profile/Default/Extension State/LOG  309
+profile/Default/Extension State/CURRENT  16
+profile/Default/Extension State/000003.log  57
+profile/Default/Extension State/LOCK  0
+profile/Default/Extension State/MANIFEST-000001  41
+profile/Default/Code Cache/wasm/
+profile/Default/Code Cache/js/
+profile/Default/blob_storage/76053e84-879b-4efc-86f4-3f8f2ddc33e6/
+profile/Default/DawnCache/index  262512
+profile/Default/DawnCache/data_1  270336
+profile/Default/DawnCache/data_3  8192
+profile/Default/DawnCache/data_2  8192
+profile/Default/DawnCache/data_0  8192
+profile/Default/chrome_cart_db/LOG  0
+profile/Default/chrome_cart_db/LOCK  0
+profile/Default/commerce_subscription_db/LOG  0
+profile/Default/commerce_subscription_db/LOCK  0
+profile/Default/discounts_db/LOG  0
+profile/Default/discounts_db/LOCK  0
+profile/Default/Session Storage/LOG  309
+profile/Default/Session Storage/CURRENT  16
+profile/Default/Session Storage/000003.log  820
+profile/Default/Session Storage/LOCK  0
+profile/Default/Session Storage/MANIFEST-000001  41
+profile/Default/Cache/Cache_Data/
+profile/Default/Cache/No_Vary_Search/
+profile/Default/Sync Data/LevelDB/
+profile/Default/shared_proto_db/LOG  309
+profile/Default/shared_proto_db/CURRENT  16
+profile/Default/shared_proto_db/metadata/
+profile/Default/shared_proto_db/000003.log  6737
+profile/Default/shared_proto_db/LOCK  0
+profile/Default/shared_proto_db/MANIFEST-000001  41
+profile/Default/parcel_tracking_db/LOG  0
+profile/Default/parcel_tracking_db/LOCK  0
+profile/Default/Site Characteristics Database/LOG  337
+profile/Default/Site Characteristics Database/CURRENT  16
+profile/Default/Site Characteristics Database/000003.log  40
+profile/Default/Site Characteristics Database/LOCK  0
+profile/Default/Site Characteristics Database/MANIFEST-000001  41
+profile/Default/Shared Dictionary/cache/
+profile/Default/Shared Dictionary/db-journal  0
+profile/Default/Shared Dictionary/db  45056
+profile/Default/ClientCertificates/LOG  0
+profile/Default/ClientCertificates/LOCK  0
+profile/Default/PersistentOriginTrials/LOG  0
+profile/Default/PersistentOriginTrials/LOCK  0
+profile/Default/Extension Rules/LOG  309
+profile/Default/Extension Rules/CURRENT  16
+profile/Default/Extension Rules/000003.log  38
+profile/Default/Extension Rules/LOCK  0
+profile/Default/Extension Rules/MANIFEST-000001  41
+profile/Default/GPUCache/index  262512
+profile/Default/GPUCache/data_1  270336
+profile/Default/GPUCache/data_3  8192
+profile/Default/GPUCache/data_2  8192
+profile/Default/GPUCache/data_0  8192
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/libcef.so  272219288
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/chrome_200_percent.pak  944863
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/libvulkan.so.1  697144
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/icudtl.dat  10819840
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/cef_resources/
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/chrome_100_percent.pak  582158
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/libvk_swiftshader.so  3952216
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/resources.pak  23500543
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/v8_context_snapshot.bin  757576
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/vk_swiftshader_icd.json  107
+profile/GPUPersistentCache/GPUCache/BPNVKGFSEWL4N7Z7CQESYGEA77I2WLN2/cache.journal  0
+profile/GPUPersistentCache/GPUCache/BPNVKGFSEWL4N7Z7CQESYGEA77I2WLN2/cache.db-wal  12392
+profile/GPUPersistentCache/GPUCache/BPNVKGFSEWL4N7Z7CQESYGEA77I2WLN2/cache.db  4096
+profile/Default/Segmentation Platform/SignalStorageConfigDB/LOG  0
+profile/Default/Segmentation Platform/SignalStorageConfigDB/LOCK  0
+profile/Default/Segmentation Platform/SegmentInfoDB/LOG  0
+profile/Default/Segmentation Platform/SegmentInfoDB/LOCK  0
+profile/Default/Segmentation Platform/SignalDB/LOG  0
+profile/Default/Segmentation Platform/SignalDB/LOCK  0
+profile/Default/Local Storage/leveldb/LOG  321
+profile/Default/Local Storage/leveldb/CURRENT  16
+profile/Default/Local Storage/leveldb/000003.log  332
+profile/Default/Local Storage/leveldb/LOCK  0
+profile/Default/Local Storage/leveldb/MANIFEST-000001  41
+profile/Default/Code Cache/wasm/index  24
+profile/Default/Code Cache/wasm/index-dir/
+profile/Default/Code Cache/js/466db11f0d721916_0  254
+profile/Default/Code Cache/js/8789cff994078b45_0  254
+profile/Default/Code Cache/js/b0f7ee6b7f030a7f_0  254
+profile/Default/Code Cache/js/2308ea32737582f1_0  254
+profile/Default/Code Cache/js/aac22c154bc815e8_0  254
+profile/Default/Code Cache/js/index  24
+profile/Default/Code Cache/js/5b56317e8c41ddd1_0  264
+profile/Default/Code Cache/js/214769130a0601fd_0  254
+profile/Default/Code Cache/js/ba919b2de15c68f4_0  264
+profile/Default/Code Cache/js/81c56604e80c64b3_0  254
+profile/Default/Code Cache/js/55be59f010714d6a_0  254
+profile/Default/Code Cache/js/19ed96fe77e64e3b_0  254
+profile/Default/Code Cache/js/fedb96773a7af7b2_0  254
+profile/Default/Code Cache/js/864b7564ac7522b7_0  254
+profile/Default/Code Cache/js/eef242fb354b72cf_0  190
+profile/Default/Code Cache/js/14dcbb7c247e967b_0  254
+profile/Default/Code Cache/js/c5260d4def7811d9_0  254
+profile/Default/Code Cache/js/20a96f0db28a73b6_0  254
+profile/Default/Code Cache/js/index-dir/
+profile/Default/Code Cache/js/dffd90eb87de3ca7_0  254
+profile/Default/Code Cache/js/2001391e61353289_0  254
+profile/Default/Code Cache/js/3d812b5565ed938b_0  254
+profile/Default/Code Cache/js/38980ea842af383f_0  254
+profile/Default/Code Cache/js/6af6ca1a2efbccb9_0  254
+profile/Default/Cache/Cache_Data/3677bc23cb4ad539_0  18194
+profile/Default/Cache/Cache_Data/f95263da558b4cc9_0  24492
+profile/Default/Cache/Cache_Data/906d488144765547_0  153879
+profile/Default/Cache/Cache_Data/78c36edd96438031_0  8090
+profile/Default/Cache/Cache_Data/c8b0f59e532b26d7_0  73458
+profile/Default/Cache/Cache_Data/37429affedd66e31_0  14841
+profile/Default/Cache/Cache_Data/b36297d91249dfec_0  28878
+profile/Default/Cache/Cache_Data/10a408a7fef247b1_0  14412
+profile/Default/Cache/Cache_Data/823615a00f23e8d8_0  11225
+profile/Default/Cache/Cache_Data/44e78441eb0afc5b_0  26231
+profile/Default/Cache/Cache_Data/cbbf60fe4964403c_0  116378
+profile/Default/Cache/Cache_Data/e5be1779d2afa25b_0  9713
+profile/Default/Cache/Cache_Data/4ccf6e1649c43527_0  9723
+profile/Default/Cache/Cache_Data/5283edf90cf4ab50_0  5758
+profile/Default/Cache/Cache_Data/c747b908cf70ed8b_0  43951
+profile/Default/Cache/Cache_Data/765637c00c89f2a5_0  7815
+profile/Default/Cache/Cache_Data/index  24
+profile/Default/Cache/Cache_Data/55d5d3c01d01e6bf_0  22581
+profile/Default/Cache/Cache_Data/2eded9b8ca57e43d_0  12986
+profile/Default/Cache/Cache_Data/8f8ae19926be5d7e_0  15665
+profile/Default/Cache/Cache_Data/2ab84fc4946ec6e4_0  73803
+profile/Default/Cache/Cache_Data/c08f3ea26a73370e_0  40350
+profile/Default/Cache/Cache_Data/8987fb76c000b03f_0  12462
+profile/Default/Cache/Cache_Data/d2c7a4904e55f86a_0  12790
+profile/Default/Cache/Cache_Data/6581071e4b62f809_0  22470
+profile/Default/Cache/Cache_Data/077933746100ab30_0  9728
+profile/Default/Cache/Cache_Data/cc3158697699f064_0  9135
+profile/Default/Cache/Cache_Data/6b6fac150106611c_0  457566
+profile/Default/Cache/Cache_Data/fd10668160764060_0  136520
+profile/Default/Cache/Cache_Data/da1127f62cfcd328_0  9095
+profile/Default/Cache/Cache_Data/b1a3c775546b93a7_0  6719
+profile/Default/Cache/Cache_Data/039272c34d9b34ed_0  11244
+profile/Default/Cache/Cache_Data/ee3c7671898067f6_0  10115
+profile/Default/Cache/Cache_Data/80279c26eeafbf65_0  10561
+profile/Default/Cache/Cache_Data/2a763eb6892c5db6_0  26362
+profile/Default/Cache/Cache_Data/02f4d6d2fec17a94_0  21737
+profile/Default/Cache/Cache_Data/731d8e181e043226_0  8638
+profile/Default/Cache/Cache_Data/1f6192874f12ba4d_0  7801
+profile/Default/Cache/Cache_Data/3ed2e16cb0d8aa79_0  21725
+profile/Default/Cache/Cache_Data/15192da425f63378_0  8105
+profile/Default/Cache/Cache_Data/fff6ae28bbb6edc5_0  88838
+profile/Default/Cache/Cache_Data/aae241cd48a7be0f_0  9321
+profile/Default/Cache/Cache_Data/06ceaf9883934265_0  7184
+profile/Default/Cache/Cache_Data/a90285acd6f31ca8_0  11296
+profile/Default/Cache/Cache_Data/4e47452770692978_0  21839
+profile/Default/Cache/Cache_Data/efd7ec2e365c77f7_0  7792
+profile/Default/Cache/Cache_Data/6e903dea59b1d85d_0  27155
+profile/Default/Cache/Cache_Data/3c3a8aea74dd5099_0  21176
+profile/Default/Cache/Cache_Data/737bb4bcfd66eca6_0  5649
+profile/Default/Cache/Cache_Data/962f20db26158ee6_0  7561
+profile/Default/Cache/Cache_Data/48657be340b11609_0  15206
+profile/Default/Cache/Cache_Data/4f14cf817e3171f3_0  9734
+profile/Default/Cache/Cache_Data/8e8a6eb7a3cd7492_0  63964
+profile/Default/Cache/Cache_Data/f955fbbe75fec6c5_0  7387
+profile/Default/Cache/Cache_Data/3439055a6ef4015f_0  18411
+profile/Default/Cache/Cache_Data/f531ed073dc00ebd_0  13219
+profile/Default/Cache/Cache_Data/1941a41aff181e25_0  14298
+profile/Default/Cache/Cache_Data/d1145d8588e48b56_0  20386
+profile/Default/Cache/Cache_Data/e4e994a953288fc5_0  116966
+profile/Default/Cache/Cache_Data/index-dir/
+profile/Default/Cache/Cache_Data/2432766d576314b3_0  16347
+profile/Default/Cache/Cache_Data/972f0c7828dde3d2_0  28009
+profile/Default/Cache/Cache_Data/1d500537767edcc6_0  12336
+profile/Default/Cache/Cache_Data/5349fbae98c6d9a1_0  5642
+profile/Default/Cache/Cache_Data/2d8daf1468f71c8b_0  8256
+profile/Default/Cache/Cache_Data/6e1b34e0304e8638_0  128
+profile/Default/Cache/Cache_Data/80ff1854d4eb7be9_0  17239
+profile/Default/Cache/Cache_Data/258f68fca6c5b1cc_0  16890
+profile/Default/Cache/Cache_Data/cce4d058653e4e6b_0  7387
+profile/Default/Cache/Cache_Data/94cad086cd59b3bd_0  107588
+profile/Default/Cache/Cache_Data/3e9d786999e89ea6_0  7586
+profile/Default/Cache/Cache_Data/fc1e3a8ece999989_0  31603
+profile/Default/Cache/Cache_Data/0b7fcc5298a07599_0  107573
+profile/Default/Cache/No_Vary_Search/snapshot.baf  20
+profile/Default/Cache/No_Vary_Search/journal.baj  4
+profile/Default/Sync Data/LevelDB/LOG  313
+profile/Default/Sync Data/LevelDB/CURRENT  16
+profile/Default/Sync Data/LevelDB/000003.log  118
+profile/Default/Sync Data/LevelDB/LOCK  0
+profile/Default/Sync Data/LevelDB/MANIFEST-000001  41
+profile/Default/shared_proto_db/metadata/LOG  327
+profile/Default/shared_proto_db/metadata/CURRENT  16
+profile/Default/shared_proto_db/metadata/000003.log  706
+profile/Default/shared_proto_db/metadata/LOCK  0
+profile/Default/shared_proto_db/metadata/MANIFEST-000001  41
+profile/Default/Shared Dictionary/cache/index  24
+profile/Default/Shared Dictionary/cache/index-dir/
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/cef_resources/locales/
+profile/Default/Code Cache/wasm/index-dir/the-real-index  48
+profile/Default/Code Cache/js/index-dir/the-real-index  576
+profile/Default/Cache/Cache_Data/index-dir/the-real-index  1728
+profile/Default/Shared Dictionary/cache/index-dir/the-real-index  48
+cef-154.0.34-linux-x64/runtimes/linux-x64/native/cef_resources/locales/en-US.pak  578466

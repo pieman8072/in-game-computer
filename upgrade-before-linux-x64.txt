@@ -1,0 +1,47 @@
+== data folder left by v1.3.3
+total 24
+drwxr-xr-x  5 runner runner 4096 Dec 24 09:06 .
+drwxr-xr-x 18 runner runner 4096 Dec 24 09:06 ..
+drwxr-xr-x  4 runner runner 4096 Dec 24 09:06 cef-120.1.8-linux-x64
+-rw-r--r--  1 runner runner 2311 Dec 24 09:07 chromium.log
+drwxr-xr-x  3 runner runner 4096 Dec 24 09:06 helper
+drwxr-xr-x  8 runner runner 4096 Dec 24 09:07 profile
+== profile
+cefdata/profile:
+total 36
+drwxr-xr-x  8 runner runner 4096 Dec 24 09:07 .
+drwxr-xr-x  5 runner runner 4096 Dec 24 09:06 ..
+drwx------  2 runner runner 4096 Dec 24 09:06 Dictionaries
+drwx------  2 runner runner 4096 Dec 24 09:06 GrShaderCache
+drwx------  2 runner runner 4096 Dec 24 09:06 GraphiteDawnCache
+-rw-------  1 runner runner  322 Dec 24 09:07 LocalPrefs.json
+drwx------  2 runner runner 4096 Dec 24 09:06 ShaderCache
+lrwxrwxrwx  1 runner runner   19 Dec 24 09:06 SingletonCookie -> 2969517837321830214
+lrwxrwxrwx  1 runner runner   18 Dec 24 09:06 SingletonLock -> runnervmee2he-4594
+lrwxrwxrwx  1 runner runner   50 Dec 24 09:06 SingletonSocket -> /tmp/.org.chromium.Chromium.JlBAOc/SingletonSocket
+drwx------  2 runner runner 4096 Dec 24 09:06 WidevineCdm
+drwx------ 10 runner runner 4096 Dec 24 09:07 default
+
+cefdata/profile/default:
+total 276
+drwx------ 10 runner runner   4096 Dec 24 09:07 .
+drwxr-xr-x  8 runner runner   4096 Dec 24 09:07 ..
+-rw-------  1 runner runner   1040 Dec 24 09:07 .org.chromium.Chromium.VPw6wr
+drwx------  3 runner runner   4096 Dec 24 09:06 Cache
+drwx------  4 runner runner   4096 Dec 24 09:06 Code Cache
+-rw-------  1 runner runner  20480 Dec 24 09:06 Cookies
+-rw-------  1 runner runner      0 Dec 24 09:06 Cookies-journal
+drwx------  2 runner runner   4096 Dec 24 09:06 DawnCache
+drwx------  2 runner runner   4096 Dec 24 09:06 GPUCache
+drwx------  3 runner runner   4096 Dec 24 09:06 Local Storage
+-rw-------  1 runner runner   1009 Dec 24 09:07 Network Persistent State
+-rw-------  1 runner runner  36864 Dec 24 09:07 Reporting and NEL
+-rw-------  1 runner runner      0 Dec 24 09:07 Reporting and NEL-journal
+-rw-------  1 runner runner      2 Dec 24 09:06 SCT Auditing Pending Reports
+drwx------  2 runner runner   4096 Dec 24 09:06 Session Storage
+drwx------  3 runner runner   4096 Dec 24 09:06 Shared Dictionary
+-rw-------  1 runner runner    357 Dec 24 09:07 TransportSecurity
+-rw-------  1 runner runner  36864 Dec 24 09:06 Trust Tokens
+-rw-------  1 runner runner      0 Dec 24 09:06 Trust Tokens-journal
+-rw-r--r--  1 runner runner 131072 Dec 24 09:07 Visited Links
+drwx------  3 runner runner   4096 Dec 24 09:06 blob_storage
