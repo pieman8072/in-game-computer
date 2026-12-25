@@ -1,0 +1,51 @@
+[4044:4069:1225/141909.676043:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4069:1225/141909.682066:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4069:1225/141909.684233:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4064:1225/141909.712267:WARNING:chrome/browser/signin/account_consistency_mode_manager.cc:74] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
+[4044:4069:1225/141909.720030:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4064:1225/141909.763567:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4064:1225/141909.764749:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4064:1225/141909.764797:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4069:1225/141909.766978:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4069:1225/141909.767242:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4064:1225/141909.775196:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4069:1225/141909.775960:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4083:4083:1225/141909.777204:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1660] drmGetDevices2() has not found any devices
+[4083:4083:1225/141909.777674:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[4044:4064:1225/141909.784432:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4064:1225/141909.784665:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4069:1225/141909.784908:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4064:1225/141909.785986:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4064:1225/141909.787285:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
+[4044:4064:1225/141909.787302:WARNING:dbus/property.cc:174] GetAll request failed for: org.freedesktop.UPower.Device
+[4044:4064:1225/141909.787684:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4069:1225/141909.789749:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4064:1225/141909.791277:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4069:1225/141909.792543:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4044:4064:1225/141909.792849:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4044:4064:1225/141909.792869:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[4142:4142:1225/141909.907122:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4139:4139:1225/141909.924248:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4202:4202:1225/141910.115158:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4225:4225:1225/141910.234340:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4231:4231:1225/141910.256289:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4270:4270:1225/141910.426283:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4297:4297:1225/141911.464759:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4231:4231:1225/141913.342586:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4231:4231:1225/141913.342672:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4231:4231:1225/141913.343056:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4231:4231:1225/141913.343150:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4358:4358:1225/141917.206104:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4370:4370:1225/141917.206103:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4359:4359:1225/141917.225177:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4359:4359:1225/141919.365448:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4359:4359:1225/141919.365536:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4359:4359:1225/141919.365578:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4359:4359:1225/141919.365611:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4445:4445:1225/141921.936221:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4467:4467:1225/141922.063230:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[4445:4445:1225/141924.440388:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4445:4445:1225/141924.440480:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4445:4445:1225/141924.440517:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4445:4445:1225/141924.440556:WARNING:media/filters/ffmpeg_demuxer.cc:1498] PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS
+[4509:4509:1225/141927.733251:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
