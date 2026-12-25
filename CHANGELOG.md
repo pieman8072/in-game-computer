@@ -2,6 +2,10 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
+## [1.3.6] - 2026-12-26
+### Fixed
+- A typing mistake in `ModConfig/ingamecomputer.json` or `ingamecomputer-client.json` no longer makes the mod overwrite the whole file with the defaults when the game starts.
+
 ## [1.3.5] - 2026-12-24
 
 ### Fixed

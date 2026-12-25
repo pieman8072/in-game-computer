@@ -82,12 +82,13 @@ namespace IngameComputer
         private T LoadConfig<T>(ICoreAPI api, string file, Func<T> make) where T : class
         {
             T config = null;
+            bool unreadable = false;
             try { config = api.LoadModConfig<T>(file); }
-            catch (Exception e) { Mod.Logger.Warning("Could not read ModConfig/{0}, using the defaults: {1}", file, e.Message); }
+            catch (Exception e) { unreadable = true; Mod.Logger.Warning("Could not read ModConfig/{0}, using the defaults: {1}", file, e.Message); }
             if (config == null)
             {
                 config = make();
-                try { api.StoreModConfig(config, file); } catch (Exception) { }
+                if (!unreadable) try { api.StoreModConfig(config, file); } catch (Exception) { }
             }
             return config;
         }
