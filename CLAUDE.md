@@ -51,7 +51,8 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
       DLL), which also routes our OpenAL imports (`NativeResolvers.Extra`). Only one resolver per assembly is allowed.
   - `WebBrowser.cs`: one off-screen browser. `OnPaint` copies BGRA into `int[]` (popups composited on top);
     `TakeFrame` hands it to the game. JS dialogs and context menus are suppressed; load errors show a data: error
-    page. `AudioCapture` turns CEF's planar float PCM into 16-bit stereo chunks (max ~1 s queued). Setting a
+    page. `AudioCapture` turns CEF's planar float PCM into 16-bit stereo chunks (max ~1 s queued). Chromium unmutes a browser
+    at every new page (`SoundContentSettingObserver`), so `StayMuted` repeats the mute after each. Setting a
     `CefAudioHandler` makes CEF stop playing to the speakers itself. What it refuses by itself, whatever the caller
     checked: addresses that aren't `UrlRules.IsBrowsable` (in `LoadUrl`, the first URL, `OnBeforeBrowse`,
     `OnBeforePopup`), downloads (`CanDownload` false), every permission prompt (`CefPermissionHandler`: also the
@@ -84,6 +85,9 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
 - `external/cefglue/` (git-ignored): CefGlue sources (MIT) from **space-wizards/cefglue** (the Space Station 14 fork,
   kept current with CEF; OutSystems/CefGlue stopped at CEF 120) at a pinned commit, fetched by
   `tools/fetch_cefglue.sh`, each file prefixed with `#pragma warning disable`. Run it before any local build.
+  The script also reorders function tables: Chromium puts functions added later (`added=` in its headers) at the end of
+  a class's table, this generator doesn't, and every call behind one lands a slot off (`ResolveHost` ended the process:
+  "Cannot wrap struct with invalid base.size"). A crash with that message = suspect the tables first.
 - VS side: `BlockComputer` (variant `side` = way the screen faces, placed facing the player, `FacingTowards`),
   `BlockEntityComputer` (server owns `Url` + `Volume`, BE packets 1001 navigate / 1002 volume / 1003 play sound /
   1004 is this site allowed (page too long to share) / 1005 server to client: refused, put the screen back;

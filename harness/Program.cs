@@ -705,10 +705,16 @@ document.title='TAG'+parts.join(' | ');
                 return said ?? "no answer";
             }
             string first = Muted();
+            using var site = new TinyServer(Encoding.ASCII.GetBytes("<html><head><title>quiet-page</title></head><body>x</body></html>"), "text/html");
+            quiet.LoadUrl(site.Url);
+            bool there = Wait(() => quiet.Title == "quiet-page" && !quiet.IsLoading, 15);
+            Thread.Sleep(300);
+            string next = Muted();
             quiet.SetMuted(false);
             Thread.Sleep(300);
             string then = Muted();
-            Check("a browser muted while it is being created starts muted, and can be heard again", first == "True" && then == "False", $"first {first}, then {then} (muted before it existed: {early})");
+            Check("a browser muted while it is being created starts muted", first == "True", $"{first} (muted before it existed: {early})");
+            Check("it stays muted on the next page, and can be heard again", there && next == "True" && then == "False", $"page loaded {there}, muted there {next}, then {then}");
         }
 
         /// <summary>Cookies are on disk a few seconds after a page loads, not only after Chromium's 30.</summary>

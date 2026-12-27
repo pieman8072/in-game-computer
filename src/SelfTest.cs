@@ -100,7 +100,7 @@ namespace IngameComputer
                          "sounds-play", "sounds-search", "sounds-none", "error-badurl", "error-blocked" })
             {
                 string full = M + ":" + k;
-                Check($"lang '{k}' translated", Lang.Get(full) != full, "missing");
+                Check($"lang '{k}' translated", Lang.Get(full, "x", "x") != full, "missing");
             }
             // The creative menu looks the tab name up without a domain, i.e. as game:tabname-<code>.
             string tab = Lang.Get("tabname-" + M);
@@ -121,7 +121,7 @@ namespace IngameComputer
                          "safety-title", "safety-intro", "safety-ask", "safety-safe", "safety-safe-servers", "safety-single", "safety-short",
                          "error-notallowed", "engine-heldback", "error-toofar", "error-settings", "error-toolong", "error-badlink",
                          "settings-unreadable", "settings-kept", "settings-notsaved", "settings-allowed-notsaved" })
-                Check($"lang '{k}' translated", Lang.Get(M + ":" + k) != M + ":" + k, "missing");
+                Check($"lang '{k}' translated", Lang.Get(M + ":" + k, "x", "x") != M + ":" + k, "missing");
             string size = Lang.Get(M + ":info-screen-size", 3, 2);
             Check("screen size text", size.Contains("3") && size.Contains("2"), size);
         }
@@ -556,7 +556,7 @@ namespace IngameComputer
         private void Add(string line)
         {
             lines.Add(line);
-            log.Notification("[selftest] " + line);
+            log.Notification("[selftest] {0}", line);     // (a line may hold braces)
         }
 
         private void Finish()

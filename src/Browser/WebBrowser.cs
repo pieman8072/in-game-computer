@@ -222,6 +222,13 @@ namespace IngameComputer.Browser
             browser?.GetHost().SetAudioMuted(on);
         }
 
+        /// <summary>Chromium turns the sound back on at every new page (its own sound setting per site), so this has to be
+        /// said again after each one.</summary>
+        private void StayMuted(CefBrowser b)
+        {
+            if (muted) b.GetHost().SetAudioMuted(true);
+        }
+
         /// <summary>Tests only: ask Chromium itself (answers on its UI thread).</summary>
         public void AskMuted(Action<bool> answer) => CefEnvironment.PostUi(() => answer(browser?.GetHost().IsAudioMuted == true));
 
@@ -303,7 +310,7 @@ namespace IngameComputer.Browser
             try { Created?.Invoke(); } catch { }
             if (pendingUrl != null) { b.GetMainFrame()?.LoadUrl(pendingUrl); pendingUrl = null; }
             ApplyZoom(b);
-            if (muted) b.GetHost().SetAudioMuted(true);
+            StayMuted(b);
         }
 
         // ------------------------------------------------------------------ CEF handlers
@@ -609,6 +616,7 @@ namespace IngameComputer.Browser
             protected override void OnAddressChange(CefBrowser browser, CefFrame frame, string url)
             {
                 if (!frame.IsMain) return;
+                o.StayMuted(browser);
                 o.Address = url ?? "";
                 if (!o.Address.StartsWith("data:", StringComparison.OrdinalIgnoreCase) && url != o.failedUrl) o.failedUrl = null;
                 CefEnvironment.SaveLoginsSoon();
@@ -627,6 +635,7 @@ namespace IngameComputer.Browser
             {
                 o.IsLoading = isLoading;
                 o.ApplyZoom(browser);
+                o.StayMuted(browser);
                 o.CanGoBack = canGoBack;
                 o.CanGoForward = canGoForward;
                 if (!isLoading) CefEnvironment.SaveLoginsSoon();

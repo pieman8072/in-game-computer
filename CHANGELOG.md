@@ -20,7 +20,7 @@ All notable changes to In-Game Computer. Each section becomes the GitHub release
 - Two quick page changes on a server no longer throw you back to the first page.
 - Leaving the world while the browser engine is downloading no longer leaves it stuck. If the download fails or stops, open the computer again to retry.
 - Signing in to a site and quitting the game right away keeps the login.
-- A computer at volume 0 stays silent when page sound goes to your speakers.
+- When page sound goes to your speakers, a computer at volume 0 or out of range stays silent. It could be heard again as soon as it opened another page.
 - New computers no longer show the home page on servers that don't allow it. They start empty.
 - Dragging the volume slider no longer redraws the computer or wall for everyone at every step.
 - Screens of different sizes on the same site no longer keep changing each other's text size: they share the size of the one you use.
