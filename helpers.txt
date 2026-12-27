@@ -1,0 +1,3 @@
+/home/runner/work/in-game-computer/in-game-computer/obj/helper-publish/win-x64/IngameComputer.CefHelper.exe: stack reserve set to 8388608 bytes
+/home/runner/work/in-game-computer/in-game-computer/obj/helpers/cefhelper-win-x64.zip : IngameComputer.CefHelper.deps.json, IngameComputer.CefHelper.dll, IngameComputer.CefHelper.exe, IngameComputer.CefHelper.runtimeconfig.json
+/home/runner/work/in-game-computer/in-game-computer/obj/helpers/cefhelper-linux-x64.zip : IngameComputer.CefHelper, IngameComputer.CefHelper.deps.json, IngameComputer.CefHelper.dll, IngameComputer.CefHelper.runtimeconfig.json
