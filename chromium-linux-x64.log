@@ -1,0 +1,36 @@
+[4909:4935:1227/090259.329890:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4935:1227/090259.330817:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4935:1227/090259.336054:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4930:1227/090259.355475:WARNING:chrome/browser/signin/account_consistency_mode_manager.cc:74] Desktop Identity Consistency cannot be enabled as no OAuth client ID and client secret have been configured.
+[4909:4935:1227/090259.359177:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4930:1227/090259.389138:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4930:1227/090259.389198:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4935:1227/090259.389386:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4935:1227/090259.389412:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4930:1227/090259.389431:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4930:1227/090259.396139:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4935:1227/090259.396215:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4930:1227/090259.397704:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4930:1227/090259.397869:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4935:1227/090259.398946:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4930:1227/090259.401027:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4930:1227/090259.401869:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4930:1227/090259.404448:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
+[4909:4935:1227/090259.404472:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4930:1227/090259.407216:WARNING:dbus/property.cc:174] GetAll request failed for: org.freedesktop.UPower.Device
+[4909:4930:1227/090259.412900:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4935:1227/090259.413716:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[4909:4930:1227/090259.416559:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[4909:4930:1227/090259.417289:WARNING:ui/base/idle/idle_linux.cc:111] None of the known D-Bus ScreenSaver services could be used.
+[4949:4949:1227/090259.432399:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+[5023:5023:1227/090259.592390:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5022:5022:1227/090259.594914:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5067:5067:1227/090259.747011:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5089:5089:1227/090259.830233:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5095:5095:1227/090259.834869:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5134:5134:1227/090300.023580:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5157:5157:1227/090300.383506:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5773:5773:1227/090350.107816:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5772:5772:1227/090350.119369:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5785:5785:1227/090350.123780:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.
+[5845:5845:1227/090354.897642:WARNING:chrome/app/chrome_main_delegate.cc:328] process type 'renderer' should be created through the zygote.

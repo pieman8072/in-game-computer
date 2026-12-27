@@ -1,0 +1,9 @@
+== In-Game Computer 1.3.6 ==
+• Log deep scan: In-Game Computer wrote 57 kind(s) of ordinary line(s) that sound like trouble (84 line(s))
+  ×17 [ingamecomputer] [selftest] PASS 'javascript:alert(1)' is refused, and not sent to a search site
+  ×7 [ingamecomputer] [selftest] PASS lang 'error-badurl' translated
+  ×4 [ingamecomputer] [selftest] PASS address 'javascript:alert(1)' -> refused
+  ... and 54 more
+  The mod didn't mark these as errors, so they may be nothing: a setting it filled in by itself, something it skipped on purpose. They are worth a look when the mod misbehaves.
+  Log deep scan: In-Game Computer (/doctor deepscan ingamecomputer)
+Everything about In-Game Computer (/doctor mod ingamecomputer)
