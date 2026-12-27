@@ -760,7 +760,15 @@ document.title='TAG'+parts.join(' | ');
             b.NavigationBlocked += url => mainQueue.Add(() => page.Blocked(url));
             b.HostRefused += (url, why) => mainQueue.Add(() => { refused.Add(why + " " + url); page.NotOpened(url, why); });
             b.AddressChanged += url => mainQueue.Add(() => { if (page.Driving) page.Moved(url); });
-            bool Until(Func<bool> cond, double seconds) => Wait(() => { page.Drawn(50); page.Tick(); return cond(); }, seconds);
+            var frame = Stopwatch.StartNew();
+            bool Until(Func<bool> cond, double seconds) => Wait(() =>
+            {
+                float ms = (float)frame.Elapsed.TotalMilliseconds;
+                frame.Restart();
+                page.Drawn(ms);
+                page.Tick();
+                return cond();
+            }, seconds);
             string Now() => $"address '{(b.Address.Length > 80 ? b.Address.Substring(0, 80) + "..." : b.Address)}', title '{b.Title}', screen title '{page.Title}', waiting for '{page.PendingUrl}', not opened: {string.Join(" | ", refused)}";
             Wait(() => b.IsCreated && !b.IsLoading, 20);
             try
