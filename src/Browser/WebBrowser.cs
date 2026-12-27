@@ -11,7 +11,7 @@ namespace IngameComputer.Browser
     /// sound to the game as 16-bit PCM instead of playing it through the speakers. Every CEF callback arrives on a
     /// CEF thread; everything the game reads is copied under a lock. No Vintage Story references.
     /// </summary>
-    public sealed class WebBrowser : IDisposable
+    public sealed class WebBrowser : IPageBrowser, IDisposable
     {
         public readonly int Width, Height;
 
@@ -45,6 +45,10 @@ namespace IngameComputer.Browser
 
         public volatile string Address = "";
         public volatile string Title = "";
+        string IPageBrowser.Address => Address;
+        string IPageBrowser.Title => Title;
+        /// <summary>When the player last really clicked or typed on the page.</summary>
+        public ClickWindow Clicks { get; } = new ClickWindow();
         public volatile bool IsLoading;
         public volatile bool CanGoBack, CanGoForward;
         public volatile string LastError;
@@ -70,14 +74,29 @@ namespace IngameComputer.Browser
         public Func<string, bool, bool> NavigationFilter;
         /// <summary>A navigation the filter refused (CEF thread).</summary>
         public event Action<string> NavigationBlocked;
+        /// <summary>
+        /// Asked (on CEF's threads) for each page and redirect that is about to be requested: must the site's name be
+        /// looked up first (<see cref="HostCheck"/>)? The request waits for the answer; nobody else does. Null: never.
+        /// </summary>
+        private readonly Func<string, bool> hostCheckNeeded;
+        /// <summary>A page was not requested because its name leads into the player's own network, or because that
+        /// couldn't be found out (any thread).</summary>
+        public event Action<string, HostAnswer> HostRefused;
+        /// <summary>Goes up with every page change, so a late answer about an earlier page changes nothing.</summary>
+        private int navigation;
+        /// <summary>The page last stopped because of its name, until the browser goes somewhere else.</summary>
+        private volatile string refusedUrl;
         public volatile int RendererRestarts;
         public bool IsCreated => browser != null;
 
         /// <param name="navigationFilter">Set before the browser exists, so it also sees the very first load and its redirects.</param>
-        public WebBrowser(string url, int width, int height, int frameRate, bool captureAudio, Func<string, bool, bool> navigationFilter = null)
+        /// <param name="hostCheckNeeded">The same goes for this one.</param>
+        public WebBrowser(string url, int width, int height, int frameRate, bool captureAudio, Func<string, bool, bool> navigationFilter = null,
+            Func<string, bool> hostCheckNeeded = null)
         {
             if (CefEnvironment.State != EngineState.Ready) throw new InvalidOperationException("CEF is not ready");
             NavigationFilter = navigationFilter;
+            this.hostCheckNeeded = hostCheckNeeded;
             Width = width;
             Height = height;
             view = new int[width * height];
@@ -170,6 +189,8 @@ namespace IngameComputer.Browser
         public void LoadUrl(string url)
         {
             if (!UrlRules.IsBrowsable(url)) { LastRefused = url ?? ""; return; }
+            failedUrl = null;
+            Interlocked.Increment(ref navigation);
             if (browser == null) { pendingUrl = url; return; }
             browser.GetMainFrame()?.LoadUrl(url);
         }
@@ -179,10 +200,30 @@ namespace IngameComputer.Browser
 
         public void GoBack() => browser?.GoBack();
         public void GoForward() => browser?.GoForward();
-        public void Reload() => browser?.Reload();
+        /// <summary>The address that failed while our "could not be opened" page stands in for it, else null.</summary>
+        private volatile string failedUrl;
+
+        /// <summary>Load the page again; on an error page that is the page that failed, not the error page.</summary>
+        public void Reload()
+        {
+            string failed = failedUrl;
+            if (failed != null) LoadUrl(failed);
+            else browser?.Reload();
+        }
+
         public void Stop() => browser?.StopLoad();
 
-        public void SetMuted(bool muted) => browser?.GetHost().SetAudioMuted(muted);
+        private volatile bool muted;
+
+        /// <summary>Also counts for a browser that is still being created.</summary>
+        public void SetMuted(bool on)
+        {
+            muted = on;
+            browser?.GetHost().SetAudioMuted(on);
+        }
+
+        /// <summary>Tests only: ask Chromium itself (answers on its UI thread).</summary>
+        public void AskMuted(Action<bool> answer) => CefEnvironment.PostUi(() => answer(browser?.GetHost().IsAudioMuted == true));
 
         /// <summary>Tell Chromium nobody is looking (it then stops painting and throttles timers).</summary>
         public void SetHidden(bool hidden) => browser?.GetHost().WasHidden(hidden);
@@ -223,15 +264,22 @@ namespace IngameComputer.Browser
         public void MouseLeave() =>
             Host()?.SendMouseMoveEvent(new CefMouseEvent(0, 0, CefEventFlags.None), true);
 
-        public void MouseButton(int x, int y, CefMouseButtonType button, bool up, int clickCount, CefEventFlags mods) =>
+        public void MouseButton(int x, int y, CefMouseButtonType button, bool up, int clickCount, CefEventFlags mods)
+        {
+            if (!up) Clicks.Clicked(Environment.TickCount64);
             Host()?.SendMouseClickEvent(new CefMouseEvent(x, y, mods), button, up, clickCount);
+        }
 
         public void MouseWheel(int x, int y, int dx, int dy, CefEventFlags mods) =>
             Host()?.SendMouseWheelEvent(new CefMouseEvent(x, y, mods), dx, dy);
 
         public void Focus(bool focus) => Host()?.SetFocus(focus);
 
-        public void SendKey(CefKeyEvent e) => Host()?.SendKeyEvent(e);
+        public void SendKey(CefKeyEvent e)
+        {
+            if (e.EventType != CefKeyEventType.KeyUp) Clicks.Clicked(Environment.TickCount64);
+            Host()?.SendKeyEvent(e);
+        }
 
         // ------------------------------------------------------------------ lifetime
 
@@ -241,6 +289,7 @@ namespace IngameComputer.Browser
             disposed = true;
             AddressChanged = null;
             RendererGone = null;
+            HostRefused = null;
             var b = browser;
             browser = null;
             try { b?.GetHost().CloseBrowser(true); } catch { }
@@ -254,6 +303,7 @@ namespace IngameComputer.Browser
             try { Created?.Invoke(); } catch { }
             if (pendingUrl != null) { b.GetMainFrame()?.LoadUrl(pendingUrl); pendingUrl = null; }
             ApplyZoom(b);
+            if (muted) b.GetHost().SetAudioMuted(true);
         }
 
         // ------------------------------------------------------------------ CEF handlers
@@ -305,11 +355,15 @@ namespace IngameComputer.Browser
         private sealed class Requests : CefRequestHandler
         {
             private readonly WebBrowser o;
-            public Requests(WebBrowser o) { this.o = o; }
+            private readonly PageRequests pages;
+            public Requests(WebBrowser o) { this.o = o; pages = new PageRequests(o); }
 
             protected override CefResourceRequestHandler GetResourceRequestHandler(CefBrowser browser, CefFrame frame, CefRequest request,
-                bool isNavigation, bool isDownload, string requestInitiator, ref bool disableDefaultHandling) =>
-                CefEnvironment.FirefoxMode && !ClientHintsLeftOn ? NoClientHints.Instance : null;
+                bool isNavigation, bool isDownload, string requestInitiator, ref bool disableDefaultHandling)
+            {
+                if (request.ResourceType == CefResourceType.MainFrame) return pages;
+                return CefEnvironment.FirefoxMode && !ClientHintsLeftOn ? NoClientHints.Instance : null;
+            }
 
             protected override bool OnBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, bool userGesture, bool isRedirect)
             {
@@ -324,6 +378,8 @@ namespace IngameComputer.Browser
                     Interlocked.Increment(ref o.localFramesRefused);
                     return true;
                 }
+                Interlocked.Increment(ref o.navigation);
+                o.refusedUrl = null;
                 // A link the player clicked that wanted a new window arrives here as a plain load (see OnBeforePopup).
                 if (url == o.gestureUrl) { userGesture = true; o.gestureUrl = null; }
                 bool allow = UrlRules.IsBrowsable(url);
@@ -370,6 +426,12 @@ namespace IngameComputer.Browser
 
             protected override CefReturnValue OnBeforeResourceLoad(CefBrowser browser, CefFrame frame, CefRequest request, CefCallback callback)
             {
+                TakeOff(request);
+                return CefReturnValue.Continue;
+            }
+
+            public static void TakeOff(CefRequest request)
+            {
                 try
                 {
                     if (!request.IsReadOnly)
@@ -386,7 +448,37 @@ namespace IngameComputer.Browser
                     }
                 }
                 catch (Exception) { }
-                return CefReturnValue.Continue;
+            }
+        }
+
+        /// <summary>
+        /// The request for the page itself (each redirect comes by here again). If the site's name must be looked up
+        /// first, the request is held until the answer is there: nothing has been asked of the site until then.
+        /// </summary>
+        private sealed class PageRequests : CefResourceRequestHandler
+        {
+            private readonly WebBrowser o;
+            public PageRequests(WebBrowser o) { this.o = o; }
+
+            protected override CefCookieAccessFilter GetCookieAccessFilter(CefBrowser browser, CefFrame frame, CefRequest request) => null;
+
+            protected override CefReturnValue OnBeforeResourceLoad(CefBrowser browser, CefFrame frame, CefRequest request, CefCallback callback)
+            {
+                if (CefEnvironment.FirefoxMode && !ClientHintsLeftOn) NoClientHints.TakeOff(request);
+                string url = request.Url ?? "";
+                bool check;
+                try { check = o.hostCheckNeeded?.Invoke(url) == true; } catch (Exception) { check = true; }
+                if (!check) return CefReturnValue.Continue;
+                int asked = Volatile.Read(ref o.navigation);
+                HostCheck.Look(url, answer =>
+                {
+                    if (answer == HostAnswer.Public) { callback.Continue(); return; }
+                    o.refusedUrl = url;
+                    callback.Cancel();
+                    if (o.disposed || asked != Volatile.Read(ref o.navigation)) return; // the screen is on its way elsewhere by now
+                    try { o.HostRefused?.Invoke(url, answer); } catch { }
+                });
+                return CefReturnValue.ContinueAsync;
             }
         }
 
@@ -494,7 +586,7 @@ namespace IngameComputer.Browser
                 ref CefClient client, CefBrowserSettings settings, ref CefDictionaryValue extraInfo, ref bool noJavascriptAccess)
             {
                 Interlocked.Increment(ref o.popupRequests);
-                string page = UrlRules.Canonical(targetUrl);
+                string page = UrlRules.Canonical(targetUrl, UrlRules.MaxLinkLength);
                 if (page != null)
                 {
                     // Not from inside this callback: the page is still in the middle of asking for its window.
@@ -518,6 +610,8 @@ namespace IngameComputer.Browser
             {
                 if (!frame.IsMain) return;
                 o.Address = url ?? "";
+                if (!o.Address.StartsWith("data:", StringComparison.OrdinalIgnoreCase) && url != o.failedUrl) o.failedUrl = null;
+                CefEnvironment.SaveLoginsSoon();
                 try { o.AddressChanged?.Invoke(o.Address); } catch { }
             }
 
@@ -535,12 +629,15 @@ namespace IngameComputer.Browser
                 o.ApplyZoom(browser);
                 o.CanGoBack = canGoBack;
                 o.CanGoForward = canGoForward;
+                if (!isLoading) CefEnvironment.SaveLoginsSoon();
             }
 
             protected override void OnLoadError(CefBrowser browser, CefFrame frame, CefErrorCode errorCode, string errorText, string failedUrl)
             {
                 if (!frame.IsMain || errorCode == CefErrorCode.Aborted) return;
+                if (o.refusedUrl != null && failedUrl == o.refusedUrl) return; // stopped by us: a notice says why
                 o.LastError = $"{errorText} ({errorCode})";
+                o.failedUrl = UrlRules.IsBrowsable(failedUrl) ? failedUrl : null;
                 string safe = System.Net.WebUtility.HtmlEncode(failedUrl ?? "");
                 string err = System.Net.WebUtility.HtmlEncode(errorText ?? errorCode.ToString());
                 frame.LoadUrl("data:text/html;charset=utf-8," + Uri.EscapeDataString(

@@ -100,7 +100,7 @@ namespace IngameComputer
             SingleComposer.GetSwitch("safeservers").SetValue(safeServers);
             SingleComposer.GetSwitch("single").SetValue(trustSingle);
             SingleComposer.GetSwitch("short").SetValue(noShort);
-            SingleComposer.GetTextInput("trusted").SetValue(string.Join(", ", cfg.TrustedHosts ?? new List<string>()));
+            SingleComposer.GetTextInput("trusted").SetValue(string.Join(", ", cfg.TrustedHosts ?? new string[0]));
             if (allowed != null)
                 SingleComposer.GetTextInput("allowed").SetValue(string.Join(", ", IngameComputerModSystem.Config?.AllowedHosts ?? new List<string>()));
         }
@@ -131,7 +131,7 @@ namespace IngameComputer
             cfg.SafeModeOnServers = safeServers;
             cfg.TrustAllInSinglePlayer = trustSingle;
             cfg.BlockLinkShorteners = noShort;
-            cfg.TrustedHosts = Hosts(SingleComposer.GetTextInput("trusted").GetText());
+            cfg.TrustedHosts = Hosts(SingleComposer.GetTextInput("trusted").GetText()).ToArray();
             cfg.SafetyChosen = true;
             IngameComputerModSystem.SaveClientSettings(capi);
 
@@ -155,7 +155,11 @@ namespace IngameComputer
                 // In single player the server part of the mod runs in this same game: apply it right away.
                 if (IngameComputerModSystem.Config != null) IngameComputerModSystem.Config.AllowedHosts = new List<string>(hosts);
             }
-            catch (Exception e) { capi.Logger.Warning("[ingamecomputer] Could not save the allowed websites: {0}", e.Message); }
+            catch (Exception e)
+            {
+                capi.Logger.Warning("[ingamecomputer] Could not save the allowed websites: {0}", e.Message);
+                capi.ShowChatMessage(Lang.Get("ingamecomputer:settings-allowed-notsaved", IngameComputerModSystem.ServerConfigFile));
+            }
         }
 
         public override void OnGuiClosed()

@@ -129,7 +129,9 @@ namespace IngameComputer.Browser
         /// <param name="mine">The screen's current page is one this player asked for.</param>
         /// <param name="driving">This player is using the screen right now (window open, or touched it lately).</param>
         /// <param name="userGesture">The page says a click or key press started this navigation.</param>
-        public bool MayNavigate(string url, bool mine, bool driving, bool userGesture)
+        /// <param name="afterClick">The player really clicked or typed on the page a moment ago (see <see cref="ClickWindow"/>).</param>
+        /// <param name="from">The address the page is on now.</param>
+        public bool MayNavigate(string url, bool mine, bool driving, bool userGesture, bool afterClick = false, string from = null)
         {
             if (!UrlRules.IsBrowsable(url)) return false;
             if (!IsWeb(url)) return true;                       // our notice pages (data:), about:blank, blob:
@@ -137,8 +139,20 @@ namespace IngameComputer.Browser
             if (Alone || mine) return true;
             if (OnTrustedList(url)) return true;
             if (UrlRules.IsLocalAddress(url)) return driving && userGesture;   // only the player's own click goes into their network
-            if (driving || !AskBeforeOthersPages) return true;
-            return Approved(url);
+            if (!AskBeforeOthersPages || Approved(url)) return true;
+            // An unknown site: only where the player goes themselves. A page that jumps there by itself asks first.
+            return driving && (userGesture || afterClick || UrlRules.SameSite(url, from));
+        }
+
+        /// <summary>
+        /// Must the name in this address be looked up before anything is asked of it (<see cref="HostCheck"/>)? A public
+        /// name can lead to an address in the player's own network. Not for pages the player asked for or trusts, and
+        /// not for hosts written as an IP address, which <see cref="UrlRules.IsLocalAddress"/> already judged.
+        /// </summary>
+        public bool NeedsHostCheck(string url, bool mine)
+        {
+            if (!IsWeb(url) || Alone || mine || OnTrustedList(url)) return false;
+            return !UrlRules.IsIpAddress(url);
         }
 
         /// <summary>Why <see cref="MayNavigate"/> said no, for the notice the screen shows instead.</summary>

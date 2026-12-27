@@ -43,6 +43,7 @@ namespace IngameComputer
                 Guard("recipes", CheckRecipes);
                 Guard("browser helper", CheckHelpers);
                 Guard("address rules", CheckUrlRules);
+                Guard("settings files", CheckSettingsFiles);
                 Guard("facing", CheckFacing);
                 Guard("key map", CheckKeyMap);
                 StartWorldTests();
@@ -118,7 +119,8 @@ namespace IngameComputer
             Check("touch screen name translated", sname == "Touch screen", sname);
             foreach (string k in new[] { "blockhelp-touch", "blockhelp-open", "info-screen-notrect", "settings-detail",
                          "safety-title", "safety-intro", "safety-ask", "safety-safe", "safety-safe-servers", "safety-single", "safety-short",
-                         "error-notallowed", "engine-heldback" })
+                         "error-notallowed", "engine-heldback", "error-toofar", "error-settings", "error-toolong", "error-badlink",
+                         "settings-unreadable", "settings-kept", "settings-notsaved", "settings-allowed-notsaved" })
                 Check($"lang '{k}' translated", Lang.Get(M + ":" + k) != M + ":" + k, "missing");
             string size = Lang.Get(M + ":info-screen-size", 3, 2);
             Check("screen size text", size.Contains("3") && size.Contains("2"), size);
@@ -253,6 +255,43 @@ namespace IngameComputer
             SafetyChecks.Run(Check);
         }
 
+        /// <summary>The settings files go through the game's own loader here.</summary>
+        private void CheckSettingsFiles()
+        {
+            string file = M + "-selftest.json", path = Path.Combine(GamePaths.ModConfig, file);
+            T Load<T>(string text, out bool unreadable) where T : class, new()
+            {
+                File.WriteAllText(path, text);
+                return IngameComputerModSystem.LoadConfig(sapi, log, file, () => new T(), out unreadable);
+            }
+            try
+            {
+                if (File.Exists(path)) File.Delete(path);
+                var made = IngameComputerModSystem.LoadConfig(sapi, log, file, () => new ClientConfig(), out bool bad);
+                Check("a missing settings file is made with the defaults", !bad && File.Exists(path) && made.TrustedHosts.Length == 3, bad ? "unreadable" : "not made");
+
+                made.TrustedHosts = new[] { "wikipedia.org" };
+                sapi.StoreModConfig(made, file);
+                made = IngameComputerModSystem.LoadConfig(sapi, log, file, () => new ClientConfig(), out bad);
+                Check("sites taken off the trusted list stay off it after a restart", !bad && made.TrustedHosts.SequenceEqual(new[] { "wikipedia.org" }), string.Join(", ", made.TrustedHosts));
+                Check("an emptied trusted list stays empty", Load<ClientConfig>("{ \"TrustedHosts\": [] }", out _).TrustedHosts.Length == 0, "");
+                Check("a file from before there was a list gets the default one", Load<ClientConfig>("{ \"FrameRate\": 15 }", out _).TrustedHosts.Length == 3, "");
+                Info("the game's loader " + (Load<ListProbe>("{ \"Sites\": [\"b\"] }", out _).Sites.Count == 2 ? "adds a file's entries to" : "replaces") + " a list that has default entries");
+
+                const string server = "{ \"HomePage\": \"https://a.example/\" \"AllowedHosts\": [\"youtube.com\"] }";
+                Load<ServerConfig>(server, out bad);
+                Check("a server file with a typing mistake is noticed and left as it is", bad && File.ReadAllText(path) == server, File.ReadAllText(path));
+                const string client = "{ \"EnableBrowser\": false, \"SafeMode\": true \"TrustedHosts\": [] }";
+                var careful = Load<ClientConfig>(client, out bad);
+                careful.BeCareful(File.ReadAllText(path));
+                Check("so is a player's, and nothing they turned off is on", bad && File.ReadAllText(path) == client && !careful.EnableBrowser && careful.SafeMode && careful.TrustedHosts.Length == 0,
+                    $"browser {careful.EnableBrowser}, safe mode {careful.SafeMode}, trusted {careful.TrustedHosts.Length}");
+            }
+            finally { try { File.Delete(path); } catch (Exception) { } }
+        }
+
+        private class ListProbe { public List<string> Sites { get; set; } = new List<string> { "a" }; }
+
         private void CheckFacing()
         {
             var pos = new BlockPos(10, 5, 10);
@@ -331,7 +370,19 @@ namespace IngameComputer
             Check("allow-list: other sites refused", !be.TrySetUrl("https://example.org/", out string r3) && r3 == "ingamecomputer:error-notallowed", r3);
             Check("allow-list: listed site and its subdomains allowed", be.TrySetUrl("https://music.youtube.com/", out _) && be.Url == "https://music.youtube.com/", be.Url);
             Check("allow-list: a listed name before @ doesn't help another site", !be.TrySetUrl("https://youtube.com@example.org/", out string r4) && r4 == "ingamecomputer:error-notallowed", r4);
+            Check("allow-list: following a link to another site changes nothing", be.Url == "https://music.youtube.com/", be.Url);
+            Check("allow-list: only the site counts for an address too long to share", BlockEntityComputer.MayShow("https://www.youtube.com/", out _) && !BlockEntityComputer.MayShow("https://example.org/", out _), "");
+            var elsewhere = pos.AddCopy(0, 5, 0);
+            ba.SetBlock(block.Id, elsewhere);
+            var fresh = ba.GetBlockEntity(elsewhere) as BlockEntityComputer;
+            Check("allow-list: a new computer doesn't show a home page that isn't on it", fresh?.Url == "about:blank", fresh?.Url);
+            ba.SetBlock(0, elsewhere);
             allowed.Remove("youtube.com");
+            IngameComputerModSystem.SiteListsUnknown = true;
+            Check("with a server file that can't be read no page can be opened", !be.TrySetUrl("https://example.org/", out string r6) && r6 == "ingamecomputer:error-settings" && be.Url == "https://music.youtube.com/", be.Url + " " + r6);
+            IngameComputerModSystem.SiteListsUnknown = false;
+            Vec3d At(double away) => new Vec3d(pos.X + 0.5 + away, pos.InternalY + 0.5, pos.Z + 0.5);
+            Check("a computer is used from nearby", be.InReach(At(5)) && be.InReach(At(-15)) && !be.InReach(At(17)) && !be.InReach(At(1000)) && !be.InReach(null), "");
             Check("allow-list empty = everything allowed", BlockEntityComputer.IsAllowed("https://example.org/", allowed), "");
             Check("the server stores an address in its plain spelling", be.TrySetUrl("HTTPS://user@EXAMPLE.org:443/a b", out _) && be.Url == "https://example.org/a%20b", be.Url);
             Check("an address two programs could read differently is refused", !be.TrySetUrl("https://example.org\\@youtube.com/", out string r5) && r5 == "ingamecomputer:error-badurl", be.Url + " " + r5);
@@ -418,6 +469,9 @@ namespace IngameComputer
                 && (ba.GetBlockEntity(At(1, 0)) as BlockEntityScreen)?.Url == "https://example.com/other", first.Url);
             top.SetVolume(33);
             Check($"{tag}: volume is shared", first.Volume == 33, first.Volume.ToString());
+
+            Vec3d farEnd = At(2, 1).ToVec3d().Add(0.5 + r.X * 15, 0.5, 0.5 + r.Z * 15);
+            Check($"{tag}: is used from near any of its panels", first.InReach(farEnd) && top.InReach(farEnd) && !first.InReach(farEnd.AddCopy(r.X * 5, 0, r.Z * 5)), "");
 
             DisplayInfo d = first.GetDisplay(ba);
             if (d != null)

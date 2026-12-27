@@ -48,6 +48,11 @@ namespace IngameComputer.Browser
         public static volatile float Progress;
         public static long DownloadBytes, DownloadTotal;
         public static string Error { get; private set; }
+        /// <summary>
+        /// The last try failed before Chromium itself was touched (no internet, a full disk...), so it may be tried
+        /// again. Once Chromium has been loaded into the game that is over: it starts only once per process.
+        /// </summary>
+        public static bool CanRetry { get; private set; }
 
         /// <summary>Folder with libcef, its resources and locales, once ready.</summary>
         public static string CefDir { get; private set; }
@@ -229,6 +234,35 @@ namespace IngameComputer.Browser
             else CefRuntime.PostTask(CefThreadId.UI, new ActionTask(action));
         }
 
+        // ------------------------------------------------------------------ logins
+
+        private static int savePlanned, loginSaves;
+        /// <summary>How often Chromium reported that its cookies are on disk (for the tests).</summary>
+        public static int LoginSaves => Volatile.Read(ref loginSaves);
+
+        /// <summary>
+        /// Write logins to disk in a moment. Chromium does that every 30 seconds by itself, and only a clean shutdown
+        /// (which can't be done here) would write the rest: signing in and quitting right away lost the login.
+        /// </summary>
+        public static void SaveLoginsSoon()
+        {
+            if (state != EngineState.Ready || Interlocked.Exchange(ref savePlanned, 1) != 0) return;
+            PostUi(() => { Volatile.Write(ref savePlanned, 0); SaveLogins(); }, 2000);
+        }
+
+        /// <summary>Write logins to disk now (returns at once, Chromium does it in the background).</summary>
+        public static void SaveLogins()
+        {
+            if (state != EngineState.Ready) return;
+            try { CefCookieManager.GetGlobal(null)?.FlushStore(new LoginsSaved()); }
+            catch (Exception e) { log("Could not save logins: " + e.Message); }
+        }
+
+        private sealed class LoginsSaved : CefCompletionCallback
+        {
+            protected override void OnComplete() => Interlocked.Increment(ref loginSaves);
+        }
+
         /// <summary>CEF calls this (any thread) for every child process it starts: <paramref name="type"/> is its --type.</summary>
         internal static void OnChildLaunch(string type, CefCommandLine commandLine)
         {
@@ -361,21 +395,26 @@ namespace IngameComputer.Browser
         // ------------------------------------------------------------------ start
 
         /// <summary>
-        /// Start getting CEF ready in the background. Safe to call often: only the first call does anything.
+        /// Start getting CEF ready in the background. Safe to call often: only the first call does anything, and with
+        /// <paramref name="again"/> one after a failure that <see cref="CanRetry"/>. When the files are there,
+        /// <see cref="StartWhenReady"/> does the rest.
         /// </summary>
         /// <param name="dataDir">Our folder for CEF files, the helper and the browser profile.</param>
         /// <param name="installHelper">Writes the helper subprocess files for <see cref="Rid"/> into the given folder.</param>
-        /// <param name="runOnMainThread">CEF must be initialised on the game's main thread.</param>
-        public static void Begin(string dataDir, Action<string> installHelper, Action<Action> runOnMainThread, Action<string> logger)
+        public static void Begin(string dataDir, Action<string> installHelper, Action<string> logger, bool again = false)
         {
             lock (sync)
             {
-                if (state != EngineState.NotStarted) return;
+                if (state != EngineState.NotStarted && !(again && state == EngineState.Failed && CanRetry)) return;
+                CanRetry = false;
+                Error = null;
+                Progress = 0;
+                DownloadTotal = 0;
                 log = logger ?? (_ => { });
                 DataDir = dataDir;
                 if (Rid == null || PackagesFor(Rid).Length == 0)
                 {
-                    Fail(EngineState.Unsupported, $"The web browser needs 64-bit Windows or Linux (this is {RuntimeInformation.OSDescription}, {RuntimeInformation.ProcessArchitecture}).");
+                    Fail(EngineState.Unsupported, false, $"The web browser needs 64-bit Windows or Linux (this is {RuntimeInformation.OSDescription}, {RuntimeInformation.ProcessArchitecture}).");
                     return;
                 }
                 state = EngineState.Downloading;
@@ -389,32 +428,75 @@ namespace IngameComputer.Browser
                     EnsureCefFiles(cefRoot);
                     RemoveOldEngines(dataDir, cefRoot);
                     string helperDir = Path.Combine(dataDir, "helper", HelperStamp());
-                    if (!File.Exists(Path.Combine(helperDir, HelperFileName)))
-                    {
-                        Directory.CreateDirectory(helperDir);
-                        installHelper(helperDir);
-                    }
+                    InstallHelper(helperDir, installHelper);
                     HelperPath = Path.Combine(helperDir, HelperFileName);
                     if (!File.Exists(HelperPath)) throw new FileNotFoundException("Browser helper was not unpacked", HelperPath);
                     if (!IsWindows) TryMakeExecutable(HelperPath);
 
                     state = EngineState.Starting;
-                    runOnMainThread(() =>
-                    {
-                        try { Initialize(); }
-                        catch (Exception e)
-                        {
-                            ClearGuard(); // it failed, it didn't crash: trying again next time is fine
-                            Fail(EngineState.Failed, "Starting the browser engine failed: " + e.Message);
-                            log(e.ToString());
-                        }
-                    });
                 }
                 catch (Exception e)
                 {
-                    Fail(EngineState.Failed, "Getting the browser engine failed: " + e.Message);
+                    Fail(EngineState.Failed, true, "Getting the browser engine failed: " + e.Message);
                     log(e.ToString());
                 }
+            });
+        }
+
+        /// <summary>Set for good just before Chromium is loaded into the process.</summary>
+        private static bool chromiumTouched;
+
+        /// <summary>
+        /// Call often, on the game's main thread, where CEF must be initialised: starts it once its files are ready.
+        /// Whichever world the player is in by then does it, so leaving a world during the download doesn't matter.
+        /// </summary>
+        public static void StartWhenReady()
+        {
+            if (state != EngineState.Starting || chromiumTouched) return;
+            try { Initialize(); }
+            catch (Exception e)
+            {
+                ClearGuard(); // it failed, it didn't crash: trying again next time is fine
+                Fail(EngineState.Failed, !chromiumTouched, "Starting the browser engine failed: " + e.Message);
+                log(e.ToString());
+            }
+        }
+
+        private const string HelperList = ".complete";
+
+        /// <summary>
+        /// Unpack the helper, unless every file of it is there with the right size. It is put together in another folder
+        /// first, so a start that is cut off never leaves half a helper behind.
+        /// </summary>
+        internal static void InstallHelper(string dir, Action<string> unpack)
+        {
+            if (IsWholeHelper(dir)) return;
+            string staging = dir + ".tmp-" + Environment.ProcessId;
+            if (Directory.Exists(staging)) Directory.Delete(staging, true);
+            Directory.CreateDirectory(staging);
+            try
+            {
+                unpack(staging);
+                File.WriteAllLines(Path.Combine(staging, HelperList), Directory.GetFiles(staging).Select(f => new FileInfo(f).Length + " " + Path.GetFileName(f)));
+                if (!IsWholeHelper(dir)) // another game may have done it meanwhile
+                {
+                    if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                    Directory.Move(staging, dir);
+                }
+            }
+            finally { if (Directory.Exists(staging)) try { Directory.Delete(staging, true); } catch (Exception) { } }
+        }
+
+        private static bool IsWholeHelper(string dir)
+        {
+            string list = Path.Combine(dir, HelperList);
+            if (!File.Exists(list)) return false;
+            string[] files = File.ReadAllLines(list);
+            return files.Any(l => l.EndsWith(" " + HelperFileName)) && files.All(l =>
+            {
+                string[] sizeAndName = l.Split(' ', 2);
+                var f = new FileInfo(Path.Combine(dir, sizeAndName[sizeAndName.Length - 1]));
+                return f.Exists && f.Length.ToString() == sizeAndName[0];
             });
         }
 
@@ -425,9 +507,10 @@ namespace IngameComputer.Browser
             return (asm.GetName().Version?.ToString() ?? "0") + "-" + asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0, 8);
         }
 
-        private static void Fail(EngineState s, string message)
+        private static void Fail(EngineState s, bool canRetry, string message)
         {
             Error = message;
+            CanRetry = canRetry;
             state = s;
             log(message);
         }
@@ -477,11 +560,24 @@ namespace IngameComputer.Browser
             }
         }
 
+        /// <summary>A download that brings nothing at all for this long (ms) has failed.</summary>
+        internal static int StallMs = 60000;
+
         private static void DownloadChecked(string url, string target, EnginePackage package)
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+            using var stalled = new CancellationTokenSource(StallMs);
+            try { DownloadChecked(url, target, package, stalled); }
+            catch (OperationCanceledException) when (stalled.IsCancellationRequested)
+            {
+                throw new IOException($"nothing arrived for {StallMs / 1000} seconds");
+            }
+        }
+
+        private static void DownloadChecked(string url, string target, EnginePackage package, CancellationTokenSource stalled)
+        {
+            using var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("IngameComputer-VintageStoryMod/1.0");
-            using var resp = http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
+            using var resp = http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, stalled.Token).GetAwaiter().GetResult();
             resp.EnsureSuccessStatusCode();
             DownloadTotal = resp.Content.Headers.ContentLength ?? package.Size;
             DownloadBytes = 0;
@@ -493,8 +589,9 @@ namespace IngameComputer.Browser
             {
                 var buf = new byte[1 << 16];
                 int n;
-                while ((n = src.Read(buf, 0, buf.Length)) > 0)
+                while ((n = src.ReadAsync(buf, 0, buf.Length, stalled.Token).GetAwaiter().GetResult()) > 0)
                 {
+                    stalled.CancelAfter(StallMs); // something arrived: the wait starts over
                     DownloadBytes += n;
                     if (DownloadBytes > package.Size)
                         throw new InvalidDataException($"{package.Id} {package.Version} is bigger than the {package.Size} bytes this mod expects. Nothing was installed.");
@@ -598,7 +695,7 @@ namespace IngameComputer.Browser
             if (IsWindows && !File.Exists(Path.Combine(CefDir, "chrome_elf.dll"))) missing.Add("chrome_elf.dll");
             if (missing.Count > 0)
                 throw new FileNotFoundException("The browser engine's files are incomplete (" + string.Join(", ", missing) +
-                    "). Close the game, delete the folder " + EngineRoot + " and try again.");
+                    "). Delete the folder " + EngineRoot + " to have it downloaded again.");
         }
 
         private static void TryMakeExecutable(string path)
@@ -688,13 +785,14 @@ namespace IngameComputer.Browser
         private static void Initialize()
         {
             CheckFiles();
-            string profile = LockProfile(DataDir);
-            ProfileDir = profile;
+            if (profileLock == null) ProfileDir = LockProfile(DataDir); // else: ours already, from a try that failed
+            string profile = ProfileDir;
             MigrateOldProfile(profile);
             StartPageGenerations(profile);
             // From here on a failure can end the whole process instead of throwing: leave a marker (see StartedButNeverRan).
             WriteGuard();
 
+            chromiumTouched = true;
             InstallNativeResolver(CefDir);
             // The helper is a framework-dependent .NET program: let it find the same .NET the game runs on.
             if (IsWindows && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOTNET_ROOT")))
@@ -754,7 +852,7 @@ namespace IngameComputer.Browser
                         : "Downloading the browser engine (only once)...";
                 case EngineState.Extracting: return $"Unpacking the browser engine: {Progress * 100:0}%";
                 case EngineState.Starting: return "Starting the browser engine...";
-                case EngineState.Failed:
+                case EngineState.Failed: return (CanRetry ? "Open the computer again to retry. " : "Restart the game to try again. ") + Error;
                 case EngineState.Unsupported: return Error;
                 default: return "";
             }

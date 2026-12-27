@@ -47,7 +47,8 @@ namespace IngameComputer
             // Ask about safety once, a while after the world has loaded (not during the busy start).
             capi.Event.LevelFinalize += () =>
             {
-                if (!Cfg.SafetyChosen && Cfg.EnableBrowser)
+                // (Not when the settings file can't be read: then the player may well have chosen, and is told about it.)
+                if (!Cfg.SafetyChosen && Cfg.EnableBrowser && !IngameComputerModSystem.ClientFileUnreadable)
                     capi.Event.RegisterCallback(_ => { if (!Cfg.SafetyChosen) ShowSafety(true); }, 45000);
             };
 
@@ -75,16 +76,16 @@ namespace IngameComputer
             if (dialog != null && dialog.Pos.Equals(pos)) dialog.TryClose();
         }
 
-        /// <summary>The server changed a computer's page: load it on our side.</summary>
-        public void OnServerUrl(BlockEntityComputer be)
+        /// <summary>The server sent a computer's state (whatever changed): its page follows on our side.</summary>
+        public void OnServerUpdate(BlockEntityComputer be)
         {
-            if (sessions.TryGetValue(be.Pos, out var s)) s.ServerUrlChanged(be.Url);
+            if (sessions.TryGetValue(be.Pos, out var s)) s.Page.ServerSays(be.Url);
         }
 
-        /// <summary>Only who opened the page changed (the address is the same): a waiting page may be allowed by now.</summary>
-        public void OnServerOpener(BlockEntityComputer be)
+        /// <summary>The server refused an address this player sent for a computer.</summary>
+        public void OnServerRefused(BlockEntityComputer be, string text)
         {
-            if (sessions.TryGetValue(be.Pos, out var s)) s.Recheck();
+            if (sessions.TryGetValue(be.Pos, out var s)) s.Page.Refused(text);
         }
 
         // ------------------------------------------------------------------ the window
@@ -95,7 +96,7 @@ namespace IngameComputer
             if (dialog != null && dialog.IsOpened()) dialog.TryClose();
             dialog = new GuiDialogComputer(capi, this, be);
             dialog.TryOpen();
-            if (Cfg.EnableBrowser) StartEngine();
+            if (Cfg.EnableBrowser) StartEngine(true);
             UpdateSessions();
         }
 
@@ -164,10 +165,16 @@ namespace IngameComputer
             // single player and the defaults otherwise. If the server answers with something else, that is not this
             // player's page and gets the usual questions.
             ServerConfig cfg = IngameComputerModSystem.Config ?? new ServerConfig();
+            if (text?.Length > UrlRules.MaxLength)
+            {
+                capi.TriggerIngameError(this, "ingamecomputer-url", Lang.Get("ingamecomputer:error-toolong"));
+                return;
+            }
             string expected = string.IsNullOrWhiteSpace(text)
                 ? UrlRules.Normalize(cfg.HomePage, cfg.SearchUrl)
-                : UrlRules.Normalize(text.Length > UrlRules.MaxLength ? text.Substring(0, UrlRules.MaxLength) : text, cfg.SearchUrl);
+                : UrlRules.Normalize(text, cfg.SearchUrl);
             if (expected != null) Gate.NoteOwn(expected);
+            if (sessions.TryGetValue(pos, out var asking)) asking.Page.Requested();
             Send(pos, BlockEntityComputer.PacketNavigate, text);
             RecheckNotices();
         }
@@ -175,7 +182,7 @@ namespace IngameComputer
         /// <summary>Notices that stand in for pages which are allowed by now give way to them.</summary>
         private void RecheckNotices()
         {
-            foreach (var s in sessions.Values.ToList()) s.Recheck();
+            foreach (var s in sessions.Values.ToList()) s.Page.Recheck();
         }
 
         /// <summary>The safety settings changed: apply them; waiting pages that are now allowed load.</summary>
@@ -195,10 +202,20 @@ namespace IngameComputer
 
         private GuiDialogComputerSafety safety;
 
-        /// <summary>Apply the page zoom setting to every running page.</summary>
+        /// <summary>Apply the page zoom setting to every running page. Screens on the same site share one (see <see cref="SharedZoom"/>).</summary>
         public void ApplyZoom()
         {
-            foreach (var s in sessions.Values) s.Browser.SetZoom(s.Display.Zoom(Cfg));
+            EntityPlayer me = capi.World.Player?.Entity;
+            if (me == null) return;
+            Vec3d eye = me.Pos.XYZ;
+            var all = sessions.Values.OrderBy(s => s.Display.Center.DistanceTo(eye)).ToList();
+            double[] zoom = SharedZoom.Agree(all.Select(s => new SharedZoom.Screen
+            {
+                Host = UrlRules.Host(s.Browser.Address.StartsWith("http") ? s.Browser.Address : s.Computer.Url),
+                Own = s.Display.Zoom(Cfg), Current = s.Browser.Zoom, InUse = s.Page.Driving,
+            }).ToList());
+            for (int i = 0; i < all.Count; i++)
+                if (!SharedZoom.Near(all[i].Browser.Zoom, zoom[i])) all[i].Browser.SetZoom(zoom[i]);
         }
 
         /// <summary>Reload every running page (e.g. after a DNS change).</summary>
@@ -222,17 +239,17 @@ namespace IngameComputer
 
         // ------------------------------------------------------------------ engine
 
-        public void StartEngine()
+        /// <param name="again">The player opened a computer: also try once more if getting the engine failed before.</param>
+        public void StartEngine(bool again = false)
         {
-            if (!Cfg.EnableBrowser || CefEnvironment.State != EngineState.NotStarted) return;
+            bool retry = again && CefEnvironment.State == EngineState.Failed && CefEnvironment.CanRetry;
+            if (!Cfg.EnableBrowser || (CefEnvironment.State != EngineState.NotStarted && !retry)) return;
             Directory.CreateDirectory(DataDir);
             mod.Logger.Notification("Starting the web browser engine (data in {0})", DataDir);
             CefEnvironment.UserAgentMode = Cfg.UserAgent ?? "";
             CefEnvironment.DnsMode = Cfg.Dns ?? "";
             SyncSafety();
-            CefEnvironment.Begin(DataDir, InstallHelper,
-                action => capi.Event.EnqueueMainThreadTask(action, "ingamecomputer-cef"),
-                msg => mod.Logger.Notification("[browser] {0}", msg));
+            CefEnvironment.Begin(DataDir, InstallHelper, msg => mod.Logger.Notification("[browser] {0}", msg), again);
         }
 
         private bool? heldBack;
@@ -334,12 +351,15 @@ namespace IngameComputer
                 sessions.Remove(pos);
             }
 
-            if (!Cfg.EnableBrowser || wanted.Count == 0) return;
+            if (!Cfg.EnableBrowser) return;
+            CefEnvironment.StartWhenReady(); // the download may have been started in another world
+            if (wanted.Count == 0) return;
             // Walking up to a computer starts the engine only if it's already downloaded; opening one downloads it.
             if (CefEnvironment.State == EngineState.NotStarted && CefEnvironment.IsDownloaded(DataDir) && !HeldBackAfterCrash()) StartEngine();
             if (CefEnvironment.State != EngineState.Ready) return;
 
             WatchHelpers();
+            ApplyZoom();
 
             if (!audioChecked && Cfg.InWorldSound)
             {
@@ -354,6 +374,7 @@ namespace IngameComputer
                 try
                 {
                     sessions[d.Origin.Copy()] = new ScreenSession(capi, this, d);
+                    ApplyZoom();
                     // One new browser per update (every 0.5 s): starting several at once is a noticeable hitch.
                     break;
                 }
@@ -419,11 +440,8 @@ namespace IngameComputer
             bool usingWindow = dialog != null && dialog.Pos.Equals(s.Pos) && dialog.IsOpened();
             bool touchedLately = lastTouchMs.TryGetValue(s.Pos, out long t) && Environment.TickCount64 - t < TouchDriveMs;
             if (!usingWindow && !touchedLately) return;
-            string page = UrlRules.Canonical(url);
-            if (page == null || page == UrlRules.Canonical(s.Computer.Url)) return;
-            // Browsing on from a page this player opened is still this player's doing.
-            if (s.Mine) Gate.NoteOwn(page);
-            Send(s.Pos, BlockEntityComputer.PacketNavigate, page);
+            // Walked away since: the server would refuse it, and the page would be put back.
+            if (s.Computer.InReach(capi.World.Player?.Entity?.Pos.XYZ)) s.Page.Moved(url);
         }
 
         // ------------------------------------------------------------------ touch screens
@@ -453,12 +471,12 @@ namespace IngameComputer
                 OpenDialog(owner);
                 return;
             }
-            if (s.Approve()) return; // first touch on a waiting page loads it
             if (sel.Face != s.Display.Facing) return;
+            if (s.Page.Click(true)) return; // a touch on a waiting page loads it
             Vec3d hit = sel.Position.ToVec3d().Add(sel.HitPosition);
             if (!s.Display.ToPixel(hit, s.Browser.Width, s.Browser.Height, out int px, out int py)) return;
             lastTouchMs[g.Origin.Copy()] = Environment.TickCount64;
-            s.Drive(TouchDriveMs);
+            s.Page.Drive(TouchDriveMs);
             var b = s.Browser;
             b.Focus(true);
             b.MouseMove(px, py, CefEventFlags.None);
@@ -508,7 +526,8 @@ namespace IngameComputer
             foreach (var s in sessions.Values)
             {
                 bool inWindow = IsDialogOn(s.Pos) && dialog.IsOpened();
-                if (inWindow) s.Drive(3000);
+                if (inWindow) s.Page.Drive(3000);
+                s.Page.Tick();
                 s.UpdateSound(cam, view);
                 DisplayInfo d = s.Display;
                 Vec3d c = d.Center;
@@ -516,7 +535,11 @@ namespace IngameComputer
                 // unless its window is open (the window shows the same texture).
                 double size = Math.Max(1, Math.Max(d.Width, d.Height));
                 bool visible = c.DistanceTo(cam) <= RenderRange + size && rpi.DefaultFrustumCuller.SphereInFrustum(c.X, c.Y, c.Z, size);
-                if (visible || inWindow) s.UploadFrame();
+                if (visible || inWindow)
+                {
+                    s.UploadFrame();
+                    s.Page.Drawn(dt * 1000);
+                }
                 if (!visible || s.Texture == null || s.Texture.TextureId == 0) continue;
 
                 var prog = rpi.PreparedStandardShader((int)Math.Floor(c.X), (int)Math.Floor(c.Y), (int)Math.Floor(c.Z));
@@ -543,6 +566,7 @@ namespace IngameComputer
             capi.Event.UnregisterGameTickListener(tickId);
             capi.Event.UnregisterRenderer(this, EnumRenderStage.Opaque);
             foreach (var s in sessions.Values) s.Dispose();
+            CefEnvironment.SaveLogins(); // the game may be on its way out
             sessions.Clear();
             known.Clear();
             dialog?.TryClose();

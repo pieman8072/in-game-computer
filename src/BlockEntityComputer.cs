@@ -19,6 +19,13 @@ namespace IngameComputer
     public class BlockEntityComputer : BlockEntity
     {
         public const int PacketNavigate = 1001, PacketVolume = 1002, PacketSound = 1003;
+        /// <summary>Client: may this site be shown here at all? (For a page whose address is too long to share.) Only a refusal is answered.</summary>
+        public const int PacketCheckSite = 1004;
+        /// <summary>Server: the address in this packet, which this player sent, was refused.</summary>
+        public const int PacketRefused = 1005;
+
+        /// <summary>How far away (blocks) a player may be to use a computer, or a wall's nearest panel.</summary>
+        public const double UseRange = 16;
 
         public string Url = "";
         /// <summary>
@@ -46,8 +53,9 @@ namespace IngameComputer
             base.OnBlockPlaced(byItemStack);
             if (Api?.Side == EnumAppSide.Server && string.IsNullOrEmpty(Url))
             {
-                Url = UrlRules.Normalize(IngameComputerModSystem.Config.HomePage) ?? "about:blank";
-                MarkDirty(true);
+                string home = UrlRules.Normalize(IngameComputerModSystem.Config.HomePage);
+                Url = MayShow(home, out _) ? home : "about:blank";
+                MarkDirty();
             }
         }
 
@@ -79,12 +87,10 @@ namespace IngameComputer
         public override void FromTreeAttributes(ITreeAttribute tree, IWorldAccessor worldAccessForResolve)
         {
             base.FromTreeAttributes(tree, worldAccessForResolve);
-            string oldUrl = Url, oldBy = OpenedBy;
             Url = tree.GetString("igcUrl", "") ?? "";
             Volume = GameMath.Clamp(tree.GetInt("igcVolume", 80), 0, 100);
             OpenedBy = tree.HasAttribute("igcBy") ? tree.GetString("igcBy", "") ?? "" : UnknownOpener;
-            if (Api?.Side == EnumAppSide.Client && oldUrl != Url) IngameComputerModSystem.Screens?.OnServerUrl(this);
-            else if (Api?.Side == EnumAppSide.Client && oldBy != OpenedBy) IngameComputerModSystem.Screens?.OnServerOpener(this);
+            if (Api?.Side == EnumAppSide.Client) IngameComputerModSystem.Screens?.OnServerUpdate(this);
         }
 
         // ------------------------------------------------------------------ server rules (player-free, self-tested)
@@ -97,18 +103,26 @@ namespace IngameComputer
         /// </summary>
         public virtual bool TrySetUrl(string text, out string reason)
         {
-            reason = null;
             ServerConfig cfg = IngameComputerModSystem.Config;
             string url = string.IsNullOrWhiteSpace(text)
                 ? UrlRules.Normalize(cfg.HomePage, cfg.SearchUrl)
                 : UrlRules.Normalize(text, cfg.SearchUrl);
-            if (url == null) { reason = "ingamecomputer:error-badurl"; return false; }
-            if (IsBlocked(url, cfg.BlockedHosts)) { reason = "ingamecomputer:error-blocked"; return false; }
-            if (!IsAllowed(url, cfg.AllowedHosts)) { reason = "ingamecomputer:error-notallowed"; return false; }
-            if (url == Url) { MarkDirty(true); return true; } // same page: still sync who opened it
+            if (!MayShow(url, out reason)) return false;
             Url = url;
-            MarkDirty(true);
+            MarkDirty(); // also for the same page: it answers whoever asked for it, and syncs who opened it
             return true;
+        }
+
+        /// <summary>Server: may computers show this address (canonical, or null for none)? If not, <paramref name="reason"/> is a lang key.</summary>
+        public static bool MayShow(string url, out string reason)
+        {
+            ServerConfig cfg = IngameComputerModSystem.Config;
+            if (url == null) reason = "ingamecomputer:error-badurl";
+            else if (IngameComputerModSystem.SiteListsUnknown) reason = "ingamecomputer:error-settings";
+            else if (IsBlocked(url, cfg.BlockedHosts)) reason = "ingamecomputer:error-blocked";
+            else if (!IsAllowed(url, cfg.AllowedHosts)) reason = "ingamecomputer:error-notallowed";
+            else reason = null;
+            return reason == null;
         }
 
         /// <summary>True if the server has no allow-list, or the site is on it.</summary>
@@ -151,7 +165,7 @@ namespace IngameComputer
             int v = GameMath.Clamp(volume, 0, 100);
             if (v == Volume) return;
             Volume = v;
-            MarkDirty(true);
+            MarkDirty(); // the block looks the same: no need to redraw it
         }
 
         /// <summary>
@@ -182,13 +196,20 @@ namespace IngameComputer
         public override void OnReceivedClientPacket(IPlayer fromPlayer, int packetid, byte[] data)
         {
             base.OnReceivedClientPacket(fromPlayer, packetid, data);
-            if (packetid != PacketNavigate && packetid != PacketVolume && packetid != PacketSound) return;
-            if (fromPlayer == null || !Api.World.Claims.TryAccess(fromPlayer, Pos, EnumBlockAccessFlags.Use))
+            if (packetid != PacketNavigate && packetid != PacketVolume && packetid != PacketSound && packetid != PacketCheckSite) return;
+            if (fromPlayer == null || !IngameComputerModSystem.Limit.Allow(fromPlayer.PlayerUID, Api.World.ElapsedMilliseconds)) return;
+            string text = data == null ? "" : Encoding.UTF8.GetString(data);
+            bool page = packetid == PacketNavigate || packetid == PacketCheckSite;
+            if (!InReach(fromPlayer.Entity?.Pos.XYZ))
             {
-                MarkDirty(true); // put the player's screen back to what everyone else sees
+                Refuse(fromPlayer, page ? text : null, "ingamecomputer:error-toofar");
                 return;
             }
-            string text = data == null ? "" : Encoding.UTF8.GetString(data);
+            if (!Api.World.Claims.TryAccess(fromPlayer, Pos, EnumBlockAccessFlags.Use)) // (tells the player itself)
+            {
+                Refuse(fromPlayer, page ? text : null, null);
+                return;
+            }
             switch (packetid)
             {
                 case PacketNavigate:
@@ -200,9 +221,11 @@ namespace IngameComputer
                     if (!TrySetUrl(text, out string reason))
                     {
                         OpenedBy = prevBy;
-                        (fromPlayer as IServerPlayer)?.SendIngameError("ingamecomputer-url", Lang.GetL((fromPlayer as IServerPlayer)?.LanguageCode ?? "en", reason));
-                        MarkDirty(true);
+                        Refuse(fromPlayer, text, reason);
                     }
+                    break;
+                case PacketCheckSite:
+                    if (!MayShow(UrlRules.Canonical(text), out string why)) Refuse(fromPlayer, text, why);
                     break;
                 case PacketVolume:
                     if (int.TryParse(text, out int v)) SetVolume(v);
@@ -212,6 +235,28 @@ namespace IngameComputer
                     break;
             }
         }
+
+        /// <summary>Server: tell a player why something was refused. With <paramref name="text"/> (the address they sent)
+        /// their game also puts their screen back to what everyone else sees.</summary>
+        private void Refuse(IPlayer toPlayer, string text, string reason)
+        {
+            if (!(toPlayer is IServerPlayer player)) return;
+            if (reason != null) player.SendIngameError("ingamecomputer-url", Lang.GetL(player.LanguageCode ?? "en", reason));
+            if (text != null) (Api as ICoreServerAPI)?.Network.SendBlockEntityPacket(player, Pos, PacketRefused, Encoding.UTF8.GetBytes(text));
+        }
+
+        public override void OnReceivedServerPacket(int packetid, byte[] data)
+        {
+            base.OnReceivedServerPacket(packetid, data);
+            if (packetid == PacketRefused) IngameComputerModSystem.Screens?.OnServerRefused(this, data == null ? "" : Encoding.UTF8.GetString(data));
+        }
+
+        /// <summary>Is a player at <paramref name="at"/> near enough to use this computer?</summary>
+        public bool InReach(Vec3d at) => at != null && DistanceTo(at) <= UseRange;
+
+        protected virtual double DistanceTo(Vec3d at) => Distance(Pos, at);
+
+        protected static double Distance(BlockPos pos, Vec3d at) => new Vec3d(pos.X + 0.5, pos.InternalY + 0.5, pos.Z + 0.5).DistanceTo(at);
 
         /// <summary>Client: the picture this block entity drives, or null (a panel that isn't the wall's bottom-left one).</summary>
         public virtual DisplayInfo GetDisplay(IBlockAccessor ba) => DisplayInfo.ForComputer(this);

@@ -2,9 +2,29 @@
 
 All notable changes to In-Game Computer. Each section becomes the GitHub release notes and the Mod DB changelog.
 
-## [1.3.6] - 2026-12-26
+## [1.3.6] - 2026-12-27
+
+### Security
+- **A page that jumps to an unknown site by itself now asks first, also while you have the window open.** Links you click still go anywhere, and sign-in pages may still forward for a few seconds after you clicked or typed.
+- **A click can no longer allow a page you haven't seen.** When someone opened another page just as you clicked, that click could allow the new site. The question now has to be on the screen for a second first, and only a left click in the window (or a touch on the front of a wall) answers it.
+- **Names that lead to your home network are caught.** An ordinary looking name can be set to lead to your router or your own PC. The name of every page you didn't open yourself is now looked up before anything is asked of it; if it leads to your network, or can't be looked up within 4 seconds, the page isn't opened.
+- **Settings files with a typing mistake are handled carefully.** Your file is never replaced without keeping a copy (`.bak`), and nothing you had switched off comes on: until the file is fixed no site is trusted. If a server's file can't be read and may hold allowed or blocked websites, computers there don't change pages until it is fixed (the server log says so).
+- Computers can only be used from up to 16 blocks away, and the window closes when you go further. The server also limits how fast one player can change pages and volume.
+
 ### Fixed
-- A typing mistake in `ModConfig/ingamecomputer.json` or `ingamecomputer-client.json` no longer makes the mod overwrite the whole file with the defaults when the game starts.
+- After "This page could not be opened", pressing Go on the same address, Home or the reload button tries again. The reload after a DNS change does too.
+- Sites you removed from the trusted list no longer come back when you restart the game.
+- Searches with a colon in them, like `site:reddit.com vintage story`, are searched for instead of refused.
+- Links and sign-in pages with very long addresses open. Such a page stays on your own screen, because it is too long to share.
+- When a server doesn't allow a page you followed a link to, your screen goes back to the page everyone else sees.
+- Two quick page changes on a server no longer throw you back to the first page.
+- Leaving the world while the browser engine is downloading no longer leaves it stuck. If the download fails or stops, open the computer again to retry.
+- Signing in to a site and quitting the game right away keeps the login.
+- A computer at volume 0 stays silent when page sound goes to your speakers.
+- New computers no longer show the home page on servers that don't allow it. They start empty.
+- Dragging the volume slider no longer redraws the computer or wall for everyone at every step.
+- Screens of different sizes on the same site no longer keep changing each other's text size: they share the size of the one you use.
+- A browser helper with missing or damaged files is unpacked again.
 
 ## [1.3.5] - 2026-12-24
 

@@ -57,7 +57,8 @@ namespace IngameComputer
         public override void OnMouseDownOnElement(ICoreClientAPI capi, MouseEvent args)
         {
             base.OnMouseDownOnElement(capi, args); // marks it handled, so the composer gives us focus
-            if (session()?.Approve() == true) return; // a page another player opened: this click allows it
+            // A page another player opened: a left click allows it. No click on the question ever reaches a page.
+            if (session()?.Page.Click(args.Button == EnumMouseButton.Left) == true) return;
             var b = Browser;
             loggedClicks++;
             if (b == null)

@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using IngameComputer.Browser;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
+using Vintagestory.API.Config;
 using Vintagestory.API.Server;
 
 namespace IngameComputer
@@ -9,12 +13,36 @@ namespace IngameComputer
     public class IngameComputerModSystem : ModSystem
     {
         public const string ModId = "ingamecomputer";
-        public const string ClientConfigFile = ModId + "-client.json";
+        public const string ClientConfigFile = ModId + "-client.json", ServerConfigFile = ModId + ".json";
+
+        /// <summary>The client's file has a typing mistake: careful settings are in use, and the file is still as the player left it.</summary>
+        public static bool ClientFileUnreadable { get; private set; }
+
+        /// <summary>The server's file has a typing mistake and may hold a list of allowed or blocked websites: until it
+        /// can be read, no computer changes its page.</summary>
+        public static bool SiteListsUnknown { get; internal set; }
+
+        /// <summary>Server: how often each player may change something.</summary>
+        internal static PacketLimit Limit { get; private set; } = new PacketLimit();
 
         public static void SaveClientSettings(ICoreClientAPI capi)
         {
-            try { capi.StoreModConfig(ClientSettings, ClientConfigFile); }
-            catch (Exception e) { capi.Logger.Warning("[ingamecomputer] Could not save the client settings: {0}", e.Message); }
+            try
+            {
+                if (ClientFileUnreadable)
+                {
+                    // The player's own file is still there, only not readable: keep it before writing over it.
+                    string copy = SettingsFile.KeepCopy(Path.Combine(GamePaths.ModConfig, ClientConfigFile));
+                    ClientFileUnreadable = false;
+                    if (copy != null) capi.ShowChatMessage(Lang.Get("ingamecomputer:settings-kept", Path.GetFileName(copy)));
+                }
+                capi.StoreModConfig(ClientSettings, ClientConfigFile);
+            }
+            catch (Exception e)
+            {
+                capi.Logger.Warning("[ingamecomputer] Could not save the client settings: {0}", e.Message);
+                if (ClientFileUnreadable) capi.ShowChatMessage(Lang.Get("ingamecomputer:settings-notsaved"));
+            }
         }
 
         /// <summary>Server settings (ModConfig/ingamecomputer.json).</summary>
@@ -38,7 +66,10 @@ namespace IngameComputer
         public override void StartServerSide(ICoreServerAPI sapi)
         {
             base.StartServerSide(sapi);
-            Config = LoadConfig(sapi, ModId + ".json", () => new ServerConfig());
+            Config = LoadConfig(sapi, Mod.Logger, ServerConfigFile, () => new ServerConfig(), out bool unreadable);
+            SiteListsUnknown = unreadable && !SettingsFile.HasNoSiteLists(ReadText(ServerConfigFile));
+            if (SiteListsUnknown)
+                Mod.Logger.Error("ModConfig/{0} has a typing mistake, so the allowed and blocked websites in it are unknown. Computers don't change pages until it is fixed and the server restarted.", ServerConfigFile);
 
             if (Config.SelfTestOnStart)
             {
@@ -50,7 +81,14 @@ namespace IngameComputer
         public override void StartClientSide(ICoreClientAPI capi)
         {
             base.StartClientSide(capi);
-            ClientSettings = LoadConfig(capi, ClientConfigFile, () => new ClientConfig());
+            ClientSettings = LoadConfig(capi, Mod.Logger, ClientConfigFile, () => new ClientConfig(), out bool unreadable);
+            ClientSettings.TrustedHosts = ClientSettings.TrustedHosts?.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            ClientFileUnreadable = unreadable;
+            if (unreadable)
+            {
+                ClientSettings.BeCareful(ReadText(ClientConfigFile));
+                capi.Event.LevelFinalize += () => capi.ShowChatMessage(Lang.Get("ingamecomputer:settings-unreadable", ClientConfigFile));
+            }
             Screens = new ScreenManager(capi, Mod);
 
             capi.ChatCommands.Create("igc")
@@ -79,12 +117,12 @@ namespace IngameComputer
                 .EndSubCommand();
         }
 
-        private T LoadConfig<T>(ICoreAPI api, string file, Func<T> make) where T : class
+        internal static T LoadConfig<T>(ICoreAPICommon api, ILogger log, string file, Func<T> make, out bool unreadable) where T : class
         {
             T config = null;
-            bool unreadable = false;
+            unreadable = false;
             try { config = api.LoadModConfig<T>(file); }
-            catch (Exception e) { unreadable = true; Mod.Logger.Warning("Could not read ModConfig/{0}, using the defaults: {1}", file, e.Message); }
+            catch (Exception e) { unreadable = true; log.Warning("Could not read ModConfig/{0}, using the defaults: {1}", file, e.Message); }
             if (config == null)
             {
                 config = make();
@@ -93,12 +131,20 @@ namespace IngameComputer
             return config;
         }
 
+        /// <summary>The text of a settings file, or null if it can't be read at all.</summary>
+        private static string ReadText(string file)
+        {
+            try { return File.ReadAllText(Path.Combine(GamePaths.ModConfig, file)); } catch (Exception) { return null; }
+        }
+
         public override void Dispose()
         {
             Screens?.Dispose();
             Screens = null;
             Config = new ServerConfig();
             ClientSettings = new ClientConfig();
+            ClientFileUnreadable = SiteListsUnknown = false;
+            Limit = new PacketLimit();
             base.Dispose();
         }
     }
@@ -146,8 +192,21 @@ namespace IngameComputer
         /// (trusted sites load straight away). Addresses on your own network never load unless you typed them.</summary>
         public bool AskBeforeOthersPages { get; set; } = true;
 
-        /// <summary>Sites that always load, even when another player opened them.</summary>
-        public List<string> TrustedHosts { get; set; } = new List<string> { "youtube.com", "duckduckgo.com", "wikipedia.org" };
+        /// <summary>
+        /// Settings to use when the player's file can't be read: nothing may be allowed that they had turned off, so
+        /// where <paramref name="text"/> (the file, null if unknown) leaves a doubt, the careful choice counts.
+        /// </summary>
+        public void BeCareful(string text)
+        {
+            TrustedHosts = new string[0];
+            if (!SettingsFile.IsOnly(text, nameof(EnableBrowser), "true\\b")) EnableBrowser = false;
+            if (!SettingsFile.IsOnly(text, nameof(TrustAllInSinglePlayer), "true\\b")) TrustAllInSinglePlayer = false;
+            if (!SettingsFile.IsOnly(text, nameof(SafeMode), "false\\b")) SafeMode = true;
+        }
+
+        /// <summary>Sites that always load, even when another player opened them. An array on purpose: the game's
+        /// loader adds a file's entries to a list that isn't empty, which brought removed sites back.</summary>
+        public string[] TrustedHosts { get; set; } = { "youtube.com", "duckduckgo.com", "wikipedia.org" };
 
         /// <summary>Safe mode everywhere, single player included: Chromium runs JavaScript without its JIT compiler
         /// (slower, no WebAssembly, far fewer ways to attack it).</summary>

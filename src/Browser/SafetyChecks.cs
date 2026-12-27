@@ -6,14 +6,19 @@ namespace IngameComputer.Browser
     /// Checks of the address rules and the page gate that need neither a game nor a browser. The server self-test
     /// runs them inside the game, the CI browser test runs them on Windows and Linux. No Vintage Story references.
     /// </summary>
-    public static class SafetyChecks
+    public static partial class SafetyChecks
     {
         /// <param name="check">(name, passed, detail shown on failure)</param>
         public static void Run(Action<string, bool, string> check)
         {
             Addresses(check);
+            SearchesAndLongLinks(check);
             LocalAddresses(check);
             Gate(check);
+            Lookups(check);
+            Screens(check);
+            SmallRules(check);
+            DamagedSettings(check);
         }
 
         private static void Addresses(Action<string, bool, string> check)
@@ -61,6 +66,32 @@ namespace IngameComputer.Browser
             check("host of an address", UrlRules.Host("https://WWW.Example.com./x") == "www.example.com", UrlRules.Host("https://WWW.Example.com./x"));
             check("host of something that isn't a web address is empty", UrlRules.Host("data:text/html,hi") == "" && UrlRules.Host("nonsense") == "", "");
             check("a host typed into a list", UrlRules.HostEntry(" YouTube.com ") == "youtube.com" && UrlRules.HostEntry("https://www.Example.com/x") == "www.example.com", UrlRules.HostEntry(" YouTube.com "));
+        }
+
+        private static void SearchesAndLongLinks(Action<string, bool, string> check)
+        {
+            foreach (string s in new[] { "site:reddit.com vintage story", "site:reddit.com", "define: quern", "error: file not found", "10:30 train", "Dr. Who: episode 1", "note:" })
+            {
+                string got = UrlRules.Normalize(s);
+                check($"'{s}' is searched for", got == UrlRules.Canonical("https://duckduckgo.com/?q=" + Uri.EscapeDataString(s)), got ?? "refused");
+            }
+            foreach (string s in new[] { "javascript:alert(1)", "JavaScript: alert(1)", "vbscript:x", "file:c", "file:///etc/passwd", "chrome://settings", "chrome:settings", "data:text/html,hi",
+                "blob:https://example.com/1", "about:config", "view-source:example.com", "steam://run/1", "ftp://example.com/", "C:\\Windows", "c:/windows", "me:secret@example.com", "mailto:me@example.com" })
+                check($"'{s}' is refused, and not sent to a search site", UrlRules.Normalize(s) == null, UrlRules.Normalize(s));
+            check("host:port still works", UrlRules.Normalize("localhost:8080") == "https://localhost:8080/" && UrlRules.Normalize("example.com:8443/x") == "https://example.com:8443/x", UrlRules.Normalize("example.com:8443/x"));
+
+            string tail = "/login?x=" + new string('a', 5000);
+            string longLink = "https://accounts.example.com" + tail;
+            check("a page may go to a very long address", UrlRules.IsBrowsable(longLink) && UrlRules.Host(longLink) == "accounts.example.com", UrlRules.Host(longLink));
+            check("but it is not one to type, save or share", UrlRules.Canonical(longLink) == null && UrlRules.Loadable(longLink) == null, "");
+            check("its site is", UrlRules.Site("https://me@Accounts.Example.com:8443" + tail) == "https://accounts.example.com:8443/", UrlRules.Site("https://me@Accounts.Example.com:8443" + tail));
+            check("there is still a limit", !UrlRules.IsBrowsable("https://example.com/" + new string('a', UrlRules.MaxLinkLength)), "no limit");
+            check("the length hides nothing: local addresses", UrlRules.IsLocalAddress("http://192.168.1.1" + tail) && !UrlRules.IsLocalAddress(longLink), "");
+            check("the length hides nothing: short links", UrlRules.IsLinkShortener("https://bit.ly" + tail), "");
+            check("nor other kinds of address", !UrlRules.IsBrowsable("file:///" + new string('a', 5000)), "");
+            var g = new PageGate();
+            check("a long address asks like any other", !g.MayNavigate(longLink, false, true, false) && g.MayNavigate(longLink, false, true, true)
+                && !g.MayNavigate("http://192.168.1.1" + tail, false, true, false) && !g.MayNavigate("https://bit.ly" + tail, true, true, true), "");
         }
 
         private static void LocalAddresses(Action<string, bool, string> check)
@@ -143,11 +174,19 @@ namespace IngameComputer.Browser
             g.AskBeforeOthersPages = true;
 
             // Where a running page may go: (mine, driving, user gesture).
-            bool Nav(string url, bool mine = false, bool driving = false, bool gesture = false) => g.MayNavigate(url, mine, driving, gesture);
+            bool Nav(string url, bool mine = false, bool driving = false, bool gesture = false, bool afterClick = false, string from = null) =>
+                g.MayNavigate(url, mine, driving, gesture, afterClick, from);
             check("our own notice pages may load", Nav("data:text/html,notice") && Nav("about:blank"), "");
             check("a page can't go to an unknown site by itself", !Nav("https://unknown.example/"), "");
             check("it can go to a listed or clicked-through site", Nav("https://www.youtube.com/") && Nav("https://example.net/z"), "");
-            check("while the player uses the screen, links go anywhere on the web", Nav("https://unknown.example/", driving: true), "");
+            check("while the player uses the screen, links go anywhere on the web", Nav("https://unknown.example/", driving: true, gesture: true), "");
+            check("but a page that jumps to an unknown site by itself asks, also then", !Nav("https://unknown.example/", driving: true, from: "https://www.youtube.com/"), "went there");
+            check("unless the player clicked just before (sign-in pages)", Nav("https://unknown.example/", driving: true, afterClick: true), "");
+            check("a click before they used this screen doesn't count", !Nav("https://unknown.example/", afterClick: true) && !Nav("https://unknown.example/", gesture: true), "");
+            check("within the site it is on, a page in use moves freely", Nav("https://www.unknown.example/b", driving: true, from: "https://unknown.example/a")
+                && !Nav("https://unknown.example/b", from: "https://unknown.example/a") && !Nav("https://other.unknown.example/", driving: true, from: "https://unknown.example/a"), "");
+            check("only the click itself reaches the player's network, not what a page does after it", !Nav("http://192.168.1.1/", driving: true, afterClick: true)
+                && !Nav("http://192.168.1.1/b", driving: true, from: "http://192.168.1.1/a"), "allowed");
             check("the player's own page goes where it likes", Nav("https://unknown.example/", mine: true) && Nav("http://192.168.1.1/", mine: true), "");
             check("someone else's page can't walk into the player's network", !Nav("http://192.168.1.1/") && !Nav("http://localhost:1234/", driving: true), "");
             check("unless the player clicks the link themselves", Nav("http://192.168.1.1/", driving: true, gesture: true), "");

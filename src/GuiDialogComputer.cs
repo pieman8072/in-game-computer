@@ -74,9 +74,9 @@ namespace IngameComputer
                 .AddShadedDialogBG(bg)
                 .AddDialogTitleBar(Lang.Get("ingamecomputer:gui-title"), () => TryClose())
                 .BeginChildElements(bg)
-                    .AddSmallButton("<", () => { Session?.Browser.GoBack(); return true; }, back, EnumButtonStyle.Small, "back")
-                    .AddSmallButton(">", () => { Session?.Browser.GoForward(); return true; }, fwd, EnumButtonStyle.Small, "fwd")
-                    .AddSmallButton("@", () => { Session?.Browser.Reload(); return true; }, reload, EnumButtonStyle.Small, "reload")
+                    .AddSmallButton("<", () => { Session?.Page.Back(); return true; }, back, EnumButtonStyle.Small, "back")
+                    .AddSmallButton(">", () => { Session?.Page.Forward(); return true; }, fwd, EnumButtonStyle.Small, "fwd")
+                    .AddSmallButton("@", () => { Session?.Page.Reload(); return true; }, reload, EnumButtonStyle.Small, "reload")
                     .AddSmallButton(Lang.Get("ingamecomputer:gui-home"), () => { manager.RequestPage(be.Pos, ""); return true; }, home, EnumButtonStyle.Small, "home")
                     .AddTextInput(url, _ => { }, small, "url")
                     .AddSmallButton(Lang.Get("ingamecomputer:gui-go"), () => { Navigate(); return true; }, go, EnumButtonStyle.Small, "go")
@@ -97,10 +97,23 @@ namespace IngameComputer
 
         private ScreenSession Session => manager.SessionAt(be.Pos);
 
+        private int? volumeToSend;
+        private long volumeSentMs;
+
         private bool OnVolume(int v)
         {
-            manager.Send(be.Pos, BlockEntityComputer.PacketVolume, v.ToString());
+            volumeToSend = v;
+            SendVolume(false);
             return true;
+        }
+
+        /// <summary>The slider reports every step while it is dragged; the server hears about it a few times a second at most.</summary>
+        private void SendVolume(bool now)
+        {
+            if (volumeToSend == null || (!now && Environment.TickCount64 - volumeSentMs < 250)) return;
+            volumeSentMs = Environment.TickCount64;
+            manager.Send(be.Pos, BlockEntityComputer.PacketVolume, volumeToSend.Value.ToString());
+            volumeToSend = null;
         }
 
         private void Navigate()
@@ -134,6 +147,8 @@ namespace IngameComputer
         private void Refresh()
         {
             if (!IsOpened()) return;
+            if (!be.InReach(capi.World.Player?.Entity?.Pos.XYZ)) { TryClose(); return; }
+            SendVolume(false);
             var s = Session;
             // One line for bug reports: is the page still being repainted while the window is open?
             if (s != null && framesAtOpen < 0) { framesAtOpen = s.Browser.FramesPainted; openedMs = Environment.TickCount64; }
@@ -149,7 +164,7 @@ namespace IngameComputer
             else if (CefEnvironment.State != EngineState.Ready) status = CefEnvironment.StatusText();
             else if (s == null) status = Lang.Get("ingamecomputer:status-starting");
             else if (s.Browser.IsLoading) status = Lang.Get("ingamecomputer:status-loading");
-            else status = string.IsNullOrEmpty(s.Browser.Title) ? "" : s.Browser.Title;
+            else status = s.Page.Title ?? "";
             if (status.Length > 120) status = status.Substring(0, 117) + "...";
             SingleComposer.GetDynamicText("status").SetNewText(status);
 
@@ -189,6 +204,7 @@ namespace IngameComputer
         public override void OnGuiClosed()
         {
             base.OnGuiClosed();
+            SendVolume(true);
             (SingleComposer.GetElement("page") as GuiElementBrowserView)?.Release();
             sounds?.TryClose();
             settings?.TryClose();

@@ -14,7 +14,11 @@ namespace IngameComputer.Browser
     /// </summary>
     public static class UrlRules
     {
+        /// <summary>Longest address that is typed, saved with the world and shared with other players.</summary>
         public const int MaxLength = 2048;
+        /// <summary>Longest address a page may go to by itself or through a link (sign-in pages use very long ones).
+        /// Above <see cref="MaxLength"/> it stays on the player's own screen.</summary>
+        public const int MaxLinkLength = 60000;
 
         // ------------------------------------------------------------------ canonical form
 
@@ -22,24 +26,29 @@ namespace IngameComputer.Browser
         /// The one spelling of a web address that is checked and loaded: lower-case http/https scheme, the host in plain
         /// ASCII (international names as punycode, number tricks like 0x7f.1 or 2130706433 as 127.0.0.1), no "user@"
         /// part, the port only if it isn't the usual one, then path, query and fragment percent-encoded.
-        /// Null for anything that isn't a well-formed http or https address.
+        /// Null for anything that isn't a well-formed http or https address, or is longer than <paramref name="maxLength"/>.
         /// </summary>
-        public static string Canonical(string url)
+        public static string Canonical(string url, int maxLength = MaxLength)
         {
-            if (!Parse(url, out Uri u, out string host)) return null;
-            string s = u.Scheme + "://" + host + (u.IsDefaultPort ? "" : ":" + u.Port) + u.PathAndQuery + u.Fragment;
-            return s.Length > MaxLength ? null : s;
+            if (!Parse(url, maxLength, out Uri u, out string host)) return null;
+            string s = SiteOf(u, host) + u.PathAndQuery + u.Fragment;
+            return s.Length > maxLength ? null : s;
         }
+
+        /// <summary>Only the site of a web address ("https://example.com:8443/"), or null if it isn't one.</summary>
+        public static string Site(string url) => Parse(url, MaxLinkLength, out Uri u, out string host) ? SiteOf(u, host) + "/" : null;
+
+        private static string SiteOf(Uri u, string host) => u.Scheme + "://" + host + (u.IsDefaultPort ? "" : ":" + u.Port);
 
         /// <summary>
         /// Parses an http/https address the strict way. <paramref name="host"/> is the ASCII host as it goes into the
         /// canonical address (IPv6 in brackets).
         /// </summary>
-        private static bool Parse(string url, out Uri u, out string host)
+        private static bool Parse(string url, int maxLength, out Uri u, out string host)
         {
             u = null;
             host = null;
-            if (string.IsNullOrEmpty(url) || url.Length > MaxLength) return false;
+            if (string.IsNullOrEmpty(url) || url.Length > maxLength) return false;
             foreach (char c in url) if (c < 0x20 || c == 0x7f) return false;       // tabs, line breaks, NUL...
             if (!Uri.TryCreate(url, UriKind.Absolute, out u)) return false;
             if (u.Scheme != Uri.UriSchemeHttp && u.Scheme != Uri.UriSchemeHttps) return false;
@@ -134,13 +143,30 @@ namespace IngameComputer.Browser
             int slash = lower.IndexOf('/');
             if (colon > 0 && (slash < 0 || colon < slash))
             {
-                // "localhost:8080" or "example.com:443/x" are host:port, anything else with a scheme is refused.
+                // "localhost:8080" or "example.com:443/x" are host:port. Schemes a screen must never open are refused;
+                // any other text with a colon in it ("site:reddit.com news", "error: file not found") is a search.
                 bool hostPort = int.TryParse(lower.Substring(colon + 1).Split('/')[0], out _);
-                if (!hostPort) return null;
+                if (!hostPort) return IsRefusedScheme(lower, colon) ? null : Canonical(searchUrl + Uri.EscapeDataString(s));
             }
             bool looksLikeHost = !s.Contains(' ') && (s.Contains('.') || lower.StartsWith("localhost"));
             if (looksLikeHost) return Canonical("https://" + s);
             return Canonical(searchUrl + Uri.EscapeDataString(s));
+        }
+
+        private static readonly string[] RefusedSchemes =
+        {
+            "javascript", "vbscript", "data", "file", "blob", "filesystem", "about", "view-source", "devtools",
+            "chrome", "chrome-extension", "chrome-untrusted", "chrome-search",
+        };
+
+        /// <summary>Is the text before the colon a scheme to refuse, or the whole thing something that must not go to a
+        /// search site (a path, or a login or mail address)?</summary>
+        private static bool IsRefusedScheme(string lower, int colon)
+        {
+            char next = colon + 1 < lower.Length ? lower[colon + 1] : ' ';
+            if (next == '/' || next == '\\') return true;
+            if (lower.Contains('@') && !lower.Contains(' ')) return true;
+            return Array.IndexOf(RefusedSchemes, lower.Substring(0, colon).Trim()) >= 0;
         }
 
         /// <summary>
@@ -165,8 +191,8 @@ namespace IngameComputer.Browser
             if (url.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return true;
             if (url.Equals("about:blank", StringComparison.OrdinalIgnoreCase) || url.StartsWith("about:blank#", StringComparison.OrdinalIgnoreCase)
                 || url.Equals("about:srcdoc", StringComparison.OrdinalIgnoreCase)) return true;
-            if (url.StartsWith("blob:", StringComparison.OrdinalIgnoreCase)) return Parse(url.Substring(5), out _, out _);
-            return Parse(url, out _, out _);
+            if (url.StartsWith("blob:", StringComparison.OrdinalIgnoreCase)) return Parse(url.Substring(5), MaxLinkLength, out _, out _);
+            return Parse(url, MaxLinkLength, out _, out _);
         }
 
         // ------------------------------------------------------------------ hosts
@@ -177,7 +203,7 @@ namespace IngameComputer.Browser
         /// </summary>
         public static string Host(string url)
         {
-            return Parse(url, out _, out string host) ? host.TrimEnd('.') : "";
+            return Parse(url, MaxLinkLength, out _, out string host) ? host.TrimEnd('.') : "";
         }
 
         /// <summary>A host someone typed into a list ("YouTube.com", "https://www.example.com/x") in the form <see cref="Host"/> gives.</summary>
@@ -196,7 +222,19 @@ namespace IngameComputer.Browser
         public static bool IsLocalAddress(string url)
         {
             if (url == "about:blank") return false;
-            return !Parse(url, out _, out string host) || IsLocalHost(host);
+            return !Parse(url, MaxLinkLength, out _, out string host) || IsLocalHost(host);
+        }
+
+        /// <summary>Is the host written as an IP address (so there is no name to look up)?</summary>
+        public static bool IsIpAddress(string url) => IPAddress.TryParse(Host(url).Trim('[', ']'), out _);
+
+        /// <summary>The same site, give or take "www." in front.</summary>
+        public static bool SameSite(string a, string b)
+        {
+            string x = Host(a), y = Host(b);
+            if (x.StartsWith("www.")) x = x.Substring(4);
+            if (y.StartsWith("www.")) y = y.Substring(4);
+            return x.Length > 0 && x == y;
         }
 
         /// <summary>

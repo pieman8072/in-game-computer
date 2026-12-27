@@ -54,6 +54,9 @@ namespace IngameComputer.BrowserTest
             // The rules that need no browser (addresses, who may load what) run here too, on both platforms.
             SafetyChecks.Run(Check);
             DownloadCheckTests();
+            HelperInstallTests();
+            LookupLimitTests();
+            SettingsCopyTests();
             PageFileTests();
             ProfileMigrationTests();
             foreach (EnginePackage p in CefEnvironment.PackagesFor(CefEnvironment.Rid))
@@ -61,16 +64,30 @@ namespace IngameComputer.BrowserTest
             Add($"INFO engine already unpacked: {CefEnvironment.IsDownloaded(data)}");
 
             var sw = Stopwatch.StartNew();
-            CefEnvironment.Begin(data,
-                dir => { foreach (var f in Directory.GetFiles(helperSrc)) File.Copy(f, Path.Combine(dir, Path.GetFileName(f)), true); },
-                a => mainQueue.Add(a),
-                msg => { Console.WriteLine("[cef] " + msg); lock (engineLog) engineLog.Add(msg); });
+            Action<string> say = msg => { Console.WriteLine("[cef] " + msg); lock (engineLog) engineLog.Add(msg); };
+            Action<string> unpack = dir => { foreach (var f in Directory.GetFiles(helperSrc)) File.Copy(f, Path.Combine(dir, Path.GetFileName(f)), true); };
+            // A first try that fails on the way (here: unpacking the helper), before Chromium itself is touched.
+            string helpers = Path.Combine(data, "helper");
+            if (Directory.Exists(helpers)) Directory.Delete(helpers, true);
+            CefEnvironment.Begin(data, dir => throw new IOException("made to fail by the test"), say);
+            while (CefEnvironment.State != EngineState.Failed && CefEnvironment.State != EngineState.Unsupported && sw.Elapsed < TimeSpan.FromMinutes(20)) Thread.Sleep(200);
+            Check("a failure while getting the engine's files may be tried again, and says so",
+                CefEnvironment.State == EngineState.Failed && CefEnvironment.CanRetry && CefEnvironment.StatusText().StartsWith("Open the computer again"), CefEnvironment.State + ": " + CefEnvironment.StatusText());
+            CefEnvironment.Begin(data, unpack, say);
+            Check("but not by itself", CefEnvironment.State == EngineState.Failed, CefEnvironment.State.ToString());
+            CefEnvironment.Begin(data, unpack, say, again: true);
+            // The world in which the download started may be gone by the time it is done: nothing happens until the
+            // game's main thread, in whatever world, asks.
+            Wait(() => CefEnvironment.State == EngineState.Starting || CefEnvironment.State == EngineState.Failed, 1200);
+            Thread.Sleep(1500);
+            Check("with its files there the engine waits for the game's main thread", CefEnvironment.State == EngineState.Starting, CefEnvironment.State + ": " + CefEnvironment.Error);
 
             // Pump our "main thread" until CEF is up (download included).
             while (CefEnvironment.State != EngineState.Ready && CefEnvironment.State != EngineState.Failed && CefEnvironment.State != EngineState.Unsupported
                    && sw.Elapsed < TimeSpan.FromMinutes(20))
             {
-                if (mainQueue.TryTake(out var a, 500)) a();
+                CefEnvironment.StartWhenReady();
+                Thread.Sleep(200);
                 if (sw.ElapsedMilliseconds % 10000 < 500) Console.WriteLine("  " + CefEnvironment.State + " " + CefEnvironment.StatusText());
             }
             Check("browser engine ready", CefEnvironment.State == EngineState.Ready, CefEnvironment.State + ": " + CefEnvironment.Error);
@@ -80,6 +97,9 @@ namespace IngameComputer.BrowserTest
             Check("the package hash check ran before anything was unpacked (or the engine was already unpacked)",
                 Logged("SHA-512 matches") || !Logged("Downloading the browser engine"), "no hash check in the log");
             Check("the start marker is there while the engine is new", CefEnvironment.StartedButNeverRan(data), "no marker");
+            CefEnvironment.Begin(data, unpack, say, again: true);
+            CefEnvironment.StartWhenReady();
+            Check("a running engine is never started again", CefEnvironment.State == EngineState.Ready && !CefEnvironment.CanRetry, CefEnvironment.State.ToString());
             HostProcessStillWorks();
             Diagnostics(data);
 
@@ -261,6 +281,13 @@ document.title='ready';}catch(e){document.title='ready-noaudio'}
             // Error page instead of a blank screen.
             b.LoadUrl("https://does-not-exist.invalid/");
             Check("unreachable site shows an error page", Wait(() => b.LastError != null && b.Address.StartsWith("data:"), 20), $"address '{b.Address}' error {b.LastError}");
+
+            ReloadAfterErrorTest(b);
+            LongLinkTest(b);
+            MuteTest();
+            LoginsSavedTest(b);
+            try { ScreenPageTests(); }
+            catch (Exception e) { Fail("a screen's page rules with the real browser", e.ToString()); }
 
             // Two screens on the same site, one switched off: the other must keep drawing (in game a page froze
             // after another browser on the same site was closed).
@@ -634,6 +661,160 @@ document.title='TAG'+parts.join(' | ');
             b.LoadUrl("about:blank");
         }
 
+        /// <summary>Reload on our "could not be opened" page tries the page that failed.</summary>
+        private static void ReloadAfterErrorTest(WebBrowser b)
+        {
+            int port;
+            using (var gone = new TinyServer(new byte[0], "text/html")) port = gone.Port;
+            string url = $"http://127.0.0.1:{port}/";
+            b.LastError = null;
+            b.LoadUrl(url);
+            bool failed = Wait(() => b.LastError != null && b.Address.StartsWith("data:"), 20);
+            using var back = new TinyServer(Encoding.ASCII.GetBytes("<html><head><title>back-again</title></head><body>x</body></html>"), "text/html", null, port);
+            b.Reload();
+            Check("reload on an error page opens the page that failed", failed && Wait(() => b.Title == "back-again" && b.Address == url, 15), $"failed {failed}, address '{b.Address}', title '{b.Title}', {back.Seen}");
+            int Opened() => back.Asked.Count(a => a.StartsWith("GET / "));
+            int before = Opened();
+            b.Reload();
+            Check("and after that it reloads that page as usual", Wait(() => Opened() > before, 10) && b.Address == url, back.Seen);
+        }
+
+        /// <summary>A page can send the browser to an address far over the length that can be shared.</summary>
+        private static void LongLinkTest(WebBrowser b)
+        {
+            using var site = new TinyServer(Encoding.ASCII.GetBytes("<html><head><title>long-ok</title></head><body>x</body></html>"), "text/html");
+            b.LoadUrl("about:blank");
+            Wait(() => b.Address == "about:blank", 8);
+            b.ExecuteJavaScript("location.href='" + site.Url + "login?x='+'a'.repeat(6000)");
+            Check("a page may forward to a very long address", Wait(() => b.Title == "long-ok" && b.Address.Length > 6000, 15), $"title '{b.Title}', address length {b.Address.Length}, last refused length {b.LastRefused?.Length}");
+        }
+
+        /// <summary>Muting counts, also when it is said before the browser exists (a computer at volume 0).</summary>
+        private static void MuteTest()
+        {
+            using var quiet = new WebBrowser("about:blank", 320, 200, 10, captureAudio: false);
+            quiet.SetMuted(true);
+            bool early = !quiet.IsCreated;
+            Wait(() => quiet.IsCreated, 20);
+            Thread.Sleep(500);
+            string Muted()
+            {
+                string said = null;
+                quiet.AskMuted(m => said = m.ToString());
+                Wait(() => said != null, 5);
+                return said ?? "no answer";
+            }
+            string first = Muted();
+            quiet.SetMuted(false);
+            Thread.Sleep(300);
+            string then = Muted();
+            Check("a browser muted while it is being created starts muted, and can be heard again", first == "True" && then == "False", $"first {first}, then {then} (muted before it existed: {early})");
+        }
+
+        /// <summary>Cookies are on disk a few seconds after a page loads, not only after Chromium's 30.</summary>
+        private static void LoginsSavedTest(WebBrowser b)
+        {
+            b.LoadUrl("https://example.com/");
+            Wait(() => b.Title == "Example Domain" && !b.IsLoading, 30);
+            string name = "igc_saved_" + Environment.ProcessId;
+            b.ExecuteJavaScript($"document.cookie='{name}=1; max-age=86400; path=/; Secure; SameSite=Lax';document.title='COOKIE'");
+            Wait(() => b.Title == "COOKIE", 5);
+            int before = CefEnvironment.LoginSaves;
+            var sw = Stopwatch.StartNew();
+            b.Reload();
+            bool saved = Wait(() => CefEnvironment.LoginSaves > before, 15);
+            bool? onDisk = null;
+            foreach (string where in Directory.EnumerateFiles(CefEnvironment.ProfileDir, "Cookies*", SearchOption.AllDirectories))
+                try
+                {
+                    using var f = new FileStream(where, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                    var bytes = new byte[f.Length];
+                    f.ReadExactly(bytes);
+                    onDisk = onDisk == true || Encoding.Latin1.GetString(bytes).Contains(name);
+                }
+                catch (Exception e) { Add($"INFO {Path.GetFileName(where)} can't be looked into while the browser runs: {e.GetType().Name}"); }
+            Check("a login is written to disk within seconds of a page load", saved && onDisk != false, $"saved {saved} after {sw.ElapsedMilliseconds} ms, the test cookie is in the file: {onDisk?.ToString() ?? "unknown"}");
+        }
+
+        /// <summary>
+        /// A screen's page rules (<see cref="ScreenPage"/>) with the real browser, wired up as the game does it: the
+        /// question's own paint signal, held requests, redirects, and pages that move by themselves.
+        /// </summary>
+        private static void ScreenPageTests()
+        {
+            var realLookup = HostCheck.Resolver;
+            int usualLimit = HostCheck.LimitMs;
+            var gate = new PageGate();
+            gate.SetTrustedHosts(new[] { "127.0.0.1" });
+            var shared = new List<string>();
+            var refused = new List<string>();
+            var page = new ScreenPage(gate, () => "Bob", u => shared.Add(u), s => { });
+            using var b = new WebBrowser(page.Start("about:blank"), 640, 360, 30, false, page.MayNavigate, page.NeedsHostCheck);
+            page.Browser = b;
+            b.NavigationBlocked += url => mainQueue.Add(() => page.Blocked(url));
+            b.HostRefused += (url, why) => mainQueue.Add(() => { refused.Add(why + " " + url); page.NotOpened(url, why); });
+            b.AddressChanged += url => mainQueue.Add(() => { if (page.Driving) page.Moved(url); });
+            bool Until(Func<bool> cond, double seconds) => Wait(() => { page.Drawn(50); page.Tick(); return cond(); }, seconds);
+            string Now() => $"address '{(b.Address.Length > 80 ? b.Address.Substring(0, 80) + "..." : b.Address)}', title '{b.Title}', screen title '{page.Title}', waiting for '{page.PendingUrl}', not opened: {string.Join(" | ", refused)}";
+            Wait(() => b.IsCreated && !b.IsLoading, 20);
+            try
+            {
+                // Someone else's page: a question that takes no click before it was there to be read.
+                page.ServerSays("https://example.org/");
+                page.Click(true);
+                Check("a click at the moment someone changes the page allows nothing", page.PendingUrl == "https://example.org/" && gate.Judge("https://example.org/", out _) == PageVerdict.Ask, Now());
+                var sw = Stopwatch.StartNew();
+                bool loaded = Until(() => { page.Click(true); return page.PendingUrl == null; }, 20);
+                Check("the question can be answered once it has been on the screen for a second", loaded && sw.ElapsedMilliseconds >= NoticePage.ReadMs, $"after {sw.ElapsedMilliseconds} ms; {Now()}");
+                Check("then the page loads, its name looked up by Chromium itself", Until(() => b.Address.StartsWith("https://example.org/") && !b.IsLoading, 30), Now());
+
+                // Names that lead to this PC. The answers are made up, the held request is real.
+                using var local = new TinyServer(Encoding.ASCII.GetBytes("<html><head><title>local-ok</title></head><body>a program on this PC</body></html>"), "text/html");
+                gate.AskBeforeOthersPages = false;
+                HostCheck.Resolver = (site, answer) => answer(true, site.Contains("example.org") ? new[] { "93.184.216.34" } : new[] { "127.0.0.1" });
+                page.ServerSays($"http://looks-public.example:{local.Port}/");
+                Check("a public name that leads to this PC is not opened", Until(() => page.Title.Contains("leads to your own network") && b.Address.StartsWith("data:"), 15) && page.PendingUrl == null, Now());
+                using (var hop = new TinyServer(new byte[0], "text/html") { RedirectTo = $"http://looks-public.example:{local.Port}/hop" })
+                {
+                    refused.Clear();
+                    page.ServerSays(hop.Url);
+                    Check("nor when a page redirects to it", Until(() => refused.Count > 0 && refused[0].EndsWith("/hop"), 15) && hop.Requests > 0, Now());
+                }
+                HostCheck.Resolver = (site, answer) => { };
+                HostCheck.LimitMs = 1000;
+                page.ServerSays("https://example.org/never");
+                Check("a name nobody can look up in time is not opened by itself", Until(() => page.Title.Contains("could not be checked") && b.Address.StartsWith("data:"), 15) && page.PendingUrl != null, Now());
+                HostCheck.LimitMs = usualLimit;
+                HostCheck.Resolver = (site, answer) => System.Threading.Tasks.Task.Delay(700).ContinueWith(_ => answer(true, new[] { "93.184.216.34" }));
+                page.ServerSays("https://example.org/");
+                Check("a slow answer only delays the page", Until(() => b.Address.StartsWith("https://example.org/") && !b.IsLoading, 30), Now());
+                HostCheck.Resolver = realLookup;
+                refused.Clear();
+                page.ServerSays($"http://127.0.0.1.nip.io:{local.Port}/");
+                Until(() => refused.Count > 0 || b.Title == "local-ok", 15);
+                Add($"INFO a real name for 127.0.0.1 (nip.io): {Now()}");
+                Check("nothing was ever asked of the program on this PC", local.Requests == 0, local.Seen);
+
+                // A page someone else chose that moves by itself while this player has the window open.
+                gate.AskBeforeOthersPages = true;
+                page.Drive(600000);
+                using var jumps = new TinyServer(Encoding.ASCII.GetBytes("<html><head><title>jumps</title></head><body><script>setTimeout(function(){location.href='https://example.net/'},500)</script></body></html>"), "text/html");
+                page.ServerSays(jumps.Url);
+                Check("a page in use that jumps to an unknown site by itself asks first", Until(() => page.PendingUrl != null && page.PendingUrl.StartsWith("https://example.net/") && b.Address.StartsWith("data:"), 15), Now());
+                using var signIn = new TinyServer(Encoding.ASCII.GetBytes("<html><head><title>sign-in</title></head><body style='margin:0'><button style='width:100vw;height:100vh' onclick=\"document.title='WAIT';setTimeout(function(){location.href='https://example.net/'},6500)\">x</button></body></html>"), "text/html");
+                page.ServerSays(signIn.Url);
+                Until(() => b.Title == "sign-in" && !b.IsLoading, 15);
+                Thread.Sleep(500);
+                Click(b, 300, 180);
+                bool clicked = Until(() => b.Title == "WAIT", 5);
+                Check("a sign-in page may still forward some seconds after a real click", clicked && Until(() => b.Address.StartsWith("https://example.net/"), 25), $"clicked {clicked}; {Now()}");
+                Check("the server hears where it went", Until(() => shared.Any(u => u.StartsWith("https://example.net/")), 5), string.Join(" ", shared));
+                page.Refused(shared.Last());
+                Check("and if it refuses that, the screen goes back", Until(() => b.Address == signIn.Url, 15), Now());
+            }
+            finally { HostCheck.Resolver = realLookup; HostCheck.LimitMs = usualLimit; }
+        }
+
         /// <summary>The page in <paramref name="b"/> (a public one) asks for things on <paramref name="local"/> in four ways.</summary>
         private static string LocalProbe(WebBrowser b, TinyServer local, string tag)
         {
@@ -819,6 +1000,112 @@ document.title='TAG'+parts.join(' | ');
             string badSize = Try(new EnginePackage("test.package", "1.0", body.Length - 1, sha));
             Check("a download with a different size is refused, and nothing is left on disk", badSize != null && !File.Exists(tmp), badSize ?? "accepted");
             try { File.Delete(tmp); } catch (Exception) { }
+
+            // The server stops sending in the middle: it ends with an error instead of waiting for ever.
+            using var stalling = new TinyServer(body, "application/octet-stream") { StopAfter = 1000 };
+            int usual = CefEnvironment.StallMs;
+            CefEnvironment.StallMs = 2000;
+            var took = Stopwatch.StartNew();
+            string stalled = null;
+            var t = System.Threading.Tasks.Task.Run(() =>
+            {
+                try { CefEnvironment.Download(stalling.Url, tmp, new EnginePackage("test.package", "1.0", body.Length, sha)); }
+                catch (Exception e) { stalled = e.GetType().Name + ": " + e.Message; }
+            });
+            bool ended = t.Wait(20000);
+            CefEnvironment.StallMs = usual;
+            Check("a download that stops half-way fails after a while, and nothing is left on disk", ended && stalled != null && stalled.Contains("nothing arrived") && took.ElapsedMilliseconds >= 1900 && !File.Exists(tmp),
+                $"{(ended ? "ended" : "still waiting")} after {took.ElapsedMilliseconds} ms: {stalled ?? "no error"}");
+        }
+
+        /// <summary>The browser helper is unpacked whole or not at all, and again if part of it goes missing.</summary>
+        private static void HelperInstallTests()
+        {
+            string root = Path.Combine(results, "helper-test"), dir = Path.Combine(root, "1.0-abc");
+            try
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+                string[] names = { CefEnvironment.HelperFileName, "IngameComputer.CefHelper.dll", "IngameComputer.CefHelper.runtimeconfig.json" };
+                int unpacked = 0;
+                void Unpack(string to) { unpacked++; foreach (string n in names) File.WriteAllText(Path.Combine(to, n), "content of " + n); }
+                bool Whole() => names.All(n => File.Exists(Path.Combine(dir, n)) && File.ReadAllText(Path.Combine(dir, n)) == "content of " + n);
+
+                bool threw = false;
+                try { CefEnvironment.InstallHelper(dir, to => { File.WriteAllText(Path.Combine(to, names[0]), "x"); throw new IOException("disk full"); }); }
+                catch (IOException) { threw = true; }
+                Check("a helper that could only be unpacked in part is not left behind", threw && !Directory.Exists(dir) && Directory.GetFileSystemEntries(root).Length == 0,
+                    string.Join(", ", Directory.GetFileSystemEntries(root).Select(Path.GetFileName)));
+                CefEnvironment.InstallHelper(dir, Unpack);
+                CefEnvironment.InstallHelper(dir, Unpack);
+                Check("a whole helper is unpacked once", unpacked == 1 && Whole(), $"unpacked {unpacked} times");
+                File.Delete(Path.Combine(dir, names[1]));
+                CefEnvironment.InstallHelper(dir, Unpack);
+                Check("a file of it that goes missing is put back", unpacked == 2 && Whole(), $"unpacked {unpacked} times");
+                File.WriteAllText(Path.Combine(dir, names[2]), "");
+                CefEnvironment.InstallHelper(dir, Unpack);
+                Check("so is one that was cut off", unpacked == 3 && Whole(), $"unpacked {unpacked} times");
+                File.Delete(Path.Combine(dir, ".complete"));
+                CefEnvironment.InstallHelper(dir, Unpack);
+                Check("a folder left half done by an older version is done again", unpacked == 4 && Whole() && Directory.GetDirectories(root).Length == 1, $"unpacked {unpacked} times");
+            }
+            catch (Exception e) { Fail("browser helper install", e.ToString()); }
+            finally { try { Directory.Delete(root, true); } catch (Exception) { } }
+        }
+
+        /// <summary>A name lookup always gives exactly one answer, in time, and never holds up whoever asks.</summary>
+        private static void LookupLimitTests()
+        {
+            var real = HostCheck.Resolver;
+            int usual = HostCheck.LimitMs;
+            try
+            {
+                HostCheck.LimitMs = 500;
+                string Ask(string url, Action<string, Action<bool, IEnumerable<string>>> resolver, out long askMs)
+                {
+                    HostCheck.Resolver = resolver;
+                    var answers = new List<HostAnswer>();
+                    var sw = Stopwatch.StartNew();
+                    HostCheck.Look(url, a => { lock (answers) answers.Add(a); });
+                    askMs = sw.ElapsedMilliseconds;
+                    Thread.Sleep(900);
+                    lock (answers) return string.Join(" ", answers);
+                }
+                string never = Ask("https://example.org/", (site, answer) => { }, out long ms);
+                Check("a lookup that never answers counts as unknown after its time is up, and nobody waits for it", never == "Unknown" && ms < 200, $"'{never}', asking took {ms} ms");
+                string asked = null;
+                string late = Ask("https://me@Example.org:8443/a?b", (site, answer) => { asked = site; System.Threading.Tasks.Task.Delay(700).ContinueWith(_ => answer(true, new[] { "93.184.216.34" })); }, out _);
+                Check("an answer that comes too late changes nothing", late == "Unknown", late);
+                Check("only the site is looked up", asked == "https://example.org:8443/", asked);
+                string twice = Ask("https://example.org/", (site, answer) => { answer(true, new[] { "127.0.0.1" }); answer(true, new[] { "93.184.216.34" }); }, out _);
+                Check("the first answer counts", twice == "Local", twice);
+                string broken = Ask("https://example.org/", (site, answer) => throw new InvalidOperationException("test"), out _);
+                Check("a lookup that breaks counts as unknown", broken == "Unknown", broken);
+            }
+            finally { HostCheck.Resolver = real; HostCheck.LimitMs = usual; }
+        }
+
+        /// <summary>A settings file with a mistake in it is copied before anything is written over it.</summary>
+        private static void SettingsCopyTests()
+        {
+            string dir = Path.Combine(results, "settings-test"), file = Path.Combine(dir, "x-client.json");
+            try
+            {
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                Directory.CreateDirectory(dir);
+                Check("without a file there is nothing to copy", SettingsFile.KeepCopy(file) == null && Directory.GetFiles(dir).Length == 0, "");
+                File.WriteAllText(file, "{ one");
+                string first = SettingsFile.KeepCopy(file);
+                File.WriteAllText(file, "{ two");
+                string second = SettingsFile.KeepCopy(file);
+                Check("a damaged settings file is copied, and an earlier copy is never written over", File.ReadAllText(first) == "{ one" && File.ReadAllText(second) == "{ two"
+                    && Path.GetFileName(first) == "x-client.json.bak" && first != second && File.ReadAllText(file) == "{ two", $"{first}, {second}");
+                bool threw = false;
+                using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
+                    try { SettingsFile.KeepCopy(file); } catch (Exception) { threw = true; }
+                Check("if it can't be copied, that is an error (so nothing is written over it)", threw && File.ReadAllText(file) == "{ two", "no error");
+            }
+            catch (Exception e) { Fail("settings copies", e.ToString()); }
+            finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
         /// <summary>What a second game started on the same data folder does (see the test that starts it).</summary>
@@ -827,10 +1114,12 @@ document.title='TAG'+parts.join(' | ');
             var sw = Stopwatch.StartNew();
             CefEnvironment.Begin(data,
                 dir => { foreach (var f in Directory.GetFiles(helperSrc)) File.Copy(f, Path.Combine(dir, Path.GetFileName(f)), true); },
-                a => mainQueue.Add(a),
                 msg => Console.WriteLine("[cef2] " + msg));
             while (CefEnvironment.State != EngineState.Ready && CefEnvironment.State != EngineState.Failed && sw.Elapsed < TimeSpan.FromMinutes(3))
-                if (mainQueue.TryTake(out var a, 200)) a();
+            {
+                CefEnvironment.StartWhenReady();
+                Thread.Sleep(100);
+            }
             if (CefEnvironment.State != EngineState.Ready)
             {
                 Console.WriteLine($"SECOND-FAIL engine {CefEnvironment.State}: {CefEnvironment.Error}");
@@ -907,12 +1196,17 @@ document.title='TAG'+parts.join(' | ');
             public string Authority { get; private set; }
             public string Url => $"http://{Authority}/";
 
-            public TinyServer(byte[] body, string type, IPAddress address = null)
+            /// <summary>Send only this many bytes of the body, then nothing more (the connection stays open).</summary>
+            public int StopAfter { get; set; } = -1;
+            /// <summary>Answer every request with a redirect to this address instead.</summary>
+            public string RedirectTo { get; set; }
+
+            public TinyServer(byte[] body, string type, IPAddress address = null, int port = 0)
             {
                 this.body = body;
                 this.type = type;
                 address ??= IPAddress.Loopback;
-                listener = new TcpListener(address, 0);
+                listener = new TcpListener(address, port);
                 listener.Start();
                 Port = ((IPEndPoint)listener.LocalEndpoint).Port;
                 Authority = address + ":" + Port;
@@ -941,10 +1235,18 @@ document.title='TAG'+parts.join(' | ');
                             if (req.Length == 0) continue; // connected and left (or still waiting) without asking for anything
                             Interlocked.Increment(ref requests);
                             lock (asked) { asked.Add(req.ToString().Split('\r', '\n')[0]); heads.Add(req.ToString()); }
+                            if (RedirectTo != null)
+                            {
+                                byte[] go = Encoding.ASCII.GetBytes($"HTTP/1.1 302 Found\r\nLocation: {RedirectTo}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                                s.Write(go, 0, go.Length);
+                                s.Flush();
+                                continue;
+                            }
                             byte[] head = Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: {type}\r\nContent-Length: {body.Length}\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
                             s.Write(head, 0, head.Length);
-                            s.Write(body, 0, body.Length);
+                            s.Write(body, 0, StopAfter < 0 ? body.Length : StopAfter);
                             s.Flush();
+                            if (StopAfter >= 0) Thread.Sleep(30000);
                         }
                     }
                     catch (Exception) { }

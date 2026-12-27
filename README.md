@@ -26,18 +26,20 @@ Works on **64-bit Windows and Linux**. Not on macOS yet. Needs the .NET 10 runti
 - Each player's game runs its own copy of the page: everyone sees the same address, but not the same scroll position or video time. The page follows whoever uses the computer.
 - Logins and cookies are kept on your own computer only; see **Privacy** below.
 - Chromium here has the free codecs only: YouTube and most sites work; a few sites that need H.264 video (e.g. Twitch) may not play.
+- You can use a computer or wall from up to 16 blocks away.
+- Addresses longer than 2048 characters (some sign-in pages) open on your own screen only; the others keep seeing the page before it.
 - Screens more than 24 blocks away switch off, and at most 4 run at once (nearest first). Both can be changed.
 
 ## Safety: read this before using it on a public server
 The computers run a real Chromium browser (version 154, without Chromium's usual sandbox) on every nearby player's PC. A page one player opens is offered to everyone nearby, so a harmful website opened by someone you don't know could attack your PC through a browser bug. The server only ever tells your game an address; **your game decides by itself what to do with it**:
 - **Only web pages load** (`http://` and `https://`). Files on your PC, the browser's internal pages and links that start other programs are refused, whatever a server sends.
-- **Ask before loading pages you didn't open** (on by default): a page loads without asking only if you asked for that address yourself since you started the game (typed it, pressed Home, or browsed there from such a page), if its site is on your trusted list, or if you already allowed its site with a click. Everything else waits until you click it, and every page change (links, scripts, redirects) is checked the same way. The name in "Player opened site" is only shown; nothing is decided by it.
-- **Addresses on your own PC or home network** (`localhost`, `192.168.x.x`, your router and the like) never load because someone else picked them, not even with a click. They load when you type them yourself or put them on your trusted list. Pages from the internet also can't fetch things from, or show in a frame, a program on your PC or a device on your network.
+- **Ask before loading pages you didn't open** (on by default): a page loads without asking only if you asked for that address yourself since you started the game (typed it, pressed Home, or browsed there from such a page), if its site is on your trusted list, or if you already allowed its site with a click. Everything else waits until you click it (the question must have been on the screen for a second), and every page change by a script or redirect is checked the same way. While you use a screen, links you click go anywhere, and a page may forward you for a few seconds after a click, as sign-in pages do. The name in "Player opened site" is only shown; nothing is decided by it.
+- **Addresses on your own PC or home network** (`localhost`, `192.168.x.x`, your router and the like) never load because someone else picked them, not even with a click. They load when you type them yourself or put them on your trusted list. The name of a page you didn't open is looked up first (at most 4 seconds; the screen keeps what it shows meanwhile), and the page isn't opened if the name leads to your network or can't be looked up. A name that changes where it leads in the very moment after that check can't be caught. Pages from the internet also can't fetch things from, or show in a frame, a program on your PC or a device on your network.
 - **Safe mode on servers** (on by default): whenever other players can put pages on your screens (a server, or a single-player world you opened to other players with Open to LAN), JavaScript runs without its JIT compiler, which many real attacks on Chromium rely on. Pages are a bit slower and sites that need WebAssembly don't work; turn it off on servers where you trust everyone. **Safe mode** (off by default) does the same everywhere, single player included. Both switch right away.
 - **Block short links** (on by default) and **trusted sites** (default: youtube.com, duckduckgo.com, wikipedia.org).
 - Websites asking for your location, notifications, clipboard, camera or microphone are always told no, and downloads never start.
 - In single player everything is trusted by default (not while the world is open to other players).
-- **Server owners** can allow only certain websites: `AllowedHosts` in `ModConfig/ingamecomputer.json` (e.g. `["youtube.com"]`), or block some with `BlockedHosts`. These keep your world tidy; players' games don't rely on them.
+- **Server owners** can allow only certain websites: `AllowedHosts` in `ModConfig/ingamecomputer.json` (e.g. `["youtube.com"]`), or block some with `BlockedHosts`. Set `HomePage` to an allowed site too, or new computers start empty. If the file has a typing mistake and may hold such a list, computers don't change pages until it is fixed (see the server log). These keep your world tidy; players' games don't rely on them.
 
 You choose these in a window that appears about 45 seconds after you first load a world, and later under Settings, **Safety...**. None of this makes an unknown website safe: it limits who can put one in front of you and what it can reach. On a server you don't trust, keep the defaults, or turn the browser off (`EnableBrowser: false`).
 
@@ -63,7 +65,7 @@ The **Settings** button in the computer window changes your own browser settings
 
 **Server** (`ModConfig/ingamecomputer.json`):
 - `AllowedHosts`: if not empty, computers may only show these sites (and their subdomains).
-- `HomePage`: what new computers and the Home button open (default DuckDuckGo).
+- `HomePage`: what new computers and the Home button open (default DuckDuckGo). With `AllowedHosts`, pick a site that is on it.
 - `SearchUrl`: where address-bar text that isn't an address is searched.
 - `BlockedHosts`: websites no computer may open, e.g. `["example.com"]` (also blocks `www.example.com`).
 - `SoundRange`: how far the Sounds app carries (blocks).
@@ -80,6 +82,8 @@ The **Settings** button in the computer window changes your own browser settings
 - `Dns`: `""` (your PC's DNS), `"cloudflare"`, `"cloudflare-malware"`, `"cloudflare-family"`, `"adguard"` (blocks ads and trackers) or your own `https://` DNS-over-HTTPS address.
 - Safety: `AskBeforeOthersPages`, `TrustedHosts`, `BlockLinkShorteners`, `SafeModeOnServers`, `SafeMode`, `TrustAllInSinglePlayer` (see **Safety** above).
 - `UserAgent`: `"firefox"` makes the browser say it is Firefox, which sometimes gets past Google's sign-in block for embedded browsers (or type `.igc useragent firefox` in chat). Restart the game after changing it.
+
+If one of these files has a typing mistake, the mod uses careful settings and tells you (the server in its log). Your file stays as it is; if you change a setting in the game before fixing it, the old file is kept as `.bak`.
 
 ## Installing
 Drop the zip, still zipped, into the `Mods` folder on the server and on every player's game.

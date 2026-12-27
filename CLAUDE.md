@@ -9,8 +9,12 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
     (154.0.34 = Chromium 154) from nuget.org into `VintagestoryData/ingamecomputer/cef-<ver>-<rid>/`
     (`PackagesFor(rid)`: Windows `chromiumembeddedframework.runtime.win-x64`, Linux `Robust.Natives.Cef.linux-x64`; each
     pinned by size and SHA-512, checked before anything is unpacked), removes older `cef-*` folders, unpacks the
-    helper, then initialises CEF **on the game's main thread** (via `EnqueueMainThreadTask`). CEF can't be started
-    twice in a process: it is never shut down on world leave. `MultiThreadedMessageLoop = true` (no pumping),
+    helper (`InstallHelper`: put together in a temp folder, `.complete` lists every file with its size), then waits in
+    `Starting` until `StartWhenReady()` initialises CEF **on the game's main thread** (called every tick by whichever
+    `ScreenManager` is alive: the world that started the download may be gone). CEF can't be started
+    twice in a process: it is never shut down on world leave. `CanRetry` is true only for failures before
+    `chromiumTouched`; opening a computer retries those (`Begin(again: true)`). Logins: no clean shutdown, so
+    `SaveLoginsSoon` flushes the cookie store 2 s after page loads, `SaveLogins` when leaving a world. `MultiThreadedMessageLoop = true` (no pumping),
     `NoSandbox`, `DisableSignalHandlers` (Linux: the .NET runtime needs its own SIGSEGV/SIGCHLD handlers).
     - Chromium allows one running browser per profile folder: `LockProfile` takes `profile`, else `profile-2`... (two
       games on one PC), held with `in-use.lock`. Inside it Chromium always uses `Default`, whatever `CachePath`
@@ -60,7 +64,16 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
     `IsLocalAddress` (loopback, private, link-local, CGNAT, single-label and router names; unparseable = local).
     `PageGate.cs`: the client's own decision what loads (`Judge` for an address from the server: Load / Ask /
     LocalOnly / Refuse; `MayNavigate` for page changes; own requests, trusted list, sites approved by click, `Alone`).
-    `SafetyChecks.cs`: pure-logic checks of both, run by the server self-test and the CI harness.
+    `HostCheck.cs` (1.3.6): looks up the name of every main-page request that isn't the player's own or trusted, in
+    `WebBrowser.PageRequests.OnBeforeResourceLoad` (`ContinueAsync`: the request is held, no thread waits, redirects
+    come by again). Local or unknown (error, 4 s) = cancelled, `ScreenPage.NotOpened` shows a notice.
+    `ScreenPage.cs` (1.3.6, was in `ScreenSession`): which page a screen shows; talks to `IPageBrowser`, so the
+    checks run it with a made-up browser. Holds the notices (`NoticePage` sets its own title once painted; clicks count
+    after 1 s of drawn frames), `SentAddresses` (the server repeats our own addresses: never load those again),
+    `ClickWindow` (forwarding after a real click: 10 s per step, 30 s in all).
+    `ScreenRules.cs`: `PacketLimit` (server, per player), `SharedZoom` (one zoom per site, the screen in use decides).
+    `SettingsFile.cs`: what may be assumed about a settings file that doesn't parse. In doubt: the careful answer.
+    `SafetyChecks.cs` / `ScreenChecks.cs`: pure-logic checks of all these, run by the server self-test and the CI harness.
   - `KeyMap.cs`: GlKeys numbers to Windows VK codes (CEF wants VK on all platforms); Enter also sends Char '\r'.
 - `helper/`: the CEF subprocess (`IngameComputer.CefHelper`), framework-dependent net10.0, built for win-x64 and
   linux-x64 by `tools/build_helpers.sh`, zipped and **embedded in the mod DLL** (`ingamecomputer.cefhelper-<rid>.zip`),
@@ -72,8 +85,9 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
   kept current with CEF; OutSystems/CefGlue stopped at CEF 120) at a pinned commit, fetched by
   `tools/fetch_cefglue.sh`, each file prefixed with `#pragma warning disable`. Run it before any local build.
 - VS side: `BlockComputer` (variant `side` = way the screen faces, placed facing the player, `FacingTowards`),
-  `BlockEntityComputer` (server owns `Url` + `Volume`, BE packets 1001 navigate / 1002 volume / 1003 play sound,
-  claims checked, `TrySetUrl` applies `UrlRules` + `BlockedHosts`), `ScreenManager` (client: sessions for the nearest
+  `BlockEntityComputer` (server owns `Url` + `Volume`, BE packets 1001 navigate / 1002 volume / 1003 play sound /
+  1004 is this site allowed (page too long to share) / 1005 server to client: refused, put the screen back;
+  rate, distance (`UseRange`) and claims checked, `TrySetUrl` applies `UrlRules` + `MayShow`; `MarkDirty()` without redraw), `ScreenManager` (client: sessions for the nearest
   `MaxActiveScreens` computers within `ScreenRange`; the window's computer always; one Opaque renderer draws each
   texture on a quad with the standard shader like vanilla `BlockEntitySignRenderer`; engine auto-starts only if already
   downloaded, otherwise on first window open), `ScreenSession` (browser + `LoadedTexture` via
@@ -96,10 +110,10 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
 - Only the client whose window is open on a computer (or who touched a wall lately) reports address changes; others follow.
 - Safety (1.3.0, redone in 1.3.4): **the client trusts nothing the server says except the address itself.** The
   server stores `OpenedBy` (shown in notices only) and applies `AllowedHosts`/`BlockedHosts` to canonical addresses.
-  Client: `ScreenManager.Gate` (`PageGate`) decides. `ScreenSession.PageFor` loads a server URL or a data: notice
-  (`PendingUrl` for Ask notices, click/touch = `Approve`; LocalOnly and Refuse notices can't be clicked away);
+  Client: `ScreenManager.Gate` (`PageGate`) decides. `ScreenPage.PageFor` loads a server URL or a data: notice
+  (`PendingUrl` for Ask notices, click/touch = `ScreenPage.Click`; LocalOnly and Refuse notices can't be clicked away);
   `RequestPage` (typed address, Home) records the canonical address it expects back as the player's own, and
-  `OnBrowserAddress` records where an own page browses to; `MayNavigate` runs in CEF `OnBeforeBrowse` (redirects too,
+  `ScreenPage.Moved` records where an own page browses to; `MayNavigate` runs in CEF `OnBeforeBrowse` (redirects too,
   CEF UI thread: only thread-safe reads). `Alone` = single player, not `capi.OpenedToLan`, `TrustAllInSinglePlayer`.
   Safe mode = `Cfg.SafeMode || (Cfg.SafeModeOnServers && !alone)`, re-evaluated every update (`SyncSafety`).
   `GuiDialogComputerSafety` opens 45 s after the first `LevelFinalize`.
@@ -131,7 +145,9 @@ A computer block whose screen runs a real Chromium browser (like WebDisplays + M
 - `publish`: merges all results to `ci-results-<branch>`, releases (tag v<version>) only if both jobs passed.
 - Not testable in CI: anything drawn in the game (in-world quad, window, the Safety window), OpenAL output in the game,
   VS key/mouse events, real multiplayer (the notices other players get), `ScreenManager`/`ScreenSession` logic beyond
-  compiling.
+  compiling (keep page logic in `ScreenPage`, which is tested).
+- Settings lists with default entries must be arrays, not `List<>`: Newtonsoft adds a file's entries to a filled list
+  (the self-test prints what the game's loader does).
 
 ## Changing the engine version
 1. `tools/fetch_cefglue.sh`: new `COMMIT` of space-wizards/cefglue (its `CefGlue/Interop/version.g.cs` names the CEF

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
@@ -60,11 +61,14 @@ namespace IngameComputer
                 other.Url = Url;
                 other.Volume = Volume;
                 other.OpenedBy = OpenedBy;
-                other.MarkDirty(true);
+                other.MarkDirty();
                 changed++;
             }
             return changed;
         }
+
+        /// <summary>To the wall's nearest panel: the one that holds the page can be 32 blocks from where someone stands.</summary>
+        protected override double DistanceTo(Vec3d at) => Group(Api.World.BlockAccessor).Members.Min(p => Distance(p, at));
 
         public override DisplayInfo GetDisplay(IBlockAccessor ba)
         {
